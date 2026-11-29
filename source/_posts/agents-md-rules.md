@@ -2,7 +2,7 @@
 title: 一套全局 AGENTS.md 的原文
 date: 2026-11-28 22:58:00
 categories:
-  - 生活
+  - AI
 tags:
   - AI 协作
   - AGENTS.md
