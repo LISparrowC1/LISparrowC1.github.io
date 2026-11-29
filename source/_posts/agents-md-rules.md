@@ -1,6 +1,7 @@
 ---
 title: 一套全局 AGENTS.md 的原文
-date: 2026-11-28 22:58:00
+date: 2026-11-29 22:00:00
+updated: 2026-11-29 22:41:50
 categories:
   - AI
 tags:
