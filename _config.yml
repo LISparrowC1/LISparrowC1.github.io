@@ -101,3 +101,7 @@ deploy:
 marked:
   prependRoot: true
   postAsset: true
+
+# 2026 圣诞节限定许愿存档的后台地址。可在构建时用 ALIST_WISH_API 覆盖。
+wish_archive:
+  api_base: https://alist-wishes-pages.pages.dev

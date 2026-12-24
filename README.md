@@ -47,6 +47,7 @@ npx hexo generate
 - 文件名不要以 `_` 或 `.` 开头（Hexo 默认不拷贝这类文件），建议使用简单的英文名。
 - 顶部 `♪` 是音乐总开关，默认关闭，刷新不记忆。打开后左下角出现播放器，显示歌曲名和作者，可上一首/下一首。
 - 没有歌曲、清单读取失败或音频加载失败时显示“无 / -”，不会显示假歌名。
+- 当前圣诞曲目是 MaestroALF 实录的八音盒版《We Wish You a Merry Christmas》（CC0，来源 [Freesound](https://freesound.org/people/MaestroALF/sounds/399114/)）；`/christmas-2026/` 页脚保留了来源署名。
 
 ## 访问计数
 
@@ -104,3 +105,11 @@ GitHub Pages 对 HTML 返回 `Cache-Control: max-age=600`，浏览器和 CDN 可
 
 春节问候语在 `source/data/phrases.json` 的 `cnyGreetings` 里维护。也可以直接用 `?festival=cny`、`?festival=halloween`、`?festival=christmas` 打开。
 
+## 2026 圣诞许愿存档
+
+- 页面：`/christmas-2026/`。圣诞期间顶部导航出现「圣诞节快乐 / Merry Christmas」，平时从关于页的「2026 圣诞存档」进入。页面和旧祝福始终保留，12 月 26 日 23:59（Asia/Shanghai）后只读封存。
+- 发送祝福必须登录 GitHub；勾选「匿名发送」后公开接口不返回名字和头像。祝福按到达顺序变成树上的彩球或树下的礼盒，超出场景容量的进入「全部祝福」清单。
+- 页面内容由 `source/js/christmas-archive.js` + `source/css/christmas-archive.css` 控制，页面壳在 `source/christmas-2026/index.md`。节日导航注册在 `source/js/festival-column.js` 的 `FESTIVAL_ENTRIES`，以后接别的节日只添加有页面的条目。
+- 后台代码在 `workers/wishes/`：`src/index.js` 是路由与 GitHub OAuth / 祝福接口，D1 schema 在 `schema.sql`。实际部署是 Cloudflare Pages 项目 `alist-wishes-pages`（`workers/wishes/pages/`），因为 `*.workers.dev` 在中国大陆网络经常无法解析或连接；不要让访客直接依赖 `workers.dev`。
+- 构建时 `scripts/wish-config.js` 把后台地址写入 `<meta name="alist-wish-api">`。默认取 `_config.yml` 的 `wish_archive.api_base`，本地或分支构建可用环境变量 `ALIST_WISH_API` 覆盖。
+- 圣诞歌只在存档页通过 `<html data-alist-music-playlist="christmas" data-alist-music-auto="true">` 默认启用；其他页面仍然默认关闭。浏览器拦截有声自动播放时，页面顶部的「圣诞歌」按钮可手动开始播放。

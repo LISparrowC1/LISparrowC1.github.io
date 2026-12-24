@@ -11,6 +11,10 @@
   var index = 0;
   var current = null;
   var festival = document.documentElement.dataset.alistFestival || "none";
+  var pageAuto = document.documentElement.dataset.alistMusicAuto === "true";
+  var pagePlaylist = document.documentElement.dataset.alistMusicPlaylist || "";
+  var blocked = false;
+  var pendingPlay = false;
   var lyrics = [];
   var lyricsActive = false;
   var lastLyric = "";
@@ -182,6 +186,33 @@
     }
   }
 
+  function emitMusicState() {
+    try {
+      window.dispatchEvent(
+        new CustomEvent("alist:music-state", {
+          detail: {
+            enabled: enabled,
+            playing: !audio.paused,
+            blocked: blocked,
+            title: current ? current.title || "" : ""
+          }
+        })
+      );
+    } catch (error) {
+      // Ignore environments without CustomEvent.
+    }
+  }
+
+  function blockedEvent() {
+    blocked = true;
+    emitMusicState();
+    try {
+      window.dispatchEvent(new CustomEvent("alist:music-blocked"));
+    } catch (error) {
+      // Ignore environments without CustomEvent.
+    }
+  }
+
   function clearLyrics() {
     lyrics = [];
     lastLyric = "";
@@ -248,6 +279,7 @@
     setSkippable(false);
     titleEl.textContent = tr("none");
     artistEl.textContent = "-";
+    emitMusicState();
   }
 
   function trackUnavailable() {
@@ -258,6 +290,7 @@
     titleEl.textContent = tr("none");
     artistEl.textContent = "-";
     audio.pause();
+    emitMusicState();
   }
 
   function loadTrack(i, autoplay) {
@@ -286,9 +319,18 @@
     setSkippable(playlist.length > 1);
     loadLyrics(current.lyrics);
     if (autoplay) play();
+    emitMusicState();
   }
 
   function folderKey() {
+    if (
+      pagePlaylist &&
+      manifest &&
+      manifest.tracks[pagePlaylist] &&
+      manifest.tracks[pagePlaylist].length
+    ) {
+      return pagePlaylist;
+    }
     if (
       festival !== "none" &&
       manifest &&
@@ -324,6 +366,7 @@
     if (result && typeof result.catch === "function") {
       result.catch(function () {
         setPlayingState(false);
+        blockedEvent();
       });
     }
   }
@@ -346,11 +389,14 @@
     setSwitchState();
     if (!enabled) {
       audio.pause();
+      blocked = false;
+      pendingPlay = false;
       setPlayingState(false);
       clearLyrics();
     } else if (!current) {
       setPlaylist(false);
     }
+    emitMusicState();
   }
 
   playButton.addEventListener("click", function () {
@@ -373,7 +419,9 @@
   });
 
   audio.addEventListener("play", function () {
+    blocked = false;
     setPlayingState(true);
+    emitMusicState();
     if (lyrics.length) {
       lyricsActive = true;
       syncLyrics();
@@ -384,6 +432,7 @@
   });
   audio.addEventListener("pause", function () {
     setPlayingState(false);
+    emitMusicState();
     if (lyricsActive) dispatchLyrics(false, "");
   });
   audio.addEventListener("ended", function () {
@@ -415,7 +464,47 @@
     }
     setPlayingState(!audio.paused);
     if (lyricsActive) dispatchLyrics(true, lastLyric);
+    emitMusicState();
   });
+
+  function playFromUser() {
+    if (!enabled) {
+      applyEnabled(true);
+    }
+    if (!manifest) {
+      pendingPlay = true;
+      return;
+    }
+    if (!current) setPlaylist(false);
+    if (current) play();
+  }
+
+  window.AlistMusic = {
+    enable: function () {
+      if (!enabled) applyEnabled(true);
+    },
+    play: playFromUser,
+    toggle: function () {
+      if (!enabled || !audio.paused) {
+        if (enabled && !audio.paused) {
+          audio.pause();
+          return;
+        }
+        playFromUser();
+        return;
+      }
+      playFromUser();
+    },
+    isEnabled: function () {
+      return enabled;
+    },
+    isPlaying: function () {
+      return !audio.paused;
+    },
+    isBlocked: function () {
+      return blocked;
+    }
+  };
 
   fetch("/data/music.json", { cache: "no-store" })
     .then(function (response) {
@@ -428,12 +517,23 @@
       }
       manifest = data;
       setPlaylist(false);
+      if (pageAuto || pendingPlay) {
+        pendingPlay = false;
+        if (!enabled) {
+          enabled = true;
+          root.hidden = false;
+          setSwitchState();
+        }
+        if (current) play();
+        else emitMusicState();
+      }
     })
     .catch(function () {
       noMusic();
     });
 
   setSwitchState();
-  root.hidden = !enabled;
+  root.hidden = true;
   setSkippable(false);
+  emitMusicState();
 })();

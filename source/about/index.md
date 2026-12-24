@@ -21,6 +21,10 @@ Hexo + Fluid，部署在 GitHub Pages。深色底、蓝紫强调色，首页头�
 
 在页面里输入 `alist`，会出现一条直接爬在页面上的贪吃蛇；用方向键或 WASD 移动，吃掉页面里的文字，Esc 退出。
 
+## 2026 圣诞存档
+
+2026 年的圣诞许愿页留在了[像素雪景球](/christmas-2026/)里：祝福变成了圣诞树上的彩球和树下的礼盒。节日结束后仍可随时进去看看。
+
 ## 找到我
 
 GitHub：<https://github.com/LISparrowC1>
@@ -44,9 +48,12 @@ Built with Hexo + Fluid and deployed on GitHub Pages. Dark background, blue-viol
 
 Type `alist` to summon a snake that crawls over the page. Use the arrow keys or WASD to move, eat the text, and press Esc to quit.
 
+## 2026 Christmas archive
+
+The 2026 Christmas wish page lives in a [pixel snow globe](/christmas-2026/): blessings became baubles on the tree and gifts beneath it. It stays open to browse after the season.
+
 ## Find me
 
 GitHub: <https://github.com/LISparrowC1>
 
 </div>
-
