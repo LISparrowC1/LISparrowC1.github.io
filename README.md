@@ -99,11 +99,13 @@ GitHub Pages 对 HTML 返回 `Cache-Control: max-age=600`，浏览器和 CDN 可
 
 ## 字体
 
-全站正文使用 LXGW WenKai（霞鹜文楷）。字体样式延迟加载，不阻塞首屏；未加载完时先显示系统字体，代码块保持等宽字体。
+全站正文使用 LXGW WenKai（霞鹜文楷）。字体样式延迟加载，不阻塞首屏；未加载完时先显示系统字体，代码块保持等宽字体。regular/bold 的 CSS 和全部 unicode-range 子集都自托管在 `source/fonts/lxgw-wenkai/`，许可见同目录 `OFL.txt`。
 
 首页主标题 `ALIST`、加载动画标题和导航栏品牌字使用 Orbitron 900，加载副标题用 Orbitron 700；字体**本地自托管**在 `source/fonts/`，不依赖 Google Fonts；OFL 许可见 `source/fonts/OFL-Orbitron.txt`。
 
 圣诞页标题使用自托管的 Great Vibes，音乐专栏与节日存档的中文标题使用按需子集化的 Ma Shan Zheng；两者 OFL 许可分别放在 `source/fonts/OFL-GreatVibes.txt` 与 `source/fonts/OFL-MaShanZheng.txt`。VexFlow 自带的 Bravura 谱字通过 `source/vendor/music/vexflow-bravura.js` 加载，许可见同目录。
+
+NProgress、Fancybox、GitHub Markdown CSS、hint.css、Anchor.js、tocbot、clipboard.js 和两套 iconfont 图标字体都放在 `source/vendor/`；库文件由 `_config.fluid.yml` 的 `static_prefix` 指向本地文件，Fluid 主题硬编码的那套 iconfont 链接由 `scripts/loader-inject.js` 替换为本地路径。版本、用途与许可证见 [source/vendor/README.md](source/vendor/README.md)。页面加载时不再请求 jsDelivr、Baomitu 或 Alibaba iconfont 的字体、样式和脚本。访问计数仍由 Busuanzi / VisitorBadge 的外部服务提供，前端代码在 `source/js/visitors.js`；静态托管只能保存这些外部依赖，不能代替它们的统计后端。
 
 ## 节日预览
 

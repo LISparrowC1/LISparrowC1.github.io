@@ -8,6 +8,15 @@ tab_title_separator: " · "
 static_prefix:
   bootstrap: /vendor/bootstrap/4.6.1/
   jquery: /vendor/jquery/3.6.4/
+  anchor: /vendor/anchor-js/5.0.0/
+  github_markdown: /vendor/github-markdown-css/4.0.0/
+  tocbot: /vendor/tocbot/4.20.1/
+  fancybox: /vendor/fancybox/3.5.7/
+  nprogress: /vendor/nprogress/0.2.0/
+  clipboard: /vendor/clipboard.js/2.0.11/
+  hint: /vendor/hint.css/2.7.0/
+
+iconfont: /vendor/iconfont/site/iconfont.css
 
 dark_mode:
   enable: true
