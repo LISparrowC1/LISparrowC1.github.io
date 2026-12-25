@@ -1335,6 +1335,8 @@
     else els.count.textContent = t("count", { n: state.total });
     els.viewAll.disabled = state.loading || !state.apiReady;
     els.viewAll.setAttribute("aria-label", t("viewAllAria", { n: state.total }));
+    root.dataset.cwLoading = state.loading ? "true" : "false";
+    root.dataset.cwApiReady = state.apiReady ? "true" : "false";
     updateArchiveStatus();
   }
 
@@ -1446,12 +1448,16 @@
     var headers = new Headers(opts.headers || {});
     if (state.token) headers.set("Authorization", "Bearer " + state.token);
     if (opts.body) headers.set("Content-Type", "application/json");
-    return fetch(API + path, {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = controller ? setTimeout(function () { controller.abort(); }, Number(opts.timeout) || 12000) : 0;
+    var request = {
       method: opts.method || "GET",
       headers: headers,
       body: opts.body,
       cache: "no-store"
-    }).then(function (response) {
+    };
+    if (controller) request.signal = controller.signal;
+    return fetch(API + path, request).then(function (response) {
       return response.text().then(function (text) {
         var data = null;
         try { data = text ? JSON.parse(text) : null; } catch (error) { data = null; }
@@ -1462,6 +1468,12 @@
           retryAfter: Number(response.headers.get("Retry-After")) || 0
         };
       });
+    }).then(function (result) {
+      if (timer) clearTimeout(timer);
+      return result;
+    }, function (error) {
+      if (timer) clearTimeout(timer);
+      throw error;
     });
   }
 
@@ -1513,7 +1525,7 @@
       renderAll();
       return Promise.resolve();
     }
-    return apiFetch("/api/wishes").then(function (res) {
+    return apiFetch("/api/wishes", { timeout: 6000 }).then(function (res) {
       if (!res.ok || !res.data || !Array.isArray(res.data.wishes)) throw new Error("wishes");
       state.wishes = res.data.wishes;
       state.total = Number(res.data.total) || state.wishes.length;
@@ -1538,7 +1550,7 @@
       updatePicker();
       return Promise.resolve();
     }
-    return apiFetch("/api/me").then(function (res) {
+    return apiFetch("/api/me", { timeout: 6000 }).then(function (res) {
       if (res.ok && res.data && res.data.user) {
         state.user = res.data.user;
       } else if (res.status === 401) {

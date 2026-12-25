@@ -1,7 +1,7 @@
 ---
 title: 把圣诞存进一只雪景球：2026 圣诞许愿存档
 date: 2026-12-24 23:30:00
-updated: 2026-12-25 21:40:00
+updated: 2026-12-25 21:50:00
 categories:
   - 技术
 tags:
@@ -72,6 +72,8 @@ tags:
 ## 存档、总览与验证
 
 `/christmas-2026/` 的旧文件和跳转页已经删除。新的[节日存档总览](/christmas/)由 `festival-archives.json` 驱动，标签顺序改为春节、万圣节、圣诞节，默认仍打开圣诞节的 2026 年份卡；春节和万圣节标着筹备中。2026 年卡片、新闻、分享图和 OG 兜底都保持原样，新闻仍然只使用 Minecraft、Epic 和 Steam 的官方图片与官方链接。
+
+年卡封面改成了封存时自动拍摄：`.github/workflows/seal-archive-cover.yml` 会在归档窗口关闭后运行 `scripts/capture-archive-cover.mjs`，等现场的愿望列表和字体加载完、停住动画、隐藏导航和音乐播放器，再截一张 1200×1000 的 WebP 替掉原封面。截图提交后会自动重新触发 Pages 部署；云函数或接口挂掉时初始请求最多等 6 秒就进入离线状态，静态页面本身不受影响。
 
 ![节日存档总览：春节、万圣节与圣诞节的入口](images/festival-archive.webp)
 

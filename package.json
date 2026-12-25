@@ -26,5 +26,8 @@
     "music-metadata": "^13.0.2"
   },
   "description": "ALIST - LI_SparrowC1's blog",
-  "author": "LI_SparrowC1"
+  "author": "LI_SparrowC1",
+  "devDependencies": {
+    "playwright-core": "^1.66.1"
+  }
 }
