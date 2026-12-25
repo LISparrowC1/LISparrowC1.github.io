@@ -49,31 +49,13 @@
   var state = {
     lang: initialLang(),
     data: null,
-    active: festivalFromQuery() || root.dataset.festival || "christmas"
+    active: root.dataset.festival || "christmas"
   };
 
   function initialLang() {
     var saved = localStorage.getItem("alist-lang");
     if (saved === "en" || saved === "zh") return saved;
     return /^en\b/i.test(document.documentElement.lang || "") ? "en" : "zh";
-  }
-
-  function festivalFromQuery() {
-    try {
-      return new URLSearchParams(window.location.search).get("festival") || "";
-    } catch (error) {
-      return "";
-    }
-  }
-
-  function showFestival(id) {
-    state.active = id;
-    render();
-    if (window.history && window.history.pushState) {
-      var url = new URL(window.location.href);
-      url.searchParams.set("festival", id);
-      window.history.pushState({ festival: id }, "", url.pathname + url.search + url.hash);
-    }
   }
 
   function t(key, vars) {
@@ -161,9 +143,9 @@
 
     var tabs = root.querySelector(".ah-tabs");
     festivals.forEach(function (festival) {
-      var tab = el("button", "ah-tab" + (festival.id === active.id ? " is-active" : "") + (festival.planned ? " is-planned" : ""));
-      tab.type = "button";
-      tab.setAttribute("aria-pressed", festival.id === active.id ? "true" : "false");
+      var tab = el("a", "ah-tab" + (festival.id === active.id ? " is-active" : "") + (festival.planned ? " is-planned" : ""));
+      tab.href = festival.href || "#";
+      if (festival.id === active.id) tab.setAttribute("aria-current", "page");
       var symbol = el("span", "ah-tab-symbol", festival.symbol || "✦");
       symbol.setAttribute("aria-hidden", "true");
       tab.appendChild(symbol);
@@ -171,11 +153,6 @@
       copy.appendChild(el("strong", "", pick(festival.names)));
       copy.appendChild(el("small", "", festival.planned && !festival.years.length ? t("planned") : t("yearsCount", { n: festival.years.length })));
       tab.appendChild(copy);
-      tab.addEventListener("click", function () {
-        showFestival(festival.id);
-        var activeTab = root.querySelector(".ah-tab.is-active");
-        if (activeTab) activeTab.focus({ preventScroll: true });
-      });
       tabs.appendChild(tab);
     });
 
@@ -227,7 +204,7 @@
       });
     }
 
-    document.title = t("pageTitle") + " · ALIST";
+    document.title = pick(active.names) + " · " + t("pageTitle") + " · ALIST";
     root.dataset.ahLang = state.lang;
   }
 
@@ -254,14 +231,6 @@
   window.addEventListener("alist:lang", function () {
     state.lang = initialLang();
     render();
-  });
-
-  window.addEventListener("popstate", function () {
-    var requested = festivalFromQuery() || root.dataset.festival || "christmas";
-    if (state.data && state.data.festivals.some(function (festival) { return festival.id === requested; })) {
-      state.active = requested;
-      render();
-    }
   });
 
   load();

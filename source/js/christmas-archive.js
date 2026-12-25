@@ -783,7 +783,7 @@
             '<p class="cw-archive-body" data-cw-i18n="archiveBody"></p>' +
             '<p id="cw-archive-status" class="cw-archive-status"></p>' +
             '<div class="cw-archive-links">' +
-              '<a href="/festivals/" class="cw-archive-link" data-cw-i18n="archiveHub"></a>' +
+              '<a href="/festivals/christmas/" class="cw-archive-link" data-cw-i18n="archiveHub"></a>' +
               '<a href="/2026/12/24/christmas-wish-archive/" class="cw-archive-link" data-cw-i18n="articleLink"></a>' +
               '<a href="/library/" class="cw-archive-link" data-cw-i18n="musicLink"></a>' +
             '</div>' +
@@ -794,7 +794,7 @@
           '<p class="cw-foot-mark" data-cw-i18n="pageFoot"></p>' +
           '<nav class="cw-foot-links">' +
             '<a href="/" data-cw-i18n="homeLink"></a>' +
-            '<a href="/festivals/" data-cw-i18n="footerArchive"></a>' +
+            '<a href="/festivals/christmas/" data-cw-i18n="footerArchive"></a>' +
             '<a href="/library/" data-cw-i18n="footerMusic"></a>' +
             '<a href="/about/" data-cw-i18n="footerAbout"></a>' +
           '</nav>' +

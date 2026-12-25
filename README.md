@@ -47,7 +47,7 @@ npx hexo generate
 - 文件名不要以 `_` 或 `.` 开头（Hexo 默认不拷贝这类文件），建议使用简单的英文名。
 - 顶部 `♪` 是音乐总开关，普通页面默认关闭；在圣诞页等设置了 `data-alist-music-auto` 的页面会自动开启并播放。打开后左下角默认是一个圆形音乐气泡，点它展开歌曲名、播放/暂停、上一首/下一首和音量；点外部或按 Esc 收起，不会常驻挡住页面内容。
 - 没有歌曲、清单读取失败或音频加载失败时显示“无 / -”，不会显示假歌名。
-- 当前圣诞曲目是《We Wish You a Merry Christmas (Music Box)》：用同一份 Tuneonmusic MIDI 离线渲染 Music Box 音色，速度取原速的 70%（降低 30%）；`/christmas/2026/` 的页脚与音乐专栏保留 Tuneonmusic 来源署名。
+- 当前圣诞曲目是《We Wish You a Merry Christmas (Music Box)》：用同一份 Tuneonmusic MIDI 离线渲染 Music Box 音色，速度取原速的 70%（降低 30%）；`/festivals/christmas/2026/` 的页脚与音乐专栏保留 Tuneonmusic 来源署名。
 
 ## 音乐专栏
 
@@ -69,7 +69,7 @@ GitHub Pages 对 HTML 返回 `Cache-Control: max-age=600`，浏览器和 CDN 可
 
 - 给本地 CSS/JS 加 `?v=<commit>`，避免旧样式和旧脚本；
 - 生成 `/version.json`；
-- 在每个页面写入版本号和检查脚本，发现新版本时自动用新参数重载。
+- 在每个页面写入版本号和检查脚本，发现新版本时自动带 `?v=` 重载；原有 query 和 hash 会保留，重载成功后会从地址栏移除这个版本参数。
 
 第一次从旧版本升级时，旧页面里还没有检查脚本，需要强刷一次；之后正常进入就会自动更新，不需要再强制刷新。
 
@@ -123,12 +123,12 @@ NProgress、Fancybox、GitHub Markdown CSS、hint.css、Anchor.js、tocbot、cli
 
 ## 2026 圣诞许愿存档
 
-- 页面：`/christmas/2026/`。旧 `/christmas-2026/` 已彻底删除，不再保留跳转页。入口由 `source/js/site-nav.js` 注册：桌面端在「首页」左边，移动端常显在汉堡按钮左边。点击入口直接进入页面；默认加载器开始淡出时，只有字体和初始愿望数据尚未就绪，圣诞页进度层才会铺在它下面并按实际任务显示进度；若此时已经就绪就直接跳过第二层加载器。加载完成立刻退场，不靠固定延时。
+- 页面：`/festivals/christmas/2026/`。旧 `/christmas-2026/` 已彻底删除，不再保留跳转页。入口由 `source/js/site-nav.js` 注册：桌面端在「首页」左边，移动端常显在汉堡按钮左边。点击入口直接进入页面；默认加载器开始淡出时，只有字体和初始愿望数据尚未就绪，圣诞页进度层才会铺在它下面并按实际任务显示进度；若此时已经就绪就直接跳过第二层加载器。加载完成立刻退场，不靠固定延时。
 - 全站顶部导航恢复横向铺到两侧，不再被居中容器限宽；每个导航入口（包括节日按钮、音乐专栏和音乐开关）共用 36px 高度与中心线，图标换成同一套内联 SVG，移动端九宫格里的两个音乐图标也改成和主题其他图标相同的 1.6rem。除节日按钮外，普通入口在静息状态只用文字/图标，不带背景、边框或毛玻璃；鼠标移上去、键盘聚焦或按下时才浮出液态玻璃背景和细边。音乐专栏处于当前页、或音乐开关启用时，对应图标在没有按钮底的状态下仍保留蓝紫色光晕。节日按钮始终保留玻璃边框并在玻璃层上叠一层半透明红色。
-- 节日总览：`/festivals/`，由 `source/data/festival-archives.json` 驱动，按节日和年份放卡片；标签顺序是春节、万圣节、圣诞节，默认仍打开圣诞节的 2026 年份卡。切换标签会把节日写进 URL（`?festival=spring|halloween|christmas`），刷新或打开该链接会停留在同一栏；春节和万圣节目前没有年份卡，显示“筹备中”。旧 `/christmas/` 现在只做跳转到 `/festivals/`，2026 年圣诞页面仍在 `/christmas/2026/`。关于页链接到总览，不单独链到某一年。页面壳在 `source/festivals/index.md`，逻辑在 `source/js/archive-hub.js`。
-- 年份页面路径由每条年份记录的 `href` 决定，不要求都放在 `christmas/` 下；以后春节和万圣节有年度内容时，可以分别使用 `/spring/<year>/`、`/halloween/<year>/`，再在对应节日的 `years` 里补上 `href`、封面、开放时间和文章。
+- 节日存档按节日分层：春节 `/festivals/spring/`、万圣节 `/festivals/halloween/`、圣诞节 `/festivals/christmas/`。三个页面共用 `source/js/archive-hub.js` 和 `source/data/festival-archives.json`，每个页面用 `data-festival` 指定当前节日，标签是普通链接，点击后直接进入对应路径，不再使用 `?festival=` 查询参数。`/festivals/` 只跳到 `/festivals/christmas/`；顶层 `/christmas/`、`/spring/`、`/halloween/` 不再保留。页面壳分别是 `source/festivals/spring/index.md`、`source/festivals/halloween/index.md`、`source/festivals/christmas/index.md`，根跳转页是 `source/festivals/index.md`。春节和万圣节目前没有年份卡，显示“筹备中”；关于页链接到 `/festivals/`。
+- 年份页面也在各自节日目录下，2026 年圣诞页面是 `/festivals/christmas/2026/`，本地壳是 `source/festivals/christmas/2026/index.md`。以后春节和万圣节有年度内容时，可以分别使用 `/festivals/spring/<year>/`、`/festivals/halloween/<year>/`，再在对应节日的 `years` 里补上 `href`、封面、开放时间和文章。
 - 封存封面：`scripts/capture-archive-cover.mjs` 在归档关闭后用 Playwright 打开对应年份页面，等 `cwLoading=false`、`cwApiReady=true` 且加载器隐藏，再暂停动画、隐藏导航和播放器，截取居中 1200×1000 WebP 替换 `source/img/christmas-<year>-cover.webp`。`.github/workflows/seal-archive-cover.yml` 每年 12 月 31 日 16:05 UTC（北京时间次年 00:05）运行，提交新封面后主动触发 Pages 部署；也可以在 Actions 手动运行并指定年份，未到封存时间测试要勾选 force。
-- 页面壳在 `source/christmas/2026/index.md`；场景由 `source/js/christmas-scene.js` 在 600×600 Canvas 上逐像素绘制，雪傀儡和苦力怕是单独透明精灵层并带呼吸/探头动画。交互、数据与弹窗在 `source/js/christmas-archive.js`；样式在 `source/css/christmas-archive.css` 与共享的 `source/css/custom-pages.css`。雪景球的木座由圆筒形木体和宽木底盘组成，球体嵌入顶部托槽；树轮廓有深色描边，紧挨圣诞树的松树已经移走；雪山从山坡到雪线连续覆盖，不再随机露出岩石孔。
+- 页面壳在 `source/festivals/christmas/2026/index.md`；场景由 `source/js/christmas-scene.js` 在 600×600 Canvas 上逐像素绘制，雪傀儡和苦力怕是单独透明精灵层并带呼吸/探头动画。交互、数据与弹窗在 `source/js/christmas-archive.js`；样式在 `source/css/christmas-archive.css` 与共享的 `source/css/custom-pages.css`。雪景球的木座由圆筒形木体和宽木底盘组成，球体嵌入顶部托槽；树轮廓有深色描边，紧挨圣诞树的松树已经移走；雪山从山坡到雪线连续覆盖，不再随机露出岩石孔。
 - 发送祝福不需要登录：未登录时自动匿名，登录 GitHub 后可以选择署名或匿名。正文只做 NFKC 归一化、控制字符清理、空白压缩和 120 个 Unicode 字符上限；不再做违禁词、广告或链接关键词拦截，避免正常文字被误判，不合适的祝福由博主或作者删除。可选图片的原图上限 3MB，浏览器压缩到 700KB 内且长边不超过 1280，服务端仍验证 PNG/JPEG/WebP 文件头、真实宽高（≤6000）和字节上限后存入 D1 BLOB，通过 `/api/wishes/:id/image` 读取。
 - 每条祝福可选择彩球或礼盒，以及同一套六种颜色：red、gold、cyan、pink、green、ice。彩球颜色默认随机，用户点选后会固定；未手动选色时，提交成功后重新抽一种颜色。树上的彩球槽位由树形轮廓生成 50 个合法内部位置；每个愿望用自己的 id 哈希决定起始槽位，冲突时按到达顺序找下一个空位，已有彩球在刷新或新增愿望时都不会挪动，整颗球也不会落到树外；礼盒仍用 24 个固定雪地位置。超出容量的祝福进入「全部祝福」清单。点开任意一条会显示正文、作者、时间、附图和操作按钮；`?wish=<id>` 可以直接打开某一条详情。分享优先用 Web Share API 连同图片文件发送，系统不支持时复制文字与链接。
 - 删除：博主（`OWNER_LOGIN`）可删任意祝福，登录用户可删自己的，匿名访客用创建时返回的 delete token 删除。token 只存在当前浏览器的 `localStorage`（`alist-wish-delete-tokens-2026`）；清理站点数据后匿名访客会失去自助删除能力。

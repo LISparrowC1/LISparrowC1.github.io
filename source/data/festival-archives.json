@@ -2,6 +2,7 @@
   "festivals": [
     {
       "id": "spring",
+      "href": "/festivals/spring/",
       "names": {
         "zh": "春节",
         "en": "Lunar New Year"
@@ -17,6 +18,7 @@
     },
     {
       "id": "halloween",
+      "href": "/festivals/halloween/",
       "names": {
         "zh": "万圣节",
         "en": "Halloween"
@@ -32,6 +34,7 @@
     },
     {
       "id": "christmas",
+      "href": "/festivals/christmas/",
       "names": {
         "zh": "圣诞节",
         "en": "Christmas"
@@ -45,7 +48,7 @@
       "years": [
         {
           "year": 2026,
-          "href": "/christmas/2026/",
+          "href": "/festivals/christmas/2026/",
           "cover": "/img/christmas-2026-cover.webp",
           "openFrom": "2026-12-20T00:00:00+08:00",
           "openUntil": "2026-12-31T23:59:59+08:00",

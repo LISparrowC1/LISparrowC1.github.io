@@ -118,6 +118,7 @@
   background: rgba(9, 25, 18, 0.56);
   color: #e3d3b7;
   text-align: left;
+  text-decoration: none;
   cursor: pointer;
   transition: border-color 0.16s ease, background 0.16s ease, transform 0.16s ease;
 }

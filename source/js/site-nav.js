@@ -7,7 +7,7 @@
   // A festival only gets an entry after its archive page exists.
   var FESTIVAL_ENTRIES = {
     christmas: {
-      href: "/christmas/2026/",
+      href: "/festivals/christmas/2026/",
       labels: { zh: "圣诞节快乐", en: "Merry Christmas" }
     }
   };
@@ -40,7 +40,7 @@
   function isActive(href) {
     var path = window.location.pathname;
     if (href === "/library/") return path.indexOf("/library") === 0;
-    return path.indexOf("/christmas/2026") === 0;
+    return path.indexOf("/festivals/christmas") === 0;
   }
 
   function setCurrent(link, active) {
