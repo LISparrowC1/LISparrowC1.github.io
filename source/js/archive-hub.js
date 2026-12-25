@@ -49,13 +49,31 @@
   var state = {
     lang: initialLang(),
     data: null,
-    active: root.dataset.festival || "christmas"
+    active: festivalFromQuery() || root.dataset.festival || "christmas"
   };
 
   function initialLang() {
     var saved = localStorage.getItem("alist-lang");
     if (saved === "en" || saved === "zh") return saved;
     return /^en\b/i.test(document.documentElement.lang || "") ? "en" : "zh";
+  }
+
+  function festivalFromQuery() {
+    try {
+      return new URLSearchParams(window.location.search).get("festival") || "";
+    } catch (error) {
+      return "";
+    }
+  }
+
+  function showFestival(id) {
+    state.active = id;
+    render();
+    if (window.history && window.history.pushState) {
+      var url = new URL(window.location.href);
+      url.searchParams.set("festival", id);
+      window.history.pushState({ festival: id }, "", url.pathname + url.search + url.hash);
+    }
   }
 
   function t(key, vars) {
@@ -154,8 +172,7 @@
       copy.appendChild(el("small", "", festival.planned && !festival.years.length ? t("planned") : t("yearsCount", { n: festival.years.length })));
       tab.appendChild(copy);
       tab.addEventListener("click", function () {
-        state.active = festival.id;
-        render();
+        showFestival(festival.id);
         var activeTab = root.querySelector(".ah-tab.is-active");
         if (activeTab) activeTab.focus({ preventScroll: true });
       });
@@ -223,7 +240,9 @@
       .then(function (data) {
         state.data = data;
         if (!data.festivals.some(function (festival) { return festival.id === state.active; })) {
-          state.active = data.festivals[0] && data.festivals[0].id;
+          state.active = data.festivals.some(function (festival) { return festival.id === root.dataset.festival; })
+            ? root.dataset.festival
+            : (data.festivals[0] && data.festivals[0].id);
         }
         render();
       })
@@ -235,6 +254,14 @@
   window.addEventListener("alist:lang", function () {
     state.lang = initialLang();
     render();
+  });
+
+  window.addEventListener("popstate", function () {
+    var requested = festivalFromQuery() || root.dataset.festival || "christmas";
+    if (state.data && state.data.festivals.some(function (festival) { return festival.id === requested; })) {
+      state.active = requested;
+      render();
+    }
   });
 
   load();

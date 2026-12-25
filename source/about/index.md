@@ -27,7 +27,7 @@ Hexo + Fluid，部署在 GitHub Pages。深色底、蓝紫强调色，首页头�
 
 ## 节日存档
 
-去[节日存档总览](/christmas/)看看。每种节日都有自己的位置，每个年份留一张卡片。现在开放着 2026 年的像素圣诞雪景球，春节和万圣节也已经留好了位置。
+去[节日存档总览](/festivals/)看看。每种节日都有自己的位置，每个年份留一张卡片。现在开放着 2026 年的像素圣诞雪景球，春节和万圣节也已经留好了位置。
 
 ## 友链
 
@@ -62,7 +62,7 @@ Type `alist` to summon a snake that crawls over the page. Use the arrow keys or 
 
 ## Festival archives
 
-Visit the [festival archive overview](/christmas/). Every festival has a shelf, and every year leaves a card. Right now the 2026 pixel Christmas snow globe is open, with spaces already left for Lunar New Year and Halloween.
+Visit the [festival archive overview](/festivals/). Every festival has a shelf, and every year leaves a card. Right now the 2026 pixel Christmas snow globe is open, with spaces already left for Lunar New Year and Halloween.
 
 ## Friends
 
