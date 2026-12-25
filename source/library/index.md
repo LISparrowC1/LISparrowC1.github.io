@@ -2,7 +2,7 @@
 title: 音乐专栏
 layout: page
 date: 2026-12-25 12:00:00
-description: ALIST 音乐专栏：用代码渲染五线谱，让 MIDI 钢琴曲随音符点亮。
+description: ALIST 音乐专栏：三首圣诞曲目，钢琴、音乐盒与合成器音色，用代码渲染的实时五线谱随音符点亮。
 og_img: /img/music-library-og.webp
 ---
 

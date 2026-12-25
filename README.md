@@ -52,9 +52,10 @@ npx hexo generate
 ## 音乐专栏
 
 - 页面：`/library/`。它不参与全站音乐清单扫描，而是读取 `source/data/music-library.json` 的曲目目录；目前保留圣诞曲辑的三首 MIDI 和 PDF 原谱，放在 `source/music/library/`，每首带 Tuneonmusic 原页面链接。
-- `source/js/midi-engine.js` 解析 MIDI 并负责 Web Audio 钢琴播放；`source/js/music-library.js` 负责「音乐专栏 → 曲辑 → 歌曲」分层视图、VexFlow 五线谱和逐音符高亮。页面跟随本站的风光/星野背景与玻璃主题，不使用圣诞页的固定酒红背景；VexFlow 以 `source/vendor/music/vexflow-bravura.js` 本地自托管（MIT，许可见同目录）。
+- `source/js/midi-engine.js` 解析 MIDI 并负责 Web Audio 播放，支持钢琴采样、实时合成的音乐盒与合成器三种音色；详情页的「音色」选择器会切换控制器并记住选择。`source/js/music-library.js` 负责「音乐专栏 → 曲辑 → 歌曲」分层视图、VexFlow 五线谱和逐音符高亮。页面跟随本站的风光/星野背景与玻璃主题，不使用圣诞页的固定酒红背景；VexFlow 以 `source/vendor/music/vexflow-bravura.js` 本地自托管（MIT，许可见同目录）。
 - 钢琴采样位于 `source/music/samples/piano/`：26 个音高采样来自 `nbrosowsky/tonejs-instruments` 的 piano，VSO2 / VSCO 2 Community Edition，CC BY 3.0；来源与许可见该目录的 README 和 LICENSE。
 - 圣诞曲辑只保留《祝你圣诞快乐》《铃儿响叮当》《钟声颂歌》，不再显示难度或等级。曲目一行一个，聚焦或指针经过时放大；点进歌曲后，页面依次是歌曲信息、播放控制器和整页五线谱，顶部站点导航始终保留。
+- 钢琴音色加载时，播放键本身会显示转圈和加载百分比并被禁用，状态栏只显示就绪/失败，不再显示百分比；切到不需要采样的合成音色可立即播放。音谱标题右边直接放「下载 PDF」「下载 MIDI」，顶部只留乐谱来源。
 - 谱面直接透明地铺在站点背景上，没有白纸或内部滚动条；线、谱号和未播放的音符是浅色，播放中的音符按音高变成彩色并带光晕，当前小节离开视野时页面自动滚动。谱宽占满可用空间，桌面每行更多小节，窄屏自动减到更少小节并向下延长。
 - MIDI 播放与全站播放器互斥：在音乐专栏开始播放时会先暂停全站音乐播放器。
 
@@ -118,10 +119,10 @@ GitHub Pages 对 HTML 返回 `Cache-Control: max-age=600`，浏览器和 CDN 可
 
 ## 2026 圣诞许愿存档
 
-- 页面：`/christmas/2026/`。旧 `/christmas-2026/` 已彻底删除，不再保留跳转页。入口由 `source/js/site-nav.js` 注册：桌面端在「首页」左边，移动端常显在汉堡按钮左边。点击入口直接进入页面；先显示站点默认的二进制加载动画，它结束后再显示圣诞页自己的分步加载器（球体进度条），不再先是圣诞遮罩。
-- 全站顶部导航恢复横向铺到两侧，不再被居中容器限宽；每个导航入口（包括节日按钮、音乐专栏和音乐开关）共用 36px 高度与中心线，图标换成同一套内联 SVG，移动端九宫格里的两个音乐图标也改成和主题其他图标相同的 1.6rem。导航按钮是液态玻璃胶囊；除节日按钮外，普通入口平时不描边，鼠标移上去或按下时才浮出细边和轻微按压反馈，节日按钮保留玻璃边框并在玻璃层上叠一层半透明红色；音乐专栏入口与播放器图标不再使用大小不一的手写 ♪/♫。
-- 节日总览：`/christmas/`，由 `source/data/festival-archives.json` 驱动，按节日和年份放卡片；目前有 2026 圣诞节，春节与万圣节标着筹备中。关于页链接到总览，不单独链到某一年。页面壳在 `source/christmas/index.md`，逻辑在 `source/js/archive-hub.js`。
-- 页面壳在 `source/christmas/2026/index.md`；场景由 `source/js/christmas-scene.js` 在 600×600 Canvas 上逐像素绘制；交互、数据与弹窗在 `source/js/christmas-archive.js`；样式在 `source/css/christmas-archive.css` 与共享的 `source/css/custom-pages.css`。
+- 页面：`/christmas/2026/`。旧 `/christmas-2026/` 已彻底删除，不再保留跳转页。入口由 `source/js/site-nav.js` 注册：桌面端在「首页」左边，移动端常显在汉堡按钮左边。点击入口直接进入页面；站点默认加载器开始淡出时，圣诞页的分步加载器已经铺在它下面，两者在交叉淡入中衔接，中间不会露出页面再闪一下。
+- 全站顶部导航恢复横向铺到两侧，不再被居中容器限宽；每个导航入口（包括节日按钮、音乐专栏和音乐开关）共用 36px 高度与中心线，图标换成同一套内联 SVG，移动端九宫格里的两个音乐图标也改成和主题其他图标相同的 1.6rem。除节日按钮外，普通入口在静息状态只用文字/图标，不带背景、边框或毛玻璃；鼠标移上去、键盘聚焦或按下时才浮出液态玻璃背景和细边。音乐专栏处于当前页、或音乐开关启用时，对应图标在没有按钮底的状态下仍保留蓝紫色光晕。节日按钮始终保留玻璃边框并在玻璃层上叠一层半透明红色。
+- 节日总览：`/christmas/`，由 `source/data/festival-archives.json` 驱动，按节日和年份放卡片；标签顺序是春节、万圣节、圣诞节，默认仍打开圣诞节的 2026 年份卡。关于页链接到总览，不单独链到某一年。页面壳在 `source/christmas/index.md`，逻辑在 `source/js/archive-hub.js`。
+- 页面壳在 `source/christmas/2026/index.md`；场景由 `source/js/christmas-scene.js` 在 600×600 Canvas 上逐像素绘制，雪傀儡和苦力怕是单独透明精灵层并带呼吸/探头动画。交互、数据与弹窗在 `source/js/christmas-archive.js`；样式在 `source/css/christmas-archive.css` 与共享的 `source/css/custom-pages.css`。雪景球的木座由圆筒形木体和宽木底盘组成，球体嵌入顶部托槽；树轮廓有深色描边，紧挨圣诞树的松树已经移走；雪山从山坡到雪线连续覆盖，不再随机露出岩石孔。
 - 发送祝福不需要登录：未登录时自动匿名，登录 GitHub 后可以选择署名或匿名。正文只做 NFKC 归一化、控制字符清理、空白压缩和 120 个 Unicode 字符上限；不再做违禁词、广告或链接关键词拦截，避免正常文字被误判，不合适的祝福由博主或作者删除。可选图片的原图上限 3MB，浏览器压缩到 700KB 内且长边不超过 1280，服务端仍验证 PNG/JPEG/WebP 文件头、真实宽高（≤6000）和字节上限后存入 D1 BLOB，通过 `/api/wishes/:id/image` 读取。
 - 每条祝福可选择彩球或礼盒，以及同一套六种颜色：red、gold、cyan、pink、green、ice。彩球颜色默认随机，用户点选后会固定；未手动选色时，提交成功后重新抽一种颜色。树上的彩球槽位由树形轮廓生成 50 个合法内部位置，并按愿望列表稳定随机分配，整颗彩球都不会落到树外；礼盒仍用 24 个固定雪地位置。超出容量的祝福进入「全部祝福」清单。点开任意一条会显示正文、作者、时间、附图和操作按钮；`?wish=<id>` 可以直接打开某一条详情。分享优先用 Web Share API 连同图片文件发送，系统不支持时复制文字与链接。
 - 删除：博主（`OWNER_LOGIN`）可删任意祝福，登录用户可删自己的，匿名访客用创建时返回的 delete token 删除。token 只存在当前浏览器的 `localStorage`（`alist-wish-delete-tokens-2026`）；清理站点数据后匿名访客会失去自助删除能力。

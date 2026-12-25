@@ -4,6 +4,7 @@
   var root = document.getElementById("music-library");
   if (!root || window.__alistMusicLibraryLoaded) return;
   window.__alistMusicLibraryLoaded = true;
+  var TIMBRES = ["piano", "musicbox", "synth"];
 
   var STR = {
     zh: {
@@ -20,7 +21,13 @@
       restart: "重新开始",
       playAria: "播放 MIDI 演奏",
       pauseAria: "暂停 MIDI 演奏",
-      preparing: "钢琴音色 {percent}%",
+      playLoadingAria: "正在加载钢琴音色，{percent}%",
+      playRetry: "重试",
+      playRetryAria: "重新加载钢琴音色",
+      timbreLabel: "音色",
+      timbrePiano: "钢琴",
+      timbreMusicBox: "音乐盒",
+      timbreSynth: "合成器",
       prepared: "钢琴音色已就绪",
       sampleFailed: "钢琴音色加载失败，刷新后再试。",
       engraving: "正在排谱…",
@@ -34,6 +41,8 @@
       minutes: "{m} 分 {s} 秒",
       pdf: "原谱 PDF",
       midi: "MIDI 文件",
+      pdfDownload: "下载 PDF",
+      midiDownload: "下载 MIDI",
       source: "乐谱来源",
       trackOpen: "打开",
       bpmUnit: "BPM"
@@ -52,7 +61,13 @@
       restart: "Restart",
       playAria: "Play MIDI performance",
       pauseAria: "Pause MIDI performance",
-      preparing: "Piano samples {percent}%",
+      playLoadingAria: "Loading piano samples, {percent}%",
+      playRetry: "Retry",
+      playRetryAria: "Reload piano samples",
+      timbreLabel: "Timbre",
+      timbrePiano: "Piano",
+      timbreMusicBox: "Music box",
+      timbreSynth: "Synth",
       prepared: "Piano samples ready",
       sampleFailed: "Piano samples failed to load. Refresh and try again.",
       engraving: "Setting the score…",
@@ -66,6 +81,8 @@
       minutes: "{m} min {s} s",
       pdf: "Original PDF",
       midi: "MIDI file",
+      pdfDownload: "Download PDF",
+      midiDownload: "Download MIDI",
       source: "Score source",
       trackOpen: "Open",
       bpmUnit: "BPM"
@@ -85,6 +102,7 @@
     routeTrack: null,
     track: null,
     trackInfo: null,
+    timbre: savedTimbre(),
     controller: null,
     samplesPromise: null,
     samplesReady: false,
@@ -109,6 +127,11 @@
     var saved = localStorage.getItem("alist-lang");
     if (saved === "en" || saved === "zh") return saved;
     return /^en\b/i.test(document.documentElement.lang || "") ? "en" : "zh";
+  }
+
+  function savedTimbre() {
+    var saved = localStorage.getItem("alist-midi-timbre");
+    return TIMBRES.indexOf(saved) !== -1 ? saved : "piano";
   }
 
   function t(key, vars) {
@@ -203,6 +226,14 @@
             '<button id="ml-restart" class="ml-restart" type="button">' +
               '<span aria-hidden="true">↺</span><span data-ml-i18n="restart"></span>' +
             '</button>' +
+            '<label class="ml-timbre">' +
+              '<span class="ml-timbre-label" data-ml-i18n="timbreLabel"></span>' +
+              '<select id="ml-timbre" class="ml-timbre-select">' +
+                '<option value="piano" data-ml-i18n="timbrePiano"></option>' +
+                '<option value="musicbox" data-ml-i18n="timbreMusicBox"></option>' +
+                '<option value="synth" data-ml-i18n="timbreSynth"></option>' +
+              '</select>' +
+            '</label>' +
             '<div class="ml-timeline">' +
               '<span id="ml-time-cur" class="ml-time">0:00</span>' +
               '<input id="ml-seek" class="ml-seek" type="range" min="0" max="1000" step="1" value="0" disabled>' +
@@ -212,7 +243,10 @@
           '</section>' +
           '<section class="ml-sheet-section" aria-labelledby="ml-sheet-heading">' +
             '<div class="ml-sheet-head">' +
-              '<h2 id="ml-sheet-heading" class="ml-sheet-heading" data-ml-i18n="scoreLabel"></h2>' +
+              '<div class="ml-sheet-head-left">' +
+                '<h2 id="ml-sheet-heading" class="ml-sheet-heading" data-ml-i18n="scoreLabel"></h2>' +
+                '<div id="ml-sheet-links" class="ml-sheet-links"></div>' +
+              '</div>' +
               '<span id="ml-now-notes" class="ml-now-notes"></span>' +
             '</div>' +
             '<div class="ml-sheet-wrap">' +
@@ -244,11 +278,13 @@
     els.playIcon = document.getElementById("ml-play-icon");
     els.playLabel = document.getElementById("ml-play-label");
     els.restart = document.getElementById("ml-restart");
+    els.timbre = document.getElementById("ml-timbre");
     els.timeCur = document.getElementById("ml-time-cur");
     els.seek = document.getElementById("ml-seek");
     els.timeDur = document.getElementById("ml-time-dur");
     els.sampleStatus = document.getElementById("ml-sample-status");
     els.nowNotes = document.getElementById("ml-now-notes");
+    els.sheetLinks = document.getElementById("ml-sheet-links");
     els.sheet = document.getElementById("ml-sheet");
     els.sheetLoading = document.getElementById("ml-sheet-loading");
     els.sheetLoadingText = els.sheetLoading.querySelector(".ml-sheet-loading-text");
@@ -262,6 +298,8 @@
     });
     els.seek.setAttribute("aria-label", t("seekAria"));
     els.restart.title = t("restart");
+    els.timbre.setAttribute("aria-label", t("timbreLabel"));
+    els.timbre.value = state.timbre;
     applyCredit();
   }
 
@@ -517,7 +555,7 @@
 
   function fillSongLinks(track) {
     els.songLinks.innerHTML = "";
-    function addLink(href, label, download, external) {
+    function addLink(container, href, label, download, external) {
       if (!href) return;
       var link = el("a", "ml-link", label);
       link.href = href;
@@ -526,11 +564,12 @@
         link.target = "_blank";
         link.rel = "noopener noreferrer";
       }
-      els.songLinks.appendChild(link);
+      container.appendChild(link);
     }
-    addLink(track.pdf, t("pdf"), track.pdf ? track.pdf.split("/").pop() : "", false);
-    addLink(track.midi, t("midi"), track.midi ? track.midi.split("/").pop() : "", true);
-    addLink(track.source, t("source"), null, true);
+    addLink(els.songLinks, track.source, t("source"), null, true);
+    els.sheetLinks.innerHTML = "";
+    addLink(els.sheetLinks, track.pdf, t("pdfDownload"), track.pdf ? track.pdf.split("/").pop() : "", false);
+    addLink(els.sheetLinks, track.midi, t("midiDownload"), track.midi ? track.midi.split("/").pop() : "", true);
   }
 
   function renderSongView(track) {
@@ -551,34 +590,53 @@
     els.seek.value = "0";
     els.timeCur.textContent = "0:00";
     els.timeDur.textContent = "0:00";
+    els.timbre.value = state.timbre;
     els.sampleStatus.classList.remove("is-error");
     updateSampleStatus();
     updatePlayLabel();
     updateTransport();
-    if (state.samplesReady) updateSampleStatus();
-    else if (!state.samplesPromise) startPreload();
+    if (state.timbre === "piano" && !state.samplesReady && !state.samplesPromise) startPreload();
+    updatePlayLabel();
   }
 
   function startPreload() {
+    if (state.samplesReady) {
+      updateSampleStatus();
+      updatePlayLabel();
+      return Promise.resolve();
+    }
+    if (state.samplesPromise) return state.samplesPromise;
     state.samplesFailed = false;
     state.samplesProgress = 0;
+    updateSampleStatus();
+    updatePlayLabel();
     state.samplesPromise = window.AlistMidi.preloadSamples(function (progress) {
       state.samplesProgress = progress;
       updateSampleStatus();
+      updatePlayLabel();
     }).then(function () {
       state.samplesReady = true;
       state.samplesFailed = false;
+      state.samplesPromise = null;
       updateSampleStatus();
+      updatePlayLabel();
     }).catch(function () {
       state.samplesFailed = true;
       state.samplesPromise = null;
       updateSampleStatus();
+      updatePlayLabel();
     });
+    updatePlayLabel();
     return state.samplesPromise;
   }
 
   function updateSampleStatus() {
     if (!els.sampleStatus) return;
+    if (state.timbre !== "piano") {
+      els.sampleStatus.textContent = "";
+      els.sampleStatus.classList.remove("is-error");
+      return;
+    }
     if (state.samplesFailed) {
       els.sampleStatus.textContent = t("sampleFailed");
       els.sampleStatus.classList.add("is-error");
@@ -590,11 +648,41 @@
       return;
     }
     els.sampleStatus.classList.remove("is-error");
-    els.sampleStatus.textContent = t("preparing", { percent: Math.round(state.samplesProgress * 100) });
+    els.sampleStatus.textContent = "";
+  }
+
+  function isPianoSampleLoading() {
+    return state.timbre === "piano" && state.routeName === "song" &&
+      !state.samplesReady && !state.samplesFailed && !!state.samplesPromise;
   }
 
   function updatePlayLabel() {
     if (!els.playIcon) return;
+    if (isPianoSampleLoading()) {
+      var percent = Math.max(0, Math.min(100, Math.round(state.samplesProgress * 100)));
+      els.play.disabled = true;
+      els.play.classList.add("is-loading");
+      els.playIcon.innerHTML = '<span class="ml-play-spinner" aria-hidden="true"></span>';
+      setText(els.playLabel, percent + "%");
+      els.play.setAttribute("aria-label", t("playLoadingAria", { percent: percent }));
+      return;
+    }
+    els.play.classList.remove("is-loading");
+    if (state.timbre === "piano" && state.samplesFailed) {
+      els.play.disabled = !state.controller;
+      els.playIcon.textContent = "↻";
+      setText(els.playLabel, t("playRetry"));
+      els.play.setAttribute("aria-label", t("playRetryAria"));
+      return;
+    }
+    if (!state.controller) {
+      els.play.disabled = true;
+      els.playIcon.textContent = "▶";
+      setText(els.playLabel, t("play"));
+      els.play.setAttribute("aria-label", t("playAria"));
+      return;
+    }
+    els.play.disabled = false;
     els.playIcon.textContent = state.playing ? "Ⅱ" : "▶";
     setText(els.playLabel, state.playing ? t("pause") : t("play"));
     els.play.setAttribute("aria-label", state.playing ? t("pauseAria") : t("playAria"));
@@ -865,6 +953,7 @@
     }
     if (!state.trackInfo) return;
     state.controller = window.AlistMidi.createController(state.trackInfo, {
+      timbre: state.timbre,
       onState: function () {
         state.playing = state.controller ? state.controller.isPlaying() : false;
         updateTransport();
@@ -880,7 +969,6 @@
     els.timeCur.textContent = "0:00";
     els.seek.value = "0";
     els.seek.disabled = false;
-    els.play.disabled = false;
     els.sheetLoading.hidden = true;
   }
 
@@ -949,6 +1037,33 @@
     state.rafId = requestAnimationFrame(frame);
   }
 
+  function setTimbre(value) {
+    if (TIMBRES.indexOf(value) === -1) return;
+    if (value === state.timbre) {
+      els.timbre.value = value;
+      return;
+    }
+    state.timbre = value;
+    try { localStorage.setItem("alist-midi-timbre", value); } catch (error) {}
+    els.timbre.value = value;
+    if (value === "piano" && !state.samplesReady && !state.samplesPromise) startPreload();
+    updateSampleStatus();
+    updatePlayLabel();
+    if (!state.controller) return;
+    var pending = state.controller.setTimbre(value);
+    if (!pending || !pending.then) return;
+    pending.then(function () {
+      state.playing = state.controller ? state.controller.isPlaying() : false;
+      updateSampleStatus();
+      updatePlayLabel();
+      updateTransport();
+    }).catch(function () {
+      state.playing = false;
+      updateSampleStatus();
+      updatePlayLabel();
+    });
+  }
+
   function togglePlay() {
     if (!state.controller) return;
     if (state.controller.isPlaying()) {
@@ -958,15 +1073,14 @@
       updateTransport();
       return;
     }
-    if (!state.samplesReady) {
-      if (state.samplesFailed || !state.samplesPromise) startPreload();
+    if (state.timbre === "piano" && !state.samplesReady) {
+      if (state.samplesFailed && !state.samplesPromise) startPreload();
+      updatePlayLabel();
       updateSampleStatus();
+      return;
     }
     pauseGlobalMusic();
     state.controller.play().then(function () {
-      state.samplesReady = true;
-      state.samplesFailed = false;
-      updateSampleStatus();
       state.playing = true;
       updatePlayLabel();
       updateTransport();
@@ -1055,6 +1169,9 @@
 
   function bindEvents() {
     els.play.addEventListener("click", togglePlay);
+    els.timbre.addEventListener("change", function () {
+      setTimbre(els.timbre.value);
+    });
     els.restart.addEventListener("click", function () {
       if (!state.controller) return;
       state.playing = false;

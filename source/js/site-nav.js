@@ -187,6 +187,8 @@
     if (mobileLibrary) {
       mobileLibraryLabel.textContent = LIBRARY.labels[language];
       mobileLibrary.setAttribute("aria-label", LIBRARY.labels[language]);
+      mobileLibrary.classList.toggle("is-current", isActive(LIBRARY.href));
+      setCurrent(mobileLibrary, isActive(LIBRARY.href));
     }
   }
 

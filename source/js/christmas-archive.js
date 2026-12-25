@@ -606,57 +606,85 @@
   }
 
   function baseSvg() {
-    var body = "M18 24 C18 51 126 56 260 56 C394 56 502 51 502 24 C500 78 492 116 478 135 C450 157 382 170 260 170 C138 170 70 157 42 135 C28 116 20 78 18 24 Z";
+    var body = "M18 24 C18 51 126 56 260 56 C394 56 502 51 502 24 C499 74 497 119 494 150 C490 166 392 173 260 173 C128 173 30 166 26 150 C23 119 21 74 18 24 Z";
+    var plinth = "M12 151 C12 167 124 176 260 176 C396 176 508 167 508 151 L502 191 C498 209 390 223 260 223 C130 223 22 209 18 191 Z";
     return (
-      '<svg class="cw-base-art" viewBox="0 0 520 170" aria-hidden="true" focusable="false">' +
+      '<svg class="cw-base-art" viewBox="0 0 520 224" aria-hidden="true" focusable="false">' +
       '<defs>' +
         '<linearGradient id="cwbase-side" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0" stop-color="#a36a3d"/><stop offset=".22" stop-color="#8c562f"/>' +
-          '<stop offset=".58" stop-color="#693c20"/><stop offset=".84" stop-color="#472717"/>' +
-          '<stop offset="1" stop-color="#28140c"/>' +
+          '<stop offset="0" stop-color="#ad7546"/><stop offset=".22" stop-color="#8f5a31"/>' +
+          '<stop offset=".56" stop-color="#6d3e22"/><stop offset=".83" stop-color="#4e2c19"/>' +
+          '<stop offset="1" stop-color="#2a160d"/>' +
         '</linearGradient>' +
         '<linearGradient id="cwbase-rim" x1="0" y1="0" x2="0" y2="1">' +
-          '<stop offset="0" stop-color="#ffedc0"/><stop offset=".45" stop-color="#d19a59"/>' +
+          '<stop offset="0" stop-color="#ffedc0"/><stop offset=".45" stop-color="#d39c5a"/>' +
           '<stop offset="1" stop-color="#6c3e21"/>' +
         '</linearGradient>' +
         '<linearGradient id="cwbase-left" x1="0" y1="0" x2="1" y2="0">' +
           '<stop offset="0" stop-color="#ffdc9e" stop-opacity=".32"/><stop offset="1" stop-color="#ffdc9e" stop-opacity="0"/>' +
         '</linearGradient>' +
         '<linearGradient id="cwbase-right" x1="1" y1="0" x2="0" y2="0">' +
-          '<stop offset="0" stop-color="#170a05" stop-opacity=".45"/><stop offset="1" stop-color="#170a05" stop-opacity="0"/>' +
+          '<stop offset="0" stop-color="#170a05" stop-opacity=".48"/><stop offset="1" stop-color="#170a05" stop-opacity="0"/>' +
         '</linearGradient>' +
         '<radialGradient id="cwbase-topglow" cx="50%" cy="0%" r="72%">' +
           '<stop offset="0" stop-color="#ffd79e" stop-opacity=".2"/><stop offset=".72" stop-color="#ffd79e" stop-opacity="0"/>' +
         '</radialGradient>' +
+        '<linearGradient id="cwbase-plinth-top" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#bb834f"/><stop offset=".52" stop-color="#966134"/>' +
+          '<stop offset="1" stop-color="#6a4024"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="cwbase-plinth-front" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#84502d"/><stop offset=".2" stop-color="#6d4024"/>' +
+          '<stop offset=".72" stop-color="#4a2a18"/><stop offset="1" stop-color="#29150d"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="cwbase-plinth-highlight" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#ffe2ad" stop-opacity=".34"/><stop offset=".22" stop-color="#ffe2ad" stop-opacity=".06"/>' +
+          '<stop offset=".72" stop-color="#120703" stop-opacity="0"/><stop offset="1" stop-color="#120703" stop-opacity=".4"/>' +
+        '</linearGradient>' +
         '<clipPath id="cwbase-clip"><path d="' + body + '"/></clipPath>' +
+        '<clipPath id="cwbase-plinth-clip"><path d="' + plinth + '"/></clipPath>' +
         '<filter id="cwbase-blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>' +
       '</defs>' +
-      '<ellipse cx="260" cy="164" rx="220" ry="11" fill="#050302" opacity=".55" filter="url(#cwbase-blur)"/>' +
+      '<ellipse cx="260" cy="219" rx="250" ry="10" fill="#050302" opacity=".56" filter="url(#cwbase-blur)"/>' +
+      '<ellipse cx="260" cy="151" rx="248" ry="22" fill="url(#cwbase-plinth-top)"/>' +
+      '<ellipse cx="260" cy="151" rx="248" ry="22" fill="none" stroke="rgba(255,223,171,.28)" stroke-width="1.4"/>' +
       '<path d="' + body + '" fill="url(#cwbase-side)"/>' +
       '<g clip-path="url(#cwbase-clip)">' +
-        '<rect x="18" y="24" width="484" height="148" fill="url(#cwbase-topglow)"/>' +
-        '<rect x="18" y="24" width="200" height="148" fill="url(#cwbase-left)"/>' +
-        '<rect x="330" y="24" width="172" height="148" fill="url(#cwbase-right)"/>' +
+        '<rect x="18" y="24" width="484" height="140" fill="url(#cwbase-topglow)"/>' +
+        '<rect x="18" y="24" width="190" height="140" fill="url(#cwbase-left)"/>' +
+        '<rect x="330" y="24" width="172" height="140" fill="url(#cwbase-right)"/>' +
         '<g fill="none" stroke-linecap="round">' +
-          '<path d="M28 74 C120 90 191 94 302 92 C390 90 455 83 495 65" stroke="#ffda9e" stroke-width="1.6" opacity=".17"/>' +
-          '<path d="M24 87 C119 104 194 109 298 108 C386 107 455 98 497 81" stroke="#2a140a" stroke-width="2.2" opacity=".32"/>' +
-          '<path d="M29 103 C122 121 217 127 327 123 C407 121 463 112 493 99" stroke="#e8ad69" stroke-width="1.5" opacity=".2"/>' +
-          '<path d="M35 122 C122 139 219 146 323 143 C406 141 459 133 489 119" stroke="#2b150b" stroke-width="2" opacity=".28"/>' +
-          '<path d="M50 141 C131 155 211 160 293 160 C377 159 441 153 477 141" stroke="#d99a58" stroke-width="1.4" opacity=".16"/>' +
-          '<path d="M107 74 C112 95 113 117 108 144" stroke="#3c1e0e" stroke-width="2.4" opacity=".18"/>' +
-          '<path d="M388 73 C383 100 384 126 392 151" stroke="#ffd699" stroke-width="1.5" opacity=".16"/>' +
+          '<path d="M28 73 C120 90 191 94 302 92 C390 90 455 82 495 64" stroke="#ffda9e" stroke-width="1.6" opacity=".17"/>' +
+          '<path d="M24 87 C119 103 194 108 298 107 C386 106 455 96 497 80" stroke="#2a140a" stroke-width="2.2" opacity=".32"/>' +
+          '<path d="M29 102 C122 120 217 126 327 122 C407 120 463 110 493 98" stroke="#e8ad69" stroke-width="1.5" opacity=".2"/>' +
+          '<path d="M35 120 C122 137 219 143 323 140 C406 138 459 130 489 116" stroke="#2b150b" stroke-width="2" opacity=".28"/>' +
+          '<path d="M50 136 C131 149 211 153 293 152 C377 151 441 146 477 135" stroke="#d99a58" stroke-width="1.4" opacity=".16"/>' +
+          '<path d="M107 73 C112 93 113 112 108 137" stroke="#3c1e0e" stroke-width="2.4" opacity=".18"/>' +
+          '<path d="M388 72 C383 96 384 118 392 142" stroke="#ffd699" stroke-width="1.5" opacity=".16"/>' +
         '</g>' +
         '<g fill="none" stroke="#3a1c0d" opacity=".22">' +
-          '<ellipse cx="164" cy="110" rx="20" ry="8"/><ellipse cx="164" cy="110" rx="9" ry="3.5"/>' +
-          '<ellipse cx="362" cy="128" rx="25" ry="9"/><ellipse cx="362" cy="128" rx="11" ry="4"/>' +
+          '<ellipse cx="164" cy="108" rx="20" ry="8"/><ellipse cx="164" cy="108" rx="9" ry="3.5"/>' +
+          '<ellipse cx="362" cy="122" rx="25" ry="9"/><ellipse cx="362" cy="122" rx="11" ry="4"/>' +
         '</g>' +
         '<path d="M20 25 C22 50 127 56 260 56 C393 56 498 50 500 25" fill="none" stroke="#1d0d07" stroke-width="7" opacity=".55" filter="url(#cwbase-blur)"/>' +
       '</g>' +
-      '<path d="' + body + '" fill="none" stroke="#231109" stroke-width="2" opacity=".48"/>' +
+      '<path d="' + body + '" fill="none" stroke="#231109" stroke-width="2" opacity=".5"/>' +
       '<path d="M18 24 C18 51 126 56 260 56 C394 56 502 51 502 24" fill="none" stroke="url(#cwbase-rim)" stroke-width="5.5" stroke-linecap="round"/>' +
       '<path d="M26 28 C27 46 130 51 260 51 C390 51 493 46 494 28" fill="none" stroke="rgba(255,244,214,.38)" stroke-width="1.5" stroke-linecap="round"/>' +
-      '<path d="M42 135 C84 156 164 166 260 166 C356 166 436 156 478 135" fill="none" stroke="rgba(255,215,155,.2)" stroke-width="2.4" stroke-linecap="round"/>' +
-      '<path d="M75 57 C92 86 83 117 100 145" fill="none" stroke="rgba(255,232,188,.14)" stroke-width="7" stroke-linecap="round" filter="url(#cwbase-blur)"/>' +
+      '<path d="M75 57 C92 84 83 112 100 136" fill="none" stroke="rgba(255,232,188,.14)" stroke-width="7" stroke-linecap="round" filter="url(#cwbase-blur)"/>' +
+      '<path d="' + plinth + '" fill="url(#cwbase-plinth-front)"/>' +
+      '<g clip-path="url(#cwbase-plinth-clip)">' +
+        '<rect x="24" y="149" width="472" height="75" fill="url(#cwbase-plinth-highlight)"/>' +
+        '<g fill="none" stroke-linecap="round">' +
+          '<path d="M34 167 C132 181 212 184 292 184 C386 184 452 177 488 161" stroke="#ffd59b" stroke-width="1.6" opacity=".18"/>' +
+          '<path d="M30 181 C132 195 215 198 296 198 C390 198 455 191 491 176" stroke="#1e0c06" stroke-width="2.2" opacity=".4"/>' +
+          '<path d="M45 198 C134 208 218 211 292 211 C376 211 440 204 478 192" stroke="#df9f5a" stroke-width="1.4" opacity=".16"/>' +
+        '</g>' +
+        '<path d="M62 184 C150 194 238 197 318 196 C391 196 443 190 480 178" fill="none" stroke="rgba(255,220,163,.2)" stroke-width="1"/>' +
+      '</g>' +
+      '<path d="' + plinth + '" fill="none" stroke="#231109" stroke-width="2.2" opacity=".55"/>' +
+      '<path d="M12 151 C12 167 124 176 260 176 C396 176 508 167 508 151" fill="none" stroke="rgba(255,231,189,.22)" stroke-width="2.2" stroke-linecap="round"/>' +
+      '<path d="M26 192 C102 209 187 217 260 217 C333 217 418 209 494 192" fill="none" stroke="rgba(255,213,155,.16)" stroke-width="2" stroke-linecap="round"/>' +
       '</svg>'
     );
   }
@@ -674,6 +702,7 @@
           '<div class="cw-globe-wrap">' +
             '<div class="cw-dome" id="cw-dome">' +
               '<canvas id="cw-scene" class="cw-scene" width="600" height="600" role="img"></canvas>' +
+              '<div id="cw-sprites" class="cw-sprites" aria-hidden="true"></div>' +
               '<div id="cw-snowflakes" class="cw-snowflakes" aria-hidden="true"></div>' +
               '<div id="cw-ornaments" class="cw-ornaments"></div>' +
               '<div id="cw-gifts" class="cw-gifts"></div>' +
@@ -870,7 +899,7 @@
     return new Promise(function (resolve) {
       var globalLoader = document.getElementById("alist-loader");
       if (!globalLoader || !document.body.contains(globalLoader) || globalLoader.classList.contains("is-hidden")) {
-        setTimeout(resolve, 120);
+        setTimeout(resolve, 0);
         return;
       }
       var settled = false;
@@ -890,12 +919,12 @@
       }
       observer = new MutationObserver(function () {
         if (!document.body.contains(globalLoader)) finish(0);
-        else if (globalLoader.classList.contains("is-hidden")) finish(480);
+        else if (globalLoader.classList.contains("is-hidden")) finish(0);
       });
       observer.observe(document.body, { childList: true });
       observer.observe(globalLoader, { attributes: true, attributeFilter: ["class", "hidden", "style"] });
       failsafe = setTimeout(function () { finish(0); }, 5000);
-      if (globalLoader.classList.contains("is-hidden")) finish(480);
+      if (globalLoader.classList.contains("is-hidden")) finish(0);
     });
   }
 
@@ -2119,6 +2148,23 @@
     }
   }
 
+  function buildSprites() {
+    var host = document.getElementById("cw-sprites");
+    if (!host || !window.AlistChristmasScene || !window.AlistChristmasScene.sprite) return;
+    host.innerHTML = "";
+    [["snowman", "cw-sprite--snowman"], ["creeper", "cw-sprite--creeper"]].forEach(function (spec) {
+      var frame = window.AlistChristmasScene.sprite(spec[0]);
+      if (!frame) return;
+      var node = el("i", "cw-sprite " + spec[1]);
+      node.style.left = ((frame.x / 600) * 100).toFixed(3) + "%";
+      node.style.top = ((frame.y / 600) * 100).toFixed(3) + "%";
+      node.style.width = ((frame.width / 600) * 100).toFixed(3) + "%";
+      node.style.height = ((frame.height / 600) * 100).toFixed(3) + "%";
+      node.style.backgroundImage = 'url("' + frame.dataUrl + '")';
+      host.appendChild(node);
+    });
+  }
+
   function start() {
     state.lang = savedLang();
     state.token = localStorage.getItem(SESSION_KEY) || "";
@@ -2140,6 +2186,7 @@
     buildPalette();
     makeSnowflakes();
     drawScene();
+    buildSprites();
     applyStaticText();
     renderAll();
     loaderSequence.then(runSpecialLoader);

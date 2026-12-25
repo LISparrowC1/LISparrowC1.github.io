@@ -11,6 +11,8 @@
   var samplePromise = null;
   var sampleBuffers = null;
   var sharedContext = null;
+  var TIMBRES = ["piano", "musicbox", "synth"];
+  var synthCache = { musicbox: {}, synth: {} };
 
   function readString(bytes, offset, length) {
     var value = "";
@@ -339,6 +341,60 @@
     return impulse;
   }
 
+  function normalizeTimbre(value) {
+    return TIMBRES.indexOf(value) !== -1 ? value : "piano";
+  }
+
+  function synthBuffer(timbre, midi, ctx) {
+    var cache = synthCache[timbre];
+    if (!cache) return null;
+    if (cache[midi]) return cache[midi];
+    var rate = ctx.sampleRate;
+    var length = Math.floor(rate * 2.6);
+    var buffer = ctx.createBuffer(1, length, rate);
+    var data = buffer.getChannelData(0);
+    var frequency = 440 * Math.pow(2, (midi - 69) / 12);
+    var partials = timbre === "musicbox"
+      ? [[1, 1, 0.9, 0], [2, 0.35, 0.62, 0.2], [3, 0.19, 0.44, 0.45], [4.16, 0.1, 0.3, 0.8], [5.43, 0.06, 0.21, 1.1]]
+      : [[1, 1, 0.95, 0], [2, 0.42, 0.75, 0.3], [3, 0.23, 0.6, 0.55], [4, 0.13, 0.45, 0.8], [5, 0.075, 0.34, 1.05]];
+    var tau = timbre === "musicbox"
+      ? Math.max(0.38, 1.0 - (midi - 48) * 0.0065)
+      : Math.max(0.5, 1.25 - (midi - 48) * 0.0055);
+    var max = 0;
+    for (var i = 0; i < length; i++) {
+      var time = i / rate;
+      var value = 0;
+      for (var p = 0; p < partials.length; p++) {
+        var part = partials[p];
+        var hz = frequency * part[0];
+        if (hz >= rate * 0.46) continue;
+        value += part[1] * Math.exp(-time / (tau * part[2])) * Math.sin(2 * Math.PI * hz * time + part[3]);
+      }
+      var attack = Math.min(1, time / 0.003);
+      var release = Math.min(1, (length - i) / rate / 0.09);
+      data[i] = value * attack * release;
+      var abs = Math.abs(data[i]);
+      if (abs > max) max = abs;
+    }
+    if (max > 0) {
+      var scale = 0.5 / max;
+      for (var j = 0; j < length; j++) data[j] *= scale;
+    }
+    cache[midi] = buffer;
+    return buffer;
+  }
+
+  function prepareSynthesized(timbre, trackInfo, ctx) {
+    var notes = trackInfo.notes || [];
+    var seen = {};
+    for (var i = 0; i < notes.length; i++) {
+      var midi = notes[i].midi;
+      if (seen[midi]) continue;
+      seen[midi] = true;
+      synthBuffer(timbre, midi, ctx);
+    }
+  }
+
   function createController(trackInfo, options) {
     var opts = options || {};
     var ctx = opts.context || getContext();
@@ -360,14 +416,14 @@
     reverb.connect(wet);
     wet.connect(ctx.destination);
 
-    var ready = false;
-    var preparing = null;
+    var timbre = normalizeTimbre(opts.timbre);
     var playing = false;
     var sources = [];
     var offset = 0;
     var originTime = 0;
     var startAt = 0;
     var endTimer = 0;
+    var playToken = 0;
 
     function emitState() {
       if (opts.onState) {
@@ -375,18 +431,15 @@
       }
     }
 
-    function prepare(onProgress) {
-      if (ready) {
+    function prepare(which, onProgress) {
+      which = which || timbre;
+      if (which === "piano") {
+        return loadSamples(ctx, onProgress || opts.onLoadProgress);
+      }
+      return Promise.resolve().then(function () {
+        prepareSynthesized(which, trackInfo, ctx);
         if (onProgress) onProgress(1);
-        return Promise.resolve();
-      }
-      if (!preparing) {
-        preparing = loadSamples(ctx, onProgress || opts.onLoadProgress).then(function () {
-          ready = true;
-          preparing = null;
-        });
-      }
-      return preparing;
+      });
     }
 
     function clearSources() {
@@ -399,38 +452,58 @@
       endTimer = 0;
     }
 
-    function schedule(from) {
+    function schedule(from, which) {
       var now = ctx.currentTime;
       startAt = now + 0.06;
       originTime = startAt - from;
       var notes = trackInfo.notes;
-      for (var i = 0; i < notes.length; i++) {
-        var note = notes[i];
-        if (note.time + note.duration <= from + 0.015) continue;
-        var when = startAt + Math.max(0, note.time - from);
-        if (note.time < from - 0.04) continue;
-        var sampleIndex = closestSampleIndex(note.midi);
-        var samplePitch = SAMPLE_PITCHES[sampleIndex];
-        var buffer = sampleBuffers && sampleBuffers[samplePitch];
-        if (!buffer) continue;
-        var source = ctx.createBufferSource();
-        source.buffer = buffer;
-        source.playbackRate.value = Math.pow(2, (note.midi - samplePitch) / 12);
-        var gain = ctx.createGain();
-        var peak = Math.min(0.48, 0.16 + 0.4 * Math.pow(note.velocity / 127, 1.05));
-        var hold = when + Math.max(0.06, note.duration * 0.82);
-        var release = when + note.duration + 0.52;
-        gain.gain.setValueAtTime(0.0001, when);
-        gain.gain.linearRampToValueAtTime(peak, when + 0.012);
-        gain.gain.setValueAtTime(peak, hold);
-        gain.gain.exponentialRampToValueAtTime(0.0001, release);
-        source.connect(gain);
-        gain.connect(master);
-        source.start(when);
-        source.stop(release + 0.05);
-        source.__when = when;
-        source.onended = function () {};
-        sources.push(source);
+      if (which === "piano") {
+        for (var i = 0; i < notes.length; i++) {
+          var note = notes[i];
+          if (note.time + note.duration <= from + 0.015) continue;
+          var when = startAt + Math.max(0, note.time - from);
+          if (note.time < from - 0.04) continue;
+          var sampleIndex = closestSampleIndex(note.midi);
+          var samplePitch = SAMPLE_PITCHES[sampleIndex];
+          var buffer = sampleBuffers && sampleBuffers[samplePitch];
+          if (!buffer) continue;
+          var source = ctx.createBufferSource();
+          source.buffer = buffer;
+          source.playbackRate.value = Math.pow(2, (note.midi - samplePitch) / 12);
+          var gain = ctx.createGain();
+          var peak = Math.min(0.48, 0.16 + 0.4 * Math.pow(note.velocity / 127, 1.05));
+          var hold = when + Math.max(0.06, note.duration * 0.82);
+          var release = when + note.duration + 0.52;
+          gain.gain.setValueAtTime(0.0001, when);
+          gain.gain.linearRampToValueAtTime(peak, when + 0.012);
+          gain.gain.setValueAtTime(peak, hold);
+          gain.gain.exponentialRampToValueAtTime(0.0001, release);
+          source.connect(gain);
+          gain.connect(master);
+          source.start(when);
+          source.stop(release + 0.05);
+          source.__when = when;
+          source.onended = function () {};
+          sources.push(source);
+        }
+      } else {
+        for (var j = 0; j < notes.length; j++) {
+          var synthNote = notes[j];
+          if (synthNote.time + synthNote.duration <= from + 0.015) continue;
+          if (synthNote.time < from - 0.04) continue;
+          var synthWhen = startAt + Math.max(0, synthNote.time - from);
+          var synth = synthBuffer(which, synthNote.midi, ctx);
+          if (!synth) continue;
+          var synthSource = ctx.createBufferSource();
+          synthSource.buffer = synth;
+          var synthGain = ctx.createGain();
+          synthGain.gain.value = Math.min(0.42, 0.16 + 0.38 * Math.pow(synthNote.velocity / 127, 1.05));
+          synthSource.connect(synthGain);
+          synthGain.connect(master);
+          synthSource.start(synthWhen);
+          synthSource.__when = synthWhen;
+          sources.push(synthSource);
+        }
       }
       var remaining = Math.max(0, trackInfo.duration - from);
       endTimer = setTimeout(function () {
@@ -445,7 +518,7 @@
       }, remaining * 1000 + 250);
     }
 
-    function startPlayback(from) {
+    function startPlayback(from, which) {
       clearSources();
       offset = Math.max(0, Math.min(from || 0, Math.max(0, trackInfo.duration - 0.01)));
       if (trackInfo.duration <= 0) return Promise.resolve();
@@ -453,18 +526,22 @@
         try { ctx.resume(); } catch (error) {}
       }
       playing = true;
-      schedule(offset);
+      schedule(offset, which || timbre);
       emitState();
       return Promise.resolve();
     }
 
     function play(from) {
-      return prepare().then(function () {
-        return startPlayback(from === undefined ? offset : from);
+      var which = timbre;
+      var token = ++playToken;
+      return prepare(which).then(function () {
+        if (token !== playToken || which !== timbre) return;
+        return startPlayback(from === undefined ? offset : from, which);
       });
     }
 
     function pause() {
+      playToken++;
       if (!playing) return;
       offset = getTime();
       playing = false;
@@ -479,6 +556,7 @@
     }
 
     function stop() {
+      playToken++;
       playing = false;
       offset = 0;
       clearSources();
@@ -487,10 +565,26 @@
 
     function seek(time) {
       var next = Math.max(0, Math.min(Number(time) || 0, trackInfo.duration));
-      if (playing) return startPlayback(next);
+      if (playing) return startPlayback(next, timbre);
       offset = next;
       emitState();
       return Promise.resolve();
+    }
+
+    function setTimbre(next) {
+      next = normalizeTimbre(next);
+      if (next === timbre) return Promise.resolve();
+      var wasPlaying = playing;
+      var position = getTime();
+      clearSources();
+      playing = false;
+      var token = ++playToken;
+      timbre = next;
+      emitState();
+      return prepare(next, opts.onLoadProgress).then(function () {
+        if (token !== playToken || timbre !== next) return;
+        if (wasPlaying) return startPlayback(position < trackInfo.duration - 0.03 ? position : 0, next);
+      });
     }
 
     function getTime() {
@@ -503,6 +597,7 @@
     }
 
     function destroy() {
+      playToken++;
       playing = false;
       clearSources();
       try { master.disconnect(); } catch (error) {}
@@ -518,10 +613,12 @@
       resume: resume,
       stop: stop,
       seek: seek,
+      setTimbre: setTimbre,
+      getTimbre: function () { return timbre; },
       getTime: getTime,
       getDuration: function () { return trackInfo.duration; },
       isPlaying: function () { return playing; },
-      isReady: function () { return ready; },
+      isReady: function () { return timbre === "piano" ? !!sampleBuffers : true; },
       setVolume: setVolume,
       destroy: destroy
     };
@@ -550,6 +647,7 @@
     preloadSamples: function (onProgress) {
       return loadSamples(getContext(), onProgress);
     },
+    TIMBRES: TIMBRES.slice(),
     SAMPLE_PITCHES: SAMPLE_PITCHES.slice()
   };
 })(typeof window !== "undefined" ? window : globalThis);

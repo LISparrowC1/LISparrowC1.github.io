@@ -38,6 +38,16 @@
     var i = (y * W + x) * 4;
     var a = alpha === undefined ? 1 : alpha;
     var data = buffer.data;
+    if (buffer.transparent) {
+      var dstA = data[i + 3] / 255;
+      var outA = a + dstA * (1 - a);
+      if (outA <= 0) return;
+      data[i] = Math.round((rgb[0] * a + data[i] * dstA * (1 - a)) / outA);
+      data[i + 1] = Math.round((rgb[1] * a + data[i + 1] * dstA * (1 - a)) / outA);
+      data[i + 2] = Math.round((rgb[2] * a + data[i + 2] * dstA * (1 - a)) / outA);
+      data[i + 3] = Math.round(outA * 255);
+      return;
+    }
     if (a >= 1) {
       data[i] = rgb[0];
       data[i + 1] = rgb[1];
@@ -159,7 +169,7 @@
       peaks: [[92, 62, 74], [245, 80, 48], [468, 72, 82], [578, 45, 36]],
       base: 350,
       seed: 41,
-      snowCover: 0.64
+      snowCover: 0.76
     };
     var front = {
       rock: hex("#244057"),
@@ -170,38 +180,30 @@
       peaks: [[22, 52, 40], [166, 54, 34], [380, 68, 52], [532, 55, 48]],
       base: 387,
       seed: 77,
-      snowCover: 0.56
+      snowCover: 0.72
     };
     [back, front].forEach(function (range) {
       for (var x = 0; x < W; x += 2) {
         var ridge = ridgeHeight(x, range.peaks, range.base);
         ridge = Math.round(ridge / 2) * 2;
         var faceHeight = Math.max(12, 432 - ridge);
-        var snowDepth = faceHeight * range.snowCover
+        var snowDepth = Math.max(10, faceHeight * range.snowCover
           + 11 * Math.sin(x * 0.075 + range.seed * 1.7)
-          + 13 * (hash(x >> 3, range.seed, 14) - 0.5);
+          + 13 * (hash(x >> 3, range.seed, 14) - 0.5));
         for (var y = ridge; y < 432; y += 1) {
           var depth = y - ridge;
           var color;
-          var edgeFade = Math.max(0, Math.min(1, (snowDepth - depth) / 9));
-          var grain = hash(x >> 1, y >> 1, range.seed + 3);
           var snowGrain = hash(x, y, range.seed + 17);
-          var onSnow = depth < snowDepth - 1;
-          if (depth >= snowDepth - 7 && depth <= snowDepth + 5) {
-            onSnow = snowGrain < edgeFade;
-          }
+          var onSnow = depth < snowDepth;
           if (onSnow) {
             var slopeShade = hash(x >> 2, y >> 2, range.seed + 21);
             var lowerShade = Math.max(0, Math.min(1, (depth / snowDepth - 0.58) * 1.7));
-            if (slopeShade < lowerShade * 0.55 + (1 - edgeFade) * 0.38) {
+            if (slopeShade < lowerShade * 0.5) {
               color = snowGrain > 0.46 ? range.snowShade : range.snowMid;
             } else {
               color = snowGrain > 0.42 ? range.snowLight : range.snowMid;
             }
-            // A few exposed rock ribs cut through the snowfield.
-            if (hash(x >> 3, y >> 3, range.seed + 27) > 0.955 && depth > snowDepth * 0.36) {
-              color = range.rockDark;
-            }
+            if (depth < 3) color = range.snowLight;
           } else {
             color = depth > faceHeight * 0.58 ? range.rockDark : range.rock;
             if (hash(x >> 1, y >> 2, range.seed + 29) > 0.88) {
@@ -415,7 +417,7 @@
         var y = tier.top + row;
         var p = (row + 0.4) / rows;
         var w = tier.startW + (tier.endW - tier.startW) * Math.pow(p, 0.92);
-        var edgeJitter = (hash(row >> 1, tier.seed + 5, 3) - 0.5) * 7;
+        var edgeJitter = (hash(row >> 1, tier.seed + 5, 3) - 0.5) * 4;
         w = Math.max(10, Math.round((w + edgeJitter) / 2) * 2);
         var x0 = Math.round(300 - w / 2 + (hash(row >> 1, tier.seed + 8, 11) - 0.5) * 2);
         for (var x = x0; x < x0 + w; x++) {
@@ -437,6 +439,10 @@
           if (snowy) {
             var snowLightField = snowValue(x, y, tier.seed + 61);
             c = snowLightField > 0.57 ? hex("#f5fcff") : snowLightField > 0.39 ? hex("#deeffa") : hex("#c1dcee");
+          }
+          if (x === x0 || x === x0 + w - 1) c = hex("#061d15");
+          else if (x === x0 + 1 || x === x0 + w - 2) {
+            c = [Math.floor(c[0] * 0.72), Math.floor(c[1] * 0.78), Math.floor(c[2] * 0.84)];
           }
           put(buffer, x, y, c);
           put(buffer, x, y + 1, c);
@@ -657,18 +663,11 @@
     // distant pines along the horizon
     drawPine(buffer, 42, 366, 56, 24, 61, true);
     drawPine(buffer, 80, 352, 74, 30, 62, true);
-    drawPine(buffer, 224, 374, 46, 20, 63, true);
-    drawPine(buffer, 264, 360, 56, 22, 64, true);
-    drawPine(buffer, 346, 358, 60, 24, 65, true);
-    drawPine(buffer, 392, 370, 48, 20, 66, true);
     drawPine(buffer, 526, 352, 76, 32, 67, true);
     drawPine(buffer, 568, 370, 54, 22, 68, true);
     drawSnowGround(buffer);
     drawVillage(buffer);
-    drawPine(buffer, 172, 388, 92, 44, 71, true);
     drawTree(buffer);
-    drawSnowman(buffer);
-    drawCreeper(buffer);
     drawPostLights(buffer);
     drawForegroundDetails(buffer);
 
@@ -682,6 +681,38 @@
     return true;
   }
 
+  function sprite(name) {
+    var buffer = createBuffer();
+    buffer.transparent = true;
+    var bounds;
+    if (name === "snowman") {
+      drawSnowman(buffer);
+      bounds = { x: 58, y: 400, width: 108, height: 116 };
+    } else if (name === "creeper") {
+      drawCreeper(buffer);
+      bounds = { x: 448, y: 430, width: 88, height: 100 };
+    } else {
+      return null;
+    }
+    var canvas = document.createElement("canvas");
+    canvas.width = bounds.width;
+    canvas.height = bounds.height;
+    var ctx = canvas.getContext("2d");
+    var picked = ctx.createImageData(bounds.width, bounds.height);
+    for (var row = 0; row < bounds.height; row++) {
+      var start = ((bounds.y + row) * W + bounds.x) * 4;
+      picked.data.set(buffer.data.subarray(start, start + bounds.width * 4), row * bounds.width * 4);
+    }
+    ctx.putImageData(picked, 0, 0);
+    return {
+      dataUrl: canvas.toDataURL("image/png"),
+      x: bounds.x,
+      y: bounds.y,
+      width: bounds.width,
+      height: bounds.height
+    };
+  }
+
   var ornamentSlots = buildOrnamentSlots();
-  root.AlistChristmasScene = { draw: draw, width: W, height: H, ornamentSlots: ornamentSlots };
+  root.AlistChristmasScene = { draw: draw, width: W, height: H, ornamentSlots: ornamentSlots, sprite: sprite };
 })(window);
