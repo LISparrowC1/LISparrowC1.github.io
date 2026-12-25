@@ -89,6 +89,7 @@
     zh: {
       pageTitle: "圣诞节快乐",
       loaderScene: "点亮星空与远山…",
+      loaderFonts: "正在准备字体…",
       loaderTree: "堆好雪地和圣诞树…",
       loaderWishes: "挂上彩灯与愿望…",
       loaderReady: "圣诞快乐，慢慢看。",
@@ -226,6 +227,7 @@
     en: {
       pageTitle: "Merry Christmas",
       loaderScene: "Lighting the stars and far hills…",
+      loaderFonts: "Preparing the type…",
       loaderTree: "Building the snow and the tree…",
       loaderWishes: "Hanging the lights and wishes…",
       loaderReady: "Merry Christmas. Take your time.",
@@ -928,24 +930,40 @@
     });
   }
 
-  function runSpecialLoader() {
-    if (!loader) return Promise.resolve();
+  var initialLoad = {
+    fontsDone: false,
+    dataDone: false,
+    handoff: false,
+    shown: false,
+    closed: false
+  };
+
+  function updateInitialLoader() {
+    if (!initialLoad.shown || initialLoad.closed) return;
+    var percent = 20 + (initialLoad.fontsDone ? 25 : 0) + (initialLoad.dataDone ? 55 : 0);
+    var key = !initialLoad.fontsDone ? "loaderFonts" : !initialLoad.dataDone ? "loaderWishes" : "loaderReady";
+    setLoader(percent, key);
+    if (initialLoad.fontsDone && initialLoad.dataDone) {
+      initialLoad.closed = true;
+      setLoader(100, "loaderReady");
+      hideLoader();
+    }
+  }
+
+  function markInitialTask(name) {
+    initialLoad[name] = true;
+    updateInitialLoader();
+  }
+
+  function showInitialLoaderIfNeeded() {
+    initialLoad.handoff = true;
+    if (initialLoad.fontsDone && initialLoad.dataDone) return;
+    if (!loader) return;
     loader.hidden = false;
     loader.classList.remove("is-done");
     loader.setAttribute("aria-hidden", "false");
-    setLoader(8, "loaderScene");
-    requestAnimationFrame(function () { setLoader(44, "loaderTree"); });
-    return new Promise(function (resolve) {
-      setTimeout(function () { setLoader(76, "loaderWishes"); }, 220);
-      setTimeout(function () { setLoader(96, "loaderReady"); }, 430);
-      setTimeout(function () {
-        setLoader(100, "loaderReady");
-        setTimeout(function () {
-          hideLoader();
-          resolve();
-        }, 220);
-      }, 620);
-    });
+    initialLoad.shown = true;
+    updateInitialLoader();
   }
 
   function readDraft() {
@@ -1357,27 +1375,29 @@
       }
       return hash >>> 0;
     }
-    function shuffledSlots(pool, seedText) {
-      var list = pool.slice();
-      var seed = hashString(seedText) || 1;
-      for (var i = list.length - 1; i > 0; i--) {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        var j = seed % (i + 1);
-        var swap = list[i];
-        list[i] = list[j];
-        list[j] = swap;
-      }
-      return list;
-    }
     var sorted = sortedWishes();
-    var ornamentIds = sorted.filter(function (wish) { return !isGift(wish); }).map(function (wish) { return wish.id; }).join("|");
-    var ornamentPositions = shuffledSlots(ORNAMENT_SLOTS, ornamentIds || "empty-orbit");
+    var usedOrnamentSlots = {};
     var counts = { ornament: 0, gift: 0 };
     sorted.forEach(function (wish) {
       var gift = isGift(wish);
-      var index = counts[gift ? "gift" : "ornament"]++;
-      if (gift) addWishButton(wish, GIFT_SLOTS[index], true, index);
-      else addWishButton(wish, ornamentPositions[index], false, index);
+      if (gift) {
+        var index = counts.gift++;
+        addWishButton(wish, GIFT_SLOTS[index], true, index);
+        return;
+      }
+      var order = counts.ornament++;
+      var total = ORNAMENT_SLOTS.length;
+      var start = hashString(String(wish.id)) % total;
+      var position = -1;
+      for (var step = 0; step < total; step++) {
+        var candidate = (start + step) % total;
+        if (!usedOrnamentSlots[candidate]) {
+          usedOrnamentSlots[candidate] = true;
+          position = candidate;
+          break;
+        }
+      }
+      addWishButton(wish, position === -1 ? null : ORNAMENT_SLOTS[position], false, order);
     });
     if (state.previewId) {
       var current = state.wishes.find(function (wish) { return wish.id === state.previewId; });
@@ -2189,19 +2209,26 @@
     buildSprites();
     applyStaticText();
     renderAll();
-    loaderSequence.then(runSpecialLoader);
+    loaderSequence.then(showInitialLoaderIfNeeded);
+    var fontsReady = document.fonts && document.fonts.ready
+      ? document.fonts.ready.catch(function () {})
+      : Promise.resolve();
+    fontsReady.then(function () { markInitialTask("fontsDone"); });
+    var bootstrap;
     if (!state.apiReady) {
       state.loading = false;
       renderAll();
-      return;
+      bootstrap = Promise.resolve();
+    } else {
+      bootstrap = consumeAuthReturn().then(loadWishes).then(loadMe).then(function () {
+        renderAll();
+        openPendingWish();
+      }).catch(function () {
+        state.loading = false;
+        renderAll();
+      });
     }
-    consumeAuthReturn().then(loadWishes).then(loadMe).then(function () {
-      renderAll();
-      openPendingWish();
-    }).catch(function () {
-      state.loading = false;
-      renderAll();
-    });
+    bootstrap.then(function () { markInitialTask("dataDone"); });
   }
 
   start();
