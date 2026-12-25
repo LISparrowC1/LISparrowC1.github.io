@@ -2,188 +2,372 @@
   "use strict";
 
   var root = document.getElementById("christmas-2026");
-  if (!root || window.__alistChristmasArchiveLoaded) return;
-  window.__alistChristmasArchiveLoaded = true;
+  if (!root || window.__alistChristmasArchiveV2Loaded) return;
+  window.__alistChristmasArchiveV2Loaded = true;
 
   var API_META = document.querySelector('meta[name="alist-wish-api"]');
   var API = (API_META && API_META.getAttribute("content") || "").trim().replace(/\/+$/, "");
   var SESSION_KEY = "alist-wish-session";
   var DRAFT_KEY = "alist-wish-draft-2026";
+  var DELETE_TOKENS_KEY = "alist-wish-delete-tokens-2026";
   var MAX_CHARS = 120;
+  var MAX_SOURCE_IMAGE = 3 * 1024 * 1024;
+  var MAX_STORED_IMAGE = 690 * 1024;
+  var MAX_IMAGE_SIDE = 1280;
+
   var ORNAMENT_SLOTS = [
-    [300, 142], [283, 168], [317, 178], [300, 196], [270, 220], [330, 218],
-    [258, 252], [300, 256], [342, 252], [224, 286], [274, 292], [324, 286],
-    [376, 282], [204, 326], [252, 326], [300, 330], [348, 326], [394, 320],
-    [180, 354], [230, 360], [280, 356], [330, 360], [382, 356], [430, 352],
-    [162, 402], [214, 406], [268, 410], [320, 408], [372, 410], [424, 406],
-    [452, 432], [190, 448], [244, 450], [298, 452], [352, 452], [406, 448]
+    [300, 132], [286, 154], [316, 160], [278, 181], [322, 184], [300, 198],
+    [256, 208], [286, 214], [322, 218], [356, 226], [238, 244], [268, 248],
+    [300, 252], [336, 254], [368, 258], [222, 276], [262, 280], [300, 286],
+    [348, 288], [380, 296], [208, 304], [242, 310], [276, 316], [314, 312],
+    [346, 318], [386, 330], [198, 340], [232, 346], [270, 350], [306, 352],
+    [346, 350], [388, 354], [414, 368], [180, 376], [216, 380], [254, 384],
+    [294, 388], [334, 390], [372, 392], [442, 394], [162, 414], [200, 418],
+    [240, 424], [282, 428], [326, 430], [368, 432], [412, 436], [450, 442]
   ];
   var GIFT_SLOTS = [
-    [152, 490], [202, 490], [252, 490], [348, 490], [398, 490], [448, 490],
-    [128, 514], [178, 514], [228, 514], [372, 514], [422, 514], [472, 514],
-    [158, 540], [214, 540], [270, 540], [330, 540], [386, 540], [442, 540]
+    [166, 488], [205, 488], [246, 488], [354, 488], [394, 488], [434, 488],
+    [147, 510], [188, 510], [230, 510], [370, 510], [412, 510], [452, 510],
+    [162, 533], [205, 533], [248, 533], [352, 533], [394, 533], [436, 533],
+    [182, 553], [226, 553], [274, 553], [326, 553], [374, 553], [416, 553]
   ];
-  var BALL_COLORS = ["red", "gold", "cyan", "pink", "green", "ice"];
-  var GIFT_COLORS = ["red", "teal", "gold", "purple", "blue", "snow"];
+  var WISH_COLORS = ["red", "gold", "cyan", "pink", "green", "ice"];
+
+  var NEWS = [
+    {
+      id: "minecraft-sale",
+      image: "/img/christmas-news/minecraft-sale.webp",
+      title: { zh: "Minecraft 新年特卖 2026", en: "Minecraft New Year Sale 2026" },
+      meta: { zh: "2026.12.17 — 2027.01.12 · PT", en: "Dec 17, 2026 — Jan 12, 2027 · PT" },
+      body: {
+        zh: "精选内容最高 33% off，每日门廊特惠最高 75% off；部分购买还能获赠 Puffy Pine Parka。",
+        en: "Up to 33% off selected content and daily doorbusters up to 75% off, with a Puffy Pine Parka gift for some purchases."
+      },
+      href: {
+        zh: "https://www.minecraft.net/zh-hans/article/new-years-sale-2026",
+        en: "https://www.minecraft.net/en-us/article/new-years-sale-2026"
+      }
+    },
+    {
+      id: "snowball-showdown",
+      image: "/img/christmas-news/snowball.webp",
+      title: { zh: "Snowball Showdown 雪球大乱斗", en: "Snowball Showdown" },
+      meta: { zh: "2026.12.26 — 2027.01.02 · 基岩版", en: "Dec 26, 2026 — Jan 2, 2027 · Bedrock" },
+      body: {
+        zh: "基岩版冬季限时雪球对决：选一支队伍就锁定，升级职业、完成每日破冰任务，还能拿到披风。",
+        en: "A limited Bedrock winter clash: lock in a team, level up your class, complete Daily Icebreakers and earn capes."
+      },
+      href: {
+        zh: "https://www.minecraft.net/zh-hans/article/snowball-showdown",
+        en: "https://www.minecraft.net/en-us/article/snowball-showdown"
+      }
+    },
+    {
+      id: "epic-holiday",
+      image: "/img/christmas-news/epic-holiday.webp",
+      title: { zh: "Epic 假日特卖购物指南", en: "Epic Games Holiday Sale Buyer's Guide" },
+      meta: { zh: "2026.12.11 — 2027.01.08 · 北京时间", en: "Dec 11, 2026 — Jan 8, 2027 · UTC+8" },
+      body: {
+        zh: "精选大作最高 75% off。整个特卖期间还有免费游戏和 Epic 加码好礼，官方指南带你逐个看。",
+        en: "Up to 75% off top titles, with free games and Epic Extras throughout the sale. The official guide walks through it all."
+      },
+      href: {
+        zh: "https://store.epicgames.com/news/epic-games-holiday-sale-2026-buyers-guide",
+        en: "https://store.epicgames.com/news/epic-games-holiday-sale-2026-buyers-guide"
+      }
+    },
+    {
+      id: "steam-winter",
+      image: "/img/christmas-news/steam-winter.webp",
+      title: { zh: "Steam 冬季特卖 2026", en: "Steam Winter Sale 2026" },
+      meta: { zh: "2026.12.17 — 2027.01.04 10:00（PT）", en: "Dec 17, 2026 — Jan 4, 2027, 10:00 PT" },
+      body: {
+        zh: "冬季特惠现已开幕，选购游戏特惠，同时还可以为 2026 年 Steam 大奖投票。",
+        en: "The winter sale is open: shop game discounts and cast your vote in the 2026 Steam Awards."
+      },
+      href: {
+        zh: "https://store.steampowered.com/news/app/593110/view/678517573151623428",
+        en: "https://store.steampowered.com/news/app/593110/view/678517573151623428"
+      }
+    }
+  ];
 
   var STRINGS = {
     zh: {
       pageTitle: "圣诞节快乐",
-      kicker: "ALIST · 2026 圣诞许愿存档",
-      lead: "在方块世界里，把一句祝福挂上圣诞树。",
-      editionChip: "2026 圣诞存档",
-      musicLabel: "圣诞歌",
-      musicPlaying: "正在播放 · We Wish You a Merry Christmas",
-      musicPaused: "继续播放圣诞歌",
-      musicBlocked: "点一下，播放圣诞歌",
-      musicStart: "开启圣诞歌",
-      musicOff: "音乐已关闭",
-      musicUnavailable: "圣诞歌准备中",
-      writeKicker: "许愿台",
-      writeTitle: "写一句祝福",
-      fieldLabel: "我的祝福",
-      placeholder: "写一句送给冬天的话…",
-      anonymous: "匿名发送",
-      anonymousHint: "仍然需要 GitHub 登录，只是不公开显示你的名字和头像。",
-      submit: "挂上圣诞树",
-      submitLogin: "登录后挂上祝福",
-      submitting: "正在挂上…",
-      writerFoot: "每条祝福会变成一颗彩球或树下一只礼盒。",
-      authLoading: "正在确认 GitHub 登录状态…",
-      loginTitle: "用 GitHub 写下祝福",
-      loginDesc: "发送祝福需要登录 GitHub。只读取公开名字和头像，不会公开你的邮箱。",
-      loginBtn: "使用 GitHub 登录",
-      logout: "退出登录",
-      signedIn: "已登录 GitHub",
-      anonymousShort: "匿名旅人",
-      closedTitle: "2026 圣诞愿望已封存",
-      closedBody: "新的祝福已经停止接收，雪景球里的每一条祝福仍然可以点开阅读。",
-      offline: "许愿服务尚未连接",
-      offlineBody: "页面已经布置好，但发送祝福需要配置后台地址。",
-      viewAll: "全部祝福",
-      viewAllAria: "查看全部 {n} 条祝福",
-      count: "已挂上 {n} 条祝福",
+      loaderScene: "点亮星空与远山…",
+      loaderTree: "堆好雪地和圣诞树…",
+      loaderWishes: "挂上彩灯与愿望…",
+      loaderReady: "圣诞快乐，慢慢看。",
+      sceneAria: "像素圣诞雪景球：中央是一棵挂满灯彩的圣诞树，树下有雪人、苦力怕和礼盒，远处有木屋与雪夜山峰。",
       previewDefault: "悬停或点按彩球、礼盒，读一条祝福",
       previewLabel: "{kind}：{text} — {author}",
       ornament: "彩球",
       gift: "礼盒",
       author: "来自 {name}",
       anonymousAuthor: "来自匿名旅人",
-      dialogKicker: "来自雪景球的一条祝福",
-      dialogClose: "关闭",
-      dialogTime: "写于 {time}",
-      listTitle: "圣诞树上的全部祝福",
-      listSub: "共 {n} 条。点开任意一条，读出完整祝福。",
-      listSubOverflow: "共 {n} 条。前 {shown} 条已经变成彩球或礼盒，其余收在这份清单里。",
-      listEmpty: "树上还空着。登录 GitHub，挂上第一条祝福吧。",
-      listNumber: "第 {n} 条",
-      archiveKicker: "2026 存档",
-      archiveTitle: "把这一夜留在雪里",
-      archiveBody: "圣诞节期间这里可以许愿。节后页面继续保留，作为 2026 年的圣诞存档。",
-      archiveOpen: "许愿开放中 · 12 月 26 日封存",
-      archiveClosed: "已封存 · 仍可随时查看",
-      archiveLoading: "正在读取存档…",
-      newsKicker: "Minecraft 快讯",
-      newsTitle: "雪球大乱斗",
-      newsMeta: "基岩版 · 2026.12.26 — 2027.01.02",
-      newsBody: "冬季限时活动在基岩版服务器开打：Arctic Allays、Frosty Foxes、Frozen Frostbite 三队雪球对决，选队后锁定。扔雪球、升级职业、完成每日破冰任务，还能拿到披风。",
-      newsLink: "去 Minecraft 官网看原文",
-      pageFoot: "ALIST · 2026 圣诞许愿存档",
-      backAbout: "关于页存档入口",
-      toastSignedIn: "已登录为 {name}，可以写下祝福了。",
-      toastLoggedOut: "已退出登录。",
-      toastSaved: "祝福已经挂上圣诞树。",
-      toastSavedGift: "祝福已经放进树下的礼盒。",
-      toastSavedOverflow: "祝福已收进全部祝福清单。",
+      anonymousShort: "匿名旅人",
+      count: "已挂上 {n} 条祝福",
+      countZero: "还没有祝福，来当第一个许愿的人吧。",
+      countLoading: "正在读取愿望…",
+      viewAll: "全部祝福",
+      viewAllAria: "查看全部 {n} 条祝福",
+      deskKicker: "2026 许愿册",
+      deskTitle: "写下今年的圣诞愿望",
+      deskLead: "在雪景球里选一颗彩球，或是一只礼盒，把想说的话留在 2026 年的冬天。",
+      kindLabel: "愿望变成",
+      kindOrnHint: "挂在圣诞树上",
+      kindGiftHint: "放在圣诞树下",
+      colorLabel: "选一种颜色",
+      colorRed: "红",
+      colorGold: "金",
+      colorCyan: "青",
+      colorPink: "粉",
+      colorGreen: "绿",
+      colorIce: "冰",
+      livePreview: "将发送为：{kind} · {color}",
+      warning: "禁止违禁词、广告和链接。每条文字与图片都会经过检查。",
+      writerFoot: "每条祝福会变成树上的彩球，或树下的礼盒；带图的祝福会在点开时一起出现。",
+      fieldLabel: "我的祝福",
+      placeholder: "写一句送给冬天的话…",
+      anonymous: "匿名发送（不显示头像和昵称）",
+      guestNote: "不用登录。祝福会以匿名旅人的身份留在雪景球里。",
+      guestLogin: "用 GitHub 登录",
+      guestLoginHint: "登录后可以署名，也能删除自己的祝福。",
+      loginBtn: "用 GitHub 登录",
+      loginPending: "正在确认登录状态…",
+      logout: "退出登录",
+      signedIn: "已登录 GitHub",
+      ownerBadge: "博主",
+      postingAsGuest: "将作为匿名旅人发送",
+      postingAsName: "将署名 {name}",
+      postingAsAnon: "将以匿名身份发送",
+      imagePick: "＋ 添加图片",
+      imageChange: "更换图片",
+      imageBusy: "正在压缩图片…",
+      imageRemove: "移除图片",
+      imageHint: "可选 · PNG / JPG / WebP · 原图≤3MB，发送前自动压到 700KB 内",
+      imageReady: "{w}×{h} · {kb}KB",
+      draftHint: "草稿只保存在本次浏览器会话里。",
+      charCount: "{n}/120",
+      submitOrnament: "挂上圣诞树",
+      submitGift: "放进树下礼盒",
+      submitBusy: "正在挂上…",
+      submitClosed: "许愿已封存",
+      submitOffline: "许愿服务未连接",
+      submitLoading: "正在读取愿望…",
+      closedTitle: "2026 圣诞愿望已封存",
+      closedBody: "今年不再接收新的祝福，但雪景球里的每一条祝福仍然可以点开阅读。",
+      offline: "许愿服务没有连接上",
+      offlineBody: "页面已经布置好，但暂时读不到愿望。请刷新后再试。",
+      authLoading: "正在确认登录状态…",
       errorEmpty: "先写一句祝福再发送。",
       errorTooLong: "祝福最多 120 个字。",
-      errorLogin: "请先登录 GitHub，再写下祝福。",
       errorClosed: "2026 圣诞许愿已经封存。",
       errorDuplicate: "这条祝福刚刚发过了，换一句吧。",
       errorDaily: "今天已经挂了很多祝福，明天再来吧。",
       errorRate: "发得有点快，{seconds} 秒后再试。",
       errorNetwork: "网络没有接通，再试一次。",
       errorUnknown: "发送失败，请稍后再试。",
-      errorAuth: "GitHub 登录没有完成，请再试一次。"
+      errorAuth: "GitHub 登录没有完成，请再试一次。",
+      errorModeration: "这句话里有不适合出现在雪景球里的内容，换一句试试。",
+      errorImageType: "只支持 PNG、JPG 或 WebP 图片。",
+      errorImageSourceLarge: "原图不能超过 3MB。",
+      errorImageDecode: "这张图片打不开，换一张试试。",
+      errorImageCompress: "图片压不到 700KB 以内，请换一张小一点的。",
+      errorImageLarge: "图片太大了，请换一张小一点的。",
+      errorImageInvalid: "图片格式没有通过检查，请换一张。",
+      errorImageBusy: "图片还在处理，请稍等。",
+      errorPayload: "内容太大了，请换一张更小的图片。",
+      errorLoginRequired: "请直接匿名发送，或先登录 GitHub。",
+      toastSignedIn: "已登录为 {name}。",
+      toastLoggedOut: "已退出登录。",
+      toastSaved: "祝福已经挂上圣诞树。",
+      toastSavedGift: "祝福已经放进树下的礼盒。",
+      toastSavedOverflow: "祝福已收进全部祝福清单。",
+      toastNotFound: "没有找到这条祝福，可能已经被删除了。",
+      archiveKicker: "2026 · 存档",
+      archiveTitle: "把这一夜留在雪里",
+      archiveBody: "圣诞许愿开放到 2026 年 12 月 31 日 23:59（北京时间）。节后页面继续保留，作为 2026 年的圣诞存档。",
+      archiveOpen: "许愿开放中 · 12 月 31 日封存",
+      archiveClosed: "已封存 · 仍可随时查看",
+      archiveLoading: "正在读取存档…",
+      archiveHub: "节日存档总览",
+      articleLink: "读这次更新的文章",
+      musicLink: "去音乐专栏听 MIDI 乐谱",
+      newsKicker: "OFFICIAL NEWS",
+      newsTitle: "圣诞新闻角",
+      newsLead: "把官方的雪、折扣和礼物放在同一张桌上。",
+      newsSource: "图片与活动信息来自各平台官方页面。",
+      newsRead: "去官网看原文",
+      pageFoot: "ALIST · 2026 圣诞许愿存档",
+      footerArchive: "节日存档",
+      footerMusic: "音乐专栏",
+      footerAbout: "关于",
+      homeLink: "回到首页",
+      dialogClose: "关闭",
+      dialogKicker: "雪景球里的一条祝福",
+      dialogTime: "写于 {time}",
+      dialogOpenImage: "点开看大图",
+      dialogListImage: "带图",
+      listKicker: "全部祝福",
+      listTitle: "雪景球里的全部祝福",
+      listSub: "共 {n} 条，点开任意一条读出完整祝福。",
+      listSubOverflow: "共 {n} 条，前 {shown} 条已经变成彩球或礼盒，其余收在这份清单里。",
+      listEmpty: "树上还空着。匿名写下的第一条祝福，会先亮起来。",
+      listNumber: "第 {n} 条",
+      share: "分享这条祝福",
+      shareCopied: "祝福和链接已经复制。",
+      shareUnsupported: "分享没有完成，试试复制链接。",
+      shareTitle: "来自雪景球的一条圣诞祝福",
+      shareText: "「{text}」—— {author}\n在 ALIST 2026 圣诞雪景球里读到的一条祝福：",
+      delete: "删除这条祝福",
+      deleteConfirm: "确定删除这条祝福吗？删除后无法恢复。",
+      deleteBusy: "正在删除…",
+      deleteDone: "这条祝福已经删除了。",
+      deleteError: "没有删除成功，请稍后再试。",
+      dialogImageAlt: "这条祝福附带的图片",
+      toastSignedInSuffix: "",
+      timeJustNow: "刚刚",
+      errorImageTooMany: "一次只选一张图片。"
     },
     en: {
       pageTitle: "Merry Christmas",
-      kicker: "ALIST · 2026 Christmas Wish Archive",
-      lead: "Hang a wish in a block-built winter world.",
-      editionChip: "2026 Christmas archive",
-      musicLabel: "Christmas song",
-      musicPlaying: "Now playing · We Wish You a Merry Christmas",
-      musicPaused: "Resume the Christmas song",
-      musicBlocked: "Tap to play the Christmas song",
-      musicStart: "Turn on the Christmas song",
-      musicOff: "Music is off",
-      musicUnavailable: "Christmas song is loading",
-      writeKicker: "Wish desk",
-      writeTitle: "Write a blessing",
-      fieldLabel: "Your wish",
-      placeholder: "Leave a line for the winter…",
-      anonymous: "Send anonymously",
-      anonymousHint: "You still sign in with GitHub; only your name and avatar stay off the public wall.",
-      submit: "Hang it on the tree",
-      submitLogin: "Sign in to send",
-      submitting: "Hanging it up…",
-      writerFoot: "Each wish becomes a bauble or a gift beneath the tree.",
-      authLoading: "Checking your GitHub session…",
-      loginTitle: "Sign in with GitHub",
-      loginDesc: "Sending a wish requires GitHub. Only your public name and avatar are used; your email stays private.",
-      loginBtn: "Sign in with GitHub",
-      logout: "Sign out",
-      signedIn: "Signed in with GitHub",
-      anonymousShort: "Anonymous traveler",
-      closedTitle: "The 2026 Christmas wishes are sealed",
-      closedBody: "New wishes are closed, but every bauble and gift can still be opened and read.",
-      offline: "Wish service is not connected",
-      offlineBody: "The snow globe is ready, but a backend URL is needed before wishes can be sent.",
-      viewAll: "All wishes",
-      viewAllAria: "View all {n} wishes",
-      count: "{n} wishes on the tree",
+      loaderScene: "Lighting the stars and far hills…",
+      loaderTree: "Building the snow and the tree…",
+      loaderWishes: "Hanging the lights and wishes…",
+      loaderReady: "Merry Christmas. Take your time.",
+      sceneAria: "A pixel Christmas snow globe: a lit tree in the middle, with a snow golem, creeper and gifts below, and cabins and snowy mountains beyond.",
       previewDefault: "Hover or tap a bauble or gift to read a wish",
       previewLabel: "{kind}: {text} — {author}",
       ornament: "Bauble",
       gift: "Gift",
       author: "From {name}",
       anonymousAuthor: "From an anonymous traveler",
-      dialogKicker: "A wish from the snow globe",
-      dialogClose: "Close",
-      dialogTime: "Written {time}",
-      listTitle: "Every wish on the tree",
-      listSub: "{n} in all. Open any one to read the whole wish.",
-      listSubOverflow: "{n} in all. The first {shown} became baubles or gifts; the rest live in this list.",
-      listEmpty: "The tree is still bare. Sign in with GitHub and hang the first wish.",
-      listNumber: "Wish {n}",
-      archiveKicker: "2026 archive",
-      archiveTitle: "Keep this night in the snow",
-      archiveBody: "Wishes are open during Christmas. Afterwards this page stays as the 2026 Christmas archive.",
-      archiveOpen: "Wishes open · sealed on December 26",
-      archiveClosed: "Sealed · still open to read",
-      archiveLoading: "Reading the archive…",
-      newsKicker: "Minecraft news",
-      newsTitle: "Snowball Showdown",
-      newsMeta: "Bedrock · Dec 26, 2026 — Jan 2, 2027",
-      newsBody: "A limited winter event on a Bedrock server: pick one of three teams — Arctic Allays, Frosty Foxes, or Frozen Frostbite — and you're locked in. Throw snowballs, level up your class, and complete Daily Icebreakers to earn capes.",
-      newsLink: "Read the official article on minecraft.net",
-      pageFoot: "ALIST · 2026 Christmas Wish Archive",
-      backAbout: "Archive link on About",
-      toastSignedIn: "Signed in as {name}. You can write a wish now.",
-      toastLoggedOut: "Signed out.",
-      toastSaved: "Your wish is on the Christmas tree.",
-      toastSavedGift: "Your wish is in a gift beneath the tree.",
-      toastSavedOverflow: "Your wish is saved in the full wish list.",
+      anonymousShort: "Anonymous traveler",
+      count: "{n} wishes on the tree",
+      countZero: "No wishes yet. Be the first to leave one.",
+      countLoading: "Reading the wishes…",
+      viewAll: "All wishes",
+      viewAllAria: "View all {n} wishes",
+      deskKicker: "2026 WISH BOOK",
+      deskTitle: "Write this year's Christmas wish",
+      deskLead: "Choose a bauble or a gift for the snow globe, then leave a few words in the winter of 2026.",
+      kindLabel: "Let the wish become",
+      kindOrnHint: "Hang it on the tree",
+      kindGiftHint: "Put it under the tree",
+      colorLabel: "Choose a colour",
+      colorRed: "Red",
+      colorGold: "Gold",
+      colorCyan: "Cyan",
+      colorPink: "Pink",
+      colorGreen: "Green",
+      colorIce: "Ice",
+      livePreview: "Will be sent as: {kind} · {color}",
+      warning: "No prohibited words, advertising or links. Every wish and image is checked.",
+      writerFoot: "Each wish becomes a bauble or a gift beneath the tree; wishes with an image show it when opened.",
+      fieldLabel: "My wish",
+      placeholder: "Leave a line for the winter…",
+      anonymous: "Send anonymously (hide name and avatar)",
+      guestNote: "No sign-in needed. Your wish will live in the snow globe as an anonymous traveler.",
+      guestLogin: "Sign in with GitHub",
+      guestLoginHint: "Signing in lets you add your name and delete your own wishes.",
+      loginBtn: "Sign in with GitHub",
+      loginPending: "Checking your sign-in…",
+      logout: "Sign out",
+      signedIn: "Signed in with GitHub",
+      ownerBadge: "Owner",
+      postingAsGuest: "Sending as an anonymous traveler",
+      postingAsName: "Sending as {name}",
+      postingAsAnon: "Sending anonymously",
+      imagePick: "＋ Add an image",
+      imageChange: "Change image",
+      imageBusy: "Compressing the image…",
+      imageRemove: "Remove image",
+      imageHint: "Optional · PNG / JPG / WebP · up to 3MB, compressed below 700KB before sending",
+      imageReady: "{w}×{h} · {kb}KB",
+      draftHint: "Drafts live only in this browser session.",
+      charCount: "{n}/120",
+      submitOrnament: "Hang it on the tree",
+      submitGift: "Place it under the tree",
+      submitBusy: "Hanging it up…",
+      submitClosed: "Wishes are sealed",
+      submitOffline: "Wish service is offline",
+      submitLoading: "Reading the wishes…",
+      closedTitle: "The 2026 Christmas wishes are sealed",
+      closedBody: "New wishes are closed, but every bauble and gift can still be opened and read.",
+      offline: "The wish service is not connected",
+      offlineBody: "The page is ready, but the wishes cannot be loaded right now. Please refresh and try again.",
+      authLoading: "Checking your sign-in…",
       errorEmpty: "Write a blessing before sending.",
       errorTooLong: "A wish can be up to 120 characters.",
-      errorLogin: "Sign in with GitHub first.",
       errorClosed: "The 2026 Christmas wishes are sealed.",
       errorDuplicate: "You just sent that wish; try a new one.",
       errorDaily: "You've hung a lot of wishes today. Come back tomorrow.",
       errorRate: "One at a time — try again in {seconds}s.",
       errorNetwork: "Network issue. Please try again.",
       errorUnknown: "Could not send. Please try again.",
-      errorAuth: "GitHub sign-in did not finish. Please try again."
+      errorAuth: "GitHub sign-in did not finish. Please try again.",
+      errorModeration: "This wording isn't right for the snow globe. Try another sentence.",
+      errorImageType: "Only PNG, JPG or WebP images are supported.",
+      errorImageSourceLarge: "The original image must be 3MB or smaller.",
+      errorImageDecode: "This image could not be opened. Try another one.",
+      errorImageCompress: "The image cannot be compressed below 700KB. Try a smaller one.",
+      errorImageLarge: "The image is too large. Try a smaller one.",
+      errorImageInvalid: "The image did not pass the format check. Try another one.",
+      errorImageBusy: "The image is still being prepared. One moment.",
+      errorPayload: "The content is too large. Try a smaller image.",
+      errorLoginRequired: "Send anonymously, or sign in with GitHub first.",
+      toastSignedIn: "Signed in as {name}.",
+      toastLoggedOut: "Signed out.",
+      toastSaved: "Your wish is on the Christmas tree.",
+      toastSavedGift: "Your wish is in a gift beneath the tree.",
+      toastSavedOverflow: "Your wish is saved in the full list.",
+      toastNotFound: "That wish could not be found. It may have been deleted.",
+      archiveKicker: "2026 · ARCHIVE",
+      archiveTitle: "Keep this night in the snow",
+      archiveBody: "Christmas wishes stay open until 23:59 on December 31, 2026 (UTC+8). After the holidays this page remains as the 2026 Christmas archive.",
+      archiveOpen: "Wishes open · sealed on December 31",
+      archiveClosed: "Sealed · still open to read",
+      archiveLoading: "Reading the archive…",
+      archiveHub: "Festival archive overview",
+      articleLink: "Read the update article",
+      musicLink: "Hear the MIDI score in the Music Room",
+      newsKicker: "OFFICIAL NEWS",
+      newsTitle: "Holiday news desk",
+      newsLead: "Official snow, discounts and gifts on one table.",
+      newsSource: "Images and event details come from the platforms' official pages.",
+      newsRead: "Read the original",
+      pageFoot: "ALIST · 2026 Christmas Wish Archive",
+      footerArchive: "Festival archives",
+      footerMusic: "Music Room",
+      footerAbout: "About",
+      homeLink: "Home",
+      dialogClose: "Close",
+      dialogKicker: "A wish from the snow globe",
+      dialogTime: "Written {time}",
+      dialogOpenImage: "Open the full image",
+      dialogListImage: "Image",
+      listKicker: "All wishes",
+      listTitle: "Every wish in the snow globe",
+      listSub: "{n} in all. Open any one to read the whole wish.",
+      listSubOverflow: "{n} in all. The first {shown} became baubles or gifts; the rest live in this list.",
+      listEmpty: "The tree is still bare. The first anonymous wish will be the first light.",
+      listNumber: "Wish {n}",
+      share: "Share this wish",
+      shareCopied: "The wish and link are copied.",
+      shareUnsupported: "Sharing did not finish. Try copying the link.",
+      shareTitle: "A Christmas wish from the snow globe",
+      shareText: "\"{text}\" — {author}\nA wish read in the ALIST 2026 Christmas snow globe:",
+      delete: "Delete this wish",
+      deleteConfirm: "Delete this wish? This cannot be undone.",
+      deleteBusy: "Deleting…",
+      deleteDone: "The wish was deleted.",
+      deleteError: "Deletion did not finish. Please try again.",
+      dialogImageAlt: "Image attached to this wish",
+      toastSignedInSuffix: "",
+      timeJustNow: "just now",
+      errorImageTooMany: "Choose just one image at a time."
     }
   };
 
@@ -191,7 +375,7 @@
     wishes: [],
     total: 0,
     accepting: true,
-    user: null,
+    closesAt: "",
     loading: true,
     submitting: false,
     apiReady: Boolean(API),
@@ -199,13 +383,24 @@
     previewId: "",
     lang: "zh",
     token: "",
-    authBusy: false
+    authBusy: false,
+    user: null,
+    kind: "ornament",
+    color: "red",
+    anonymous: false,
+    imageData: null,
+    imageBusy: false,
+    activeWishId: "",
+    deleteBusy: false,
+    pendingWish: "",
+    authErrorShown: false
   };
 
   var els = {};
   var toastTimer = 0;
   var dialogReturnFocus = null;
-  var pendingPreview = "";
+  var uploadToken = 0;
+  var deleteTokens = {};
 
   function savedLang() {
     var saved = localStorage.getItem("alist-lang");
@@ -213,367 +408,21 @@
     return /^en\b/i.test(document.documentElement.lang || "") ? "en" : "zh";
   }
 
+  function langName() {
+    return state.lang === "en" ? "en" : "zh";
+  }
+
   function t(key, vars) {
     var table = STRINGS[state.lang] || STRINGS.zh;
     var value = Object.prototype.hasOwnProperty.call(table, key) ? table[key] : (STRINGS.zh[key] || key);
     if (vars) {
       Object.keys(vars).forEach(function (name) {
-        value = value.replace(new RegExp("\\{" + name + "\\}", "g"), String(vars[name]));
+        value = value.replace(new RegExp("\\{" + name + "\\}", "g"), function () {
+          return String(vars[name]);
+        });
       });
     }
     return value;
-  }
-
-  function esc(value) {
-    return String(value).replace(/[&<>"']/g, function (ch) {
-      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch];
-    });
-  }
-
-  function px(x, y, w, h, fill, extra) {
-    return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" fill="' + fill + '"' + (extra || "") + "/>";
-  }
-
-  function ornamentSvg() {
-    return (
-      '<svg viewBox="0 0 18 20" aria-hidden="true" focusable="false">' +
-      '<rect x="6" y="0" width="6" height="2" fill="#f3d27a"/>' +
-      '<rect x="8" y="2" width="2" height="2" fill="#f3d27a"/>' +
-      '<path d="M5 4h8v2h2v2h2v6h-2v2h-2v2H5v-2H3v-2H1V8h2V6h2z" fill="currentColor"/>' +
-      '<rect x="11" y="9" width="4" height="7" fill="#000" opacity=".2"/>' +
-      '<rect x="5" y="6" width="3" height="3" fill="#fff" opacity=".7"/>' +
-      "</svg>"
-    );
-  }
-
-  function giftSvg() {
-    return (
-      '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">' +
-      '<rect x="2" y="8" width="20" height="14" fill="var(--cw-gift-a)"/>' +
-      '<rect x="2" y="8" width="20" height="3" fill="var(--cw-gift-b)"/>' +
-      '<rect x="11" y="8" width="3" height="14" fill="var(--cw-gift-ribbon)"/>' +
-      '<rect x="2" y="12" width="20" height="2" fill="var(--cw-gift-ribbon)" opacity=".55"/>' +
-      '<rect x="4" y="5" width="16" height="4" fill="var(--cw-gift-a)"/>' +
-      '<rect x="4" y="5" width="16" height="2" fill="var(--cw-gift-b)"/>' +
-      '<rect x="11" y="4" width="3" height="5" fill="var(--cw-gift-ribbon)"/>' +
-      '<rect x="6" y="2" width="6" height="3" fill="var(--cw-gift-ribbon)"/>' +
-      '<rect x="13" y="2" width="6" height="3" fill="var(--cw-gift-ribbon)"/>' +
-      '<rect x="5" y="10" width="3" height="3" fill="#fff" opacity=".55"/>' +
-      "</svg>"
-    );
-  }
-
-  function newsArtSvg() {
-    return (
-      '<svg viewBox="0 0 260 72" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
-      px(0, 0, 260, 72, "#081c30") +
-      px(0, 0, 260, 16, "#0a223a") +
-      px(18, 10, 4, 4, "#c5e5ff") +
-      px(58, 20, 3, 3, "#8cc4e5") +
-      px(196, 12, 4, 4, "#d7ecff") +
-      px(232, 28, 3, 3, "#82b8db") +
-      px(0, 58, 260, 14, "#d9eafa") +
-      px(0, 53, 260, 6, "#79a9cb") +
-      '<g fill="#eef8ff" opacity=".8">' +
-      px(8, 42, 16, 4, "#eef8ff") +
-      px(32, 36, 10, 4, "#eef8ff") +
-      px(52, 32, 20, 4, "#eef8ff") +
-      px(83, 29, 13, 4, "#eef8ff") +
-      "</g>" +
-      '<g class="cw-news-ball">' +
-      px(142, 15, 16, 4, "#f5fbff") +
-      px(133, 19, 34, 4, "#eaf6ff") +
-      px(124, 23, 52, 21, "#d9edfc") +
-      px(133, 44, 34, 4, "#eaf6ff") +
-      px(142, 48, 16, 4, "#bddaef") +
-      px(154, 28, 14, 11, "#b0d2ea", ' opacity=".55"') +
-      px(131, 24, 7, 7, "#fff", ' opacity=".85"') +
-      "</g>" +
-      '<g class="cw-news-creeper">' +
-      px(222, 30, 25, 25, "#53a642") +
-      px(228, 36, 5, 5, "#0e2016") +
-      px(237, 36, 5, 5, "#0e2016") +
-      px(233, 42, 5, 7, "#0e2016") +
-      px(228, 48, 5, 4, "#0e2016") +
-      px(237, 48, 5, 4, "#0e2016") +
-      "</g>" +
-      "</svg>"
-    );
-  }
-
-  function miniPineSvg(cx, top, height, maxW, palette) {
-    var out = '<g class="cw-mini-pine">';
-    var trunkH = 18;
-    var bodyH = height - trunkH;
-    out += px(cx - 3, top + bodyH - 4, 6, trunkH + 4, "#4a2e21");
-    var rows = 7;
-    for (var i = 0; i < rows; i++) {
-      var y0 = Math.round(top + (bodyH * i) / rows);
-      var y1 = Math.round(top + (bodyH * (i + 1)) / rows);
-      var w = Math.round((maxW * (0.28 + (0.72 * (i + 0.5)) / rows)) / 2) * 2;
-      var x = Math.round(cx - w / 2);
-      out += px(x, y0, w, y1 - y0, palette[i % palette.length]);
-      if (i === 0) out += px(x - 1, y0, w + 2, 5, "#e3f1fd");
-      if (i === rows - 1) out += px(x + 4, y0 + 2, Math.round(w * 0.36), 4, "#eef8ff", ' opacity=".8"');
-      out += px(x + 3, y0, 4, y1 - y0, "#216d50", ' opacity=".65"');
-      out += px(x + w - 7, y0, 5, y1 - y0, "#06281f", ' opacity=".65"');
-    }
-    out += "</g>";
-    return out;
-  }
-
-  function sceneSvg() {
-    var s = [];
-    s.push('<svg class="cw-scene-svg" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">');
-    s.push("<defs>");
-    s.push('<radialGradient id="cw-fire-glow"><stop offset="0" stop-color="#ffb552" stop-opacity=".85"/><stop offset=".55" stop-color="#ff9d3c" stop-opacity=".28"/><stop offset="1" stop-color="#ff9d3c" stop-opacity="0"/></radialGradient>');
-    s.push('<filter id="cw-star-glow" x="-80%" y="-80%" width="260%" height="260%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>');
-    s.push("</defs>");
-    s.push(px(0, 0, 600, 126, "#061221"));
-    s.push(px(0, 126, 600, 108, "#07182c"));
-    s.push(px(0, 234, 600, 96, "#0a2138"));
-    s.push(px(0, 330, 600, 86, "#0c2943"));
-    s.push(px(0, 416, 600, 184, "#0e304b"));
-
-    var seed = 20261224;
-    function rnd() {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    }
-    for (var i = 0; i < 38; i++) {
-      var sx = Math.floor(rnd() * 580) + 8;
-      var sy = Math.floor(rnd() * 286) + 10;
-      var sz = rnd() > 0.8 ? 3 : 2;
-      var sc = rnd() > 0.65 ? "#d4ecff" : "#7fb9df";
-      var opacity = (0.35 + rnd() * 0.55).toFixed(2);
-      s.push(px(sx, sy, sz, sz, sc, ' opacity="' + opacity + '"'));
-      if (i % 9 === 0) {
-        s.push(px(sx - 2, sy + 1, sz + 4, 1, sc, ' opacity=".55"'));
-        s.push(px(sx + 1, sy - 2, 1, sz + 4, sc, ' opacity=".55"'));
-      }
-    }
-
-    s.push('<g class="cw-moon" filter="url(#cw-star-glow)">');
-    s.push(px(462, 58, 26, 6, "#f8e9b8"));
-    s.push(px(454, 64, 42, 6, "#f8e9b8"));
-    s.push(px(448, 70, 54, 22, "#f8e9b8"));
-    s.push(px(454, 92, 42, 6, "#f8e9b8"));
-    s.push(px(462, 98, 26, 6, "#f8e9b8"));
-    s.push(px(478, 70, 20, 22, "#dcc475", ' opacity=".38"'));
-    s.push("</g>");
-
-    s.push('<path d="M0 462V426h24v-24h26v-18h24v-20h26v-20h26v-16h26v20h22v18h24v20h28v22h28v26h34v-20h22v-22h24v-18h24v-22h26v-18h26v-20h28v20h22v18h24v22h22v24h26v20h24v18h16V462z" fill="#0a2743"/>');
-    s.push('<path d="M104 336h44v6h-8v8h-10v8h-8v-8h-10v-8h-8z" fill="#bcd9ed" opacity=".9"/>');
-    s.push('<path d="M414 322h42v6h-10v8h-10v8h-12v-8h-10z" fill="#bcd9ed" opacity=".9"/>');
-    s.push(px(58, 390, 12, 5, "#a9c8e0", ' opacity=".4"'));
-    s.push(px(360, 390, 14, 5, "#a9c8e0", ' opacity=".35"'));
-    s.push(px(510, 408, 10, 5, "#a9c8e0", ' opacity=".35"'));
-
-    s.push('<path d="M0 472h44v-10h64v-10h80v-7h224v7h84v10h60v11h44v137H0z" fill="#c4ddf1"/>');
-    s.push('<path d="M0 500h54v-9h86v-7h92v-5h136v5h94v8h78v9h60v14H0z" fill="#d7eaf8"/>');
-    s.push('<path d="M0 516h48v-7h82v-5h94v-5h158v5h92v5h76v8h50v84H0z" fill="#dcedfb"/>');
-    s.push('<path d="M0 557h140v-6h118v-5h90v5h126v6h126v43H0z" fill="#edf7ff"/>');
-    s.push(px(20, 480, 16, 5, "#eef8ff"));
-    s.push(px(256, 466, 12, 4, "#eef8ff"));
-    s.push(px(486, 474, 18, 5, "#eef8ff"));
-    s.push(px(100, 538, 18, 5, "#f5fbff", ' opacity=".9"'));
-    s.push(px(330, 568, 24, 5, "#f5fbff", ' opacity=".9"'));
-    s.push(px(444, 536, 12, 4, "#f5fbff", ' opacity=".8"'));
-
-    s.push(miniPineSvg(62, 348, 132, 76, ["#0d4232", "#0a372a", "#093024"]));
-    s.push(miniPineSvg(548, 340, 140, 94, ["#0e4635", "#0b3b2c", "#093025"]));
-
-    s.push('<g class="cw-creeper">');
-    s.push(px(449, 438, 30, 30, "#5aa945"));
-    s.push(px(470, 438, 9, 30, "#3e8136"));
-    s.push(px(462, 445, 5, 5, "#0e2016"));
-    s.push(px(472, 445, 5, 5, "#0e2016"));
-    s.push(px(468, 451, 4, 7, "#0e2016"));
-    s.push(px(462, 457, 4, 4, "#0e2016"));
-    s.push(px(472, 457, 4, 4, "#0e2016"));
-    s.push("</g>");
-
-    s.push('<g class="cw-tree">');
-    s.push(px(285, 432, 30, 72, "#543524"));
-    s.push(px(301, 432, 14, 72, "#3c251a"));
-    s.push(px(280, 497, 40, 8, "#3c251a"));
-    var tiers = [
-      { top: 116, bottom: 250, rows: 10, startW: 18, endW: 138, p: ["#12573e", "#0f4c37", "#0d432f"] },
-      { top: 220, bottom: 360, rows: 11, startW: 70, endW: 240, p: ["#11543d", "#0e4834", "#0c3d2d"] },
-      { top: 326, bottom: 474, rows: 12, startW: 116, endW: 338, p: ["#10503a", "#0d4532", "#0a3929"] }
-    ];
-    tiers.forEach(function (tier) {
-      for (var row = 0; row < tier.rows; row++) {
-        var y0 = Math.round(tier.top + ((tier.bottom - tier.top) * row) / tier.rows);
-        var y1 = Math.round(tier.top + ((tier.bottom - tier.top) * (row + 1)) / tier.rows);
-        var w = Math.round((tier.startW + ((tier.endW - tier.startW) * (row + 0.55)) / tier.rows) / 2) * 2;
-        var x = Math.round(300 - w / 2);
-        s.push(px(x, y0, w, y1 - y0, tier.p[row % 3]));
-        if (row < tier.rows - 1) {
-          s.push(px(x + 4, y0, 6, y1 - y0, "#227352", ' opacity=".75"'));
-          s.push(px(x + w - 12, y0, 8, y1 - y0, "#082f23", ' opacity=".7"'));
-        }
-        if (row === 0) s.push(px(x - 2, y0, w + 4, 6, "#e7f3ff"));
-        if (row === 1) s.push(px(x + 2, y0, Math.max(12, Math.round(w * 0.4)), 4, "#c7e2f6", ' opacity=".92"'));
-        if (row >= 2 && row % 3 === 0) {
-          s.push(px(x + 8 + ((row * 37) % Math.max(1, w - 28)), y0 + 3, 4, 4, "#eef8ff", ' opacity=".85"'));
-        }
-      }
-    });
-    var lights = [
-      [300, 140], [281, 174], [324, 186], [252, 244], [351, 255], [236, 292],
-      [365, 300], [207, 350], [391, 358], [190, 410], [405, 415], [260, 395],
-      [340, 395], [300, 450]
-    ];
-    lights.forEach(function (pos, index) {
-      s.push(px(pos[0] - 4, pos[1] - 4, 8, 8, "#ffd166", ' class="cw-tree-light" opacity=".25"'));
-      s.push(px(pos[0] - 2, pos[1] - 2, 4, 4, index % 2 ? "#ffeec2" : "#ffd166", ' class="cw-tree-light"'));
-    });
-    s.push('<g class="cw-tree-star" filter="url(#cw-star-glow)">');
-    s.push(px(294, 74, 12, 12, "#fff3bd"));
-    s.push(px(282, 84, 36, 9, "#ffd166"));
-    s.push(px(272, 92, 56, 6, "#f7b94c"));
-    s.push(px(286, 98, 28, 8, "#ffd166"));
-    s.push(px(292, 106, 16, 10, "#ffe28a"));
-    s.push(px(294, 80, 6, 6, "#ffffff", ' opacity=".8"'));
-    s.push("</g>");
-    s.push("</g>");
-
-    s.push('<g class="cw-snowman">');
-    s.push(px(24, 508, 84, 8, "#98bddc", ' opacity=".8"'));
-    s.push(px(34, 468, 48, 42, "#f7fbff"));
-    s.push(px(40, 504, 36, 8, "#d3e5f4"));
-    s.push(px(74, 476, 8, 34, "#cbdff0"));
-    s.push(px(42, 438, 32, 34, "#f7fbff"));
-    s.push(px(66, 446, 8, 26, "#cbdff0"));
-    s.push(px(48, 416, 24, 24, "#f7fbff"));
-    s.push(px(66, 422, 6, 18, "#cbdff0"));
-    s.push(px(46, 436, 28, 6, "#d94b4b"));
-    s.push(px(67, 440, 7, 18, "#b63737"));
-    s.push(px(54, 423, 4, 4, "#132237"));
-    s.push(px(62, 423, 4, 4, "#132237"));
-    s.push(px(59, 431, 12, 4, "#f28c28"));
-    s.push(px(67, 431, 4, 4, "#d86d16"));
-    s.push(px(55, 450, 4, 4, "#132237"));
-    s.push(px(55, 460, 4, 4, "#132237"));
-    s.push(px(55, 470, 4, 4, "#132237"));
-    s.push(px(18, 456, 16, 4, "#6b4429"));
-    s.push(px(22, 448, 4, 10, "#6b4429"));
-    s.push(px(82, 455, 20, 4, "#6b4429"));
-    s.push(px(94, 447, 4, 10, "#6b4429"));
-    s.push("</g>");
-
-    s.push('<g class="cw-campfire">');
-    s.push('<circle cx="528" cy="534" r="48" fill="url(#cw-fire-glow)" opacity=".9"/>');
-    s.push(px(506, 548, 44, 6, "#5a3828"));
-    s.push(px(514, 543, 28, 6, "#7b4b31"));
-    s.push(px(508, 539, 6, 10, "#5a3828"));
-    s.push(px(542, 539, 6, 10, "#5a3828"));
-    s.push(px(522, 524, 10, 16, "#ffcf5c", ' class="cw-flame"'));
-    s.push(px(516, 531, 6, 12, "#ff9f43", ' class="cw-flame cw-flame--two"'));
-    s.push(px(532, 530, 6, 14, "#ffb14f", ' class="cw-flame cw-flame--three"'));
-    s.push(px(524, 532, 6, 8, "#fff0b0"));
-    s.push(px(520, 516, 4, 4, "#ffd166", ' class="cw-spark" opacity=".8"'));
-    s.push(px(534, 512, 3, 3, "#ffe4a0", ' class="cw-spark cw-spark--two" opacity=".7"'));
-    s.push("</g>");
-
-    s.push(px(0, 570, 600, 30, "#b3d1e8", ' opacity=".55"'));
-    s.push(px(150, 584, 60, 5, "#9ec3df", ' opacity=".55"'));
-    s.push(px(420, 580, 80, 5, "#9ec3df", ' opacity=".55"'));
-    s.push("</svg>");
-    return s.join("");
-  }
-
-  function shellHtml() {
-    return (
-      '<div class="cw-sky-decor" aria-hidden="true"><div class="cw-sky-stars" id="cw-sky-stars"></div><div class="cw-sky-snow" id="cw-sky-snow"></div></div>' +
-      '<div class="cw-shell">' +
-        '<header class="cw-hero">' +
-          '<p class="cw-kicker"><span aria-hidden="true">✦</span><span data-cw-i18n="kicker"></span><span aria-hidden="true">✦</span></p>' +
-          '<h1 class="cw-title" id="cw-title" data-cw-i18n="pageTitle"></h1>' +
-          '<p class="cw-lead" data-cw-i18n="lead"></p>' +
-          '<div class="cw-hero-meta">' +
-            '<span class="cw-chip" data-cw-i18n="editionChip"></span>' +
-            '<button class="cw-music-btn" id="cw-music-button" type="button" aria-pressed="false"><span aria-hidden="true">♪</span><span id="cw-music-label"></span></button>' +
-          '</div>' +
-        '</header>' +
-        '<div class="cw-layout">' +
-          '<aside class="cw-side cw-side--write">' +
-            '<section class="cw-panel cw-writer" aria-labelledby="cw-write-title">' +
-              '<div class="cw-panel-head"><div><p class="cw-panel-kicker" data-cw-i18n="writeKicker"></p><h2 id="cw-write-title" data-cw-i18n="writeTitle"></h2></div><span class="cw-panel-glyph" aria-hidden="true">✦</span></div>' +
-              '<div id="cw-auth" class="cw-auth"></div>' +
-              '<div id="cw-closed" class="cw-closed" hidden><h3 data-cw-i18n="closedTitle"></h3><p data-cw-i18n="closedBody"></p></div>' +
-              '<form id="cw-wish-form" novalidate>' +
-                '<div class="cw-field-head"><label for="cw-wish-text" data-cw-i18n="fieldLabel"></label><span id="cw-char-count" class="cw-char-count">0/120</span></div>' +
-                '<textarea id="cw-wish-text" rows="4" maxlength="120" spellcheck="false"></textarea>' +
-                '<label class="cw-check" for="cw-anonymous"><input type="checkbox" id="cw-anonymous"><span class="cw-check-box" aria-hidden="true"></span><span class="cw-check-text"><strong data-cw-i18n="anonymous"></strong><small data-cw-i18n="anonymousHint"></small></span></label>' +
-                '<p id="cw-form-error" class="cw-error" role="alert" hidden></p>' +
-                '<button id="cw-submit" class="cw-btn cw-btn--primary cw-submit" type="submit"></button>' +
-              '</form>' +
-              '<p class="cw-writer-foot" data-cw-i18n="writerFoot"></p>' +
-            '</section>' +
-          '</aside>' +
-          '<section class="cw-stage" aria-labelledby="cw-title">' +
-            '<div class="cw-globe" id="cw-globe">' +
-              '<div class="cw-dome">' +
-                '<div class="cw-scene" id="cw-scene">' +
-                  '<div id="cw-scene-art"></div>' +
-                  '<div id="cw-ornaments" class="cw-ornaments"></div>' +
-                  '<div id="cw-gifts" class="cw-gifts"></div>' +
-                  '<div id="cw-dome-snow" class="cw-dome-snow" aria-hidden="true"></div>' +
-                '</div>' +
-                '<div class="cw-dome-shine" aria-hidden="true"></div>' +
-              '</div>' +
-              '<div class="cw-base" aria-hidden="true"><span class="cw-base-shelf"></span><span class="cw-base-face"><span class="cw-base-year">2026</span><span class="cw-base-brand">ALIST</span></span><span class="cw-base-foot"></span></div>' +
-              '<span class="cw-globe-spark cw-globe-spark--one" aria-hidden="true">✦</span>' +
-              '<span class="cw-globe-spark cw-globe-spark--two" aria-hidden="true">✧</span>' +
-            '</div>' +
-            '<div class="cw-stage-foot">' +
-              '<p id="cw-preview" class="cw-preview" aria-live="polite"></p>' +
-              '<div class="cw-stage-actions"><span id="cw-count" class="cw-count"></span><button id="cw-view-all" class="cw-btn cw-btn--small" type="button"></button></div>' +
-            '</div>' +
-          '</section>' +
-          '<aside class="cw-side cw-side--info">' +
-            '<section class="cw-panel cw-news" aria-labelledby="cw-news-title">' +
-              '<div class="cw-news-art" aria-hidden="true">' + newsArtSvg() + '</div>' +
-              '<p class="cw-panel-kicker" data-cw-i18n="newsKicker"></p>' +
-              '<h2 id="cw-news-title" data-cw-i18n="newsTitle"></h2>' +
-              '<p class="cw-news-meta" data-cw-i18n="newsMeta"></p>' +
-              '<p class="cw-news-body" data-cw-i18n="newsBody"></p>' +
-              '<a id="cw-news-link" class="cw-news-link" target="_blank" rel="noopener noreferrer" data-cw-i18n="newsLink"></a>' +
-            '</section>' +
-            '<section class="cw-panel cw-archive">' +
-              '<p class="cw-panel-kicker" data-cw-i18n="archiveKicker"></p>' +
-              '<h2 data-cw-i18n="archiveTitle"></h2>' +
-              '<p data-cw-i18n="archiveBody"></p>' +
-              '<p id="cw-archive-status" class="cw-archive-status"></p>' +
-              '<a class="cw-about-link" href="/about/" data-cw-i18n="backAbout"></a>' +
-            '</section>' +
-          '</aside>' +
-        '</div>' +
-        '<footer class="cw-page-foot"><span data-cw-i18n="pageFoot"></span><span class="cw-foot-dot">·</span><a href="/about/" data-cw-i18n="backAbout"></a><span class="cw-credit">We Wish You a Merry Christmas (music box) — <a href="https://freesound.org/people/MaestroALF/sounds/399114/" target="_blank" rel="noopener noreferrer">MaestroALF</a> · CC0</span></footer>' +
-      '</div>' +
-      '<dialog id="cw-wish-dialog" class="cw-dialog cw-wish-dialog">' +
-        '<div class="cw-dialog-inner">' +
-          '<button type="button" class="cw-dialog-close" data-cw-close aria-label="关闭">×</button>' +
-          '<p class="cw-dialog-kicker" data-cw-i18n="dialogKicker"></p>' +
-          '<div class="cw-dialog-badge" id="cw-dialog-badge"></div>' +
-          '<blockquote class="cw-dialog-quote" id="cw-dialog-text"></blockquote>' +
-          '<div class="cw-dialog-author" id="cw-dialog-author"></div>' +
-          '<p class="cw-dialog-time" id="cw-dialog-time"></p>' +
-        '</div>' +
-      '</dialog>' +
-      '<dialog id="cw-list-dialog" class="cw-dialog cw-list-dialog">' +
-        '<div class="cw-dialog-inner">' +
-          '<button type="button" class="cw-dialog-close" data-cw-close aria-label="关闭">×</button>' +
-          '<p class="cw-dialog-kicker" data-cw-i18n="archiveKicker"></p>' +
-          '<h2 class="cw-dialog-title" id="cw-list-title"></h2>' +
-          '<p class="cw-dialog-sub" id="cw-list-sub"></p>' +
-          '<div class="cw-list-items" id="cw-list-items"></div>' +
-        '</div>' +
-      '</dialog>' +
-      '<div class="cw-toast" id="cw-toast" role="status" aria-live="polite"></div>'
-    );
   }
 
   function el(tag, className, text) {
@@ -583,68 +432,462 @@
     return node;
   }
 
+  function closest(node, selector) {
+    while (node && node.nodeType === 1) {
+      if (node.matches(selector)) return node;
+      node = node.parentElement;
+    }
+    return null;
+  }
+
+  function colorName(color) {
+    var keys = { red: "colorRed", gold: "colorGold", cyan: "colorCyan", pink: "colorPink", green: "colorGreen", ice: "colorIce" };
+    return t(keys[color] || "colorRed");
+  }
+
+  function validColor(color) {
+    return WISH_COLORS.indexOf(color) !== -1 ? color : "red";
+  }
+
+  function ornamentSvg() {
+    return (
+      '<svg viewBox="0 0 48 64" aria-hidden="true" focusable="false">' +
+      '<path d="M24 0v10" stroke="#e4c987" stroke-width="1.5" fill="none"/>' +
+      '<rect x="18" y="8" width="12" height="8" rx="2" fill="#e8c476"/>' +
+      '<path d="M24 14c-12 0-20 10-20 23 0 12 8 21 20 21s20-9 20-21c0-13-8-23-20-23z" fill="var(--cw-wish-color,#c8403a)"/>' +
+      '<ellipse cx="16" cy="28" rx="4.5" ry="7.5" fill="#fff" opacity=".33" transform="rotate(24 16 28)"/>' +
+      '<path d="M8 36c7 5 25 5 32 0" stroke="#fff" stroke-width="2" fill="none" opacity=".25"/>' +
+      '<path d="M24 14c-5 7-8 19-7 36" stroke="#000" stroke-width="2" fill="none" opacity=".12"/>' +
+      '<path d="M36 27l1.5 4 4 .4-3 2.3 1 3.9-3.5-2.2-3.4 2.2 1-3.9-3-2.3 4-.4z" fill="#fff" opacity=".65"/>' +
+      "</svg>"
+    );
+  }
+
+  function giftSvg() {
+    return (
+      '<svg viewBox="0 0 64 64" aria-hidden="true" focusable="false">' +
+      '<rect x="9" y="27" width="46" height="33" rx="2" fill="var(--cw-wish-color,#c8403a)"/>' +
+      '<rect x="5" y="20" width="54" height="12" rx="2" fill="var(--cw-wish-color,#c8403a)"/>' +
+      '<rect x="28" y="20" width="8" height="40" fill="#f9e5ae"/>' +
+      '<rect x="5" y="20" width="54" height="4" fill="#fff" opacity=".23"/>' +
+      '<path d="M32 21c-5-11-19-10-19-2 0 5 10 5 19 2zm0 0c5-11 19-10 19-2 0 5-10 5-19 2z" fill="#f9e5ae"/>' +
+      '<circle cx="32" cy="20" r="4.5" fill="#eec66b"/>' +
+      '<rect x="9" y="50" width="46" height="3" fill="#000" opacity=".12"/>' +
+      '<path d="M14 29v25" stroke="#fff" stroke-width="2" opacity=".18"/>' +
+      "</svg>"
+    );
+  }
+
+  function tinyArt(kind, color) {
+    var tone = "cw-tone cw-tone--" + validColor(color);
+    return '<span class="' + tone + '" style="--cw-wish-color:var(--cw-color-' + validColor(color) + ')">' + (kind === "gift" ? giftSvg() : ornamentSvg()) + "</span>";
+  }
+
+  function decorLeftSvg() {
+    return (
+      '<svg class="cw-decor-art" viewBox="0 0 360 330" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<linearGradient id="cwdl-red" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d6554c"/><stop offset="1" stop-color="#8d2429"/></linearGradient>' +
+        '<linearGradient id="cwdl-teal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3e8f82"/><stop offset="1" stop-color="#155245"/></linearGradient>' +
+        '<linearGradient id="cwdl-cream" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe8b9"/><stop offset="1" stop-color="#cf9d64"/></linearGradient>' +
+        '<radialGradient id="cwdl-snow" cx="50%" cy="20%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b8d6e9"/></radialGradient>' +
+      '</defs>' +
+      '<ellipse cx="180" cy="308" rx="168" ry="24" fill="#081a15" opacity=".35"/>' +
+      '<path d="M8 296c44-30 89-42 140-28 22 6 37 17 50 26 56-20 113-18 154 8v26H8z" fill="url(#cwdl-snow)"/>' +
+      '<path d="M16 303c61-20 108-15 166 4 52 17 105 17 163-7v22H16z" fill="#8fb6d2" opacity=".5"/>' +
+      '<g fill="none" stroke-linecap="round">' +
+        '<path d="M22 248c-12-31 11-73 40-82M42 197c-24-2-37-14-42-30M42 197c13-21 28-28 46-28" stroke="#174c37" stroke-width="13"/>' +
+        '<path d="M16 239c-9-23 7-52 28-62M37 190c-18-2-27-10-32-23M38 190c10-14 21-20 34-20" stroke="#eaf5fc" stroke-width="4" opacity=".8"/>' +
+        '<path d="M340 241c17-29 5-69-21-84M322 199c21-4 33-16 36-30M322 199c-13-18-29-23-44-21" stroke="#174c37" stroke-width="12"/>' +
+        '<path d="M337 235c13-20 8-47-8-63M323 190c17-3 25-11 29-22" stroke="#eaf5fc" stroke-width="4" opacity=".75"/>' +
+      '</g>' +
+      '<g transform="rotate(-11 76 190)">' +
+        '<path d="M72 274V140c0-42 15-70 48-70 30 0 44 23 44 48" fill="none" stroke="#f7ead1" stroke-width="25" stroke-linecap="round"/>' +
+        '<path d="M72 274V140c0-42 15-70 48-70 30 0 44 23 44 48" fill="none" stroke="#bf3c3d" stroke-width="25" stroke-linecap="round" stroke-dasharray="17 19"/>' +
+        '<path d="M61 195V142c0-33 14-57 45-61" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".25"/>' +
+      '</g>' +
+      '<g>' +
+        '<rect x="206" y="163" width="118" height="123" rx="3" fill="url(#cwdl-red)"/>' +
+        '<rect x="198" y="155" width="134" height="27" rx="3" fill="#b43a38"/>' +
+        '<rect x="198" y="155" width="134" height="7" fill="#fff" opacity=".18"/>' +
+        '<rect x="254" y="155" width="22" height="131" fill="#f1c975"/>' +
+        '<rect x="254" y="155" width="6" height="131" fill="#fff" opacity=".22"/>' +
+        '<path d="M265 156c-21-36-63-23-54 4 6 18 30 10 54-4zm0 0c21-36 63-23 54 4-6 18-30 10-54-4z" fill="#f1c975"/>' +
+        '<circle cx="265" cy="156" r="12" fill="#e2b15f"/>' +
+        '<path d="M211 193h114M211 275h114" stroke="#000" stroke-width="2" opacity=".1"/>' +
+        '<path d="M226 167l1 14M232 178l-6-3" stroke="#fff" stroke-width="2" opacity=".55"/>' +
+      '</g>' +
+      '<g>' +
+        '<rect x="29" y="207" width="107" height="82" rx="3" fill="url(#cwdl-teal)"/>' +
+        '<rect x="22" y="198" width="121" height="24" rx="3" fill="#2d776b"/>' +
+        '<rect x="22" y="198" width="121" height="6" fill="#fff" opacity=".2"/>' +
+        '<rect x="76" y="198" width="14" height="91" fill="#f3d795"/>' +
+        '<path d="M83 199c-17-31-54-18-46 4 5 15 25 9 46-4zm0 0c17-31 54-18 46 4-5 15-25 9-46-4z" fill="#f3d795"/>' +
+        '<circle cx="83" cy="199" r="9" fill="#e9b966"/>' +
+        '<path d="M36 228h98" stroke="#000" stroke-width="2" opacity=".1"/>' +
+      '</g>' +
+      '<g>' +
+        '<rect x="130" y="246" width="109" height="58" rx="3" fill="url(#cwdl-cream)"/>' +
+        '<rect x="124" y="238" width="121" height="20" rx="3" fill="#f1cc8b"/>' +
+        '<rect x="178" y="238" width="14" height="66" fill="#a63235"/>' +
+        '<path d="M185 240c-15-27-47-15-40 4 4 13 22 8 40-4zm0 0c15-27 47-15 40 4-4 13-22 8-40-4z" fill="#a63235"/>' +
+      '</g>' +
+      '<g fill="#fff">' +
+        '<path d="M320 35l5 15 16 1-12 10 4 16-13-9-14 9 4-16-12-10 16-1z" opacity=".9"/>' +
+        '<path d="M172 82l3 9 10 1-8 6 3 10-8-6-9 6 3-10-7-6 10-1z" opacity=".6"/>' +
+      '</g>' +
+      '<circle cx="330" cy="92" r="3" fill="#fff" opacity=".55"/><circle cx="34" cy="100" r="4" fill="#fff" opacity=".35"/><circle cx="180" cy="32" r="2" fill="#fff" opacity=".6"/>' +
+      "</svg>"
+    );
+  }
+
+  function decorRightSvg() {
+    return (
+      '<svg class="cw-decor-art" viewBox="0 0 360 330" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<linearGradient id="cwdr-green" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2f7a58"/><stop offset="1" stop-color="#0e4732"/></linearGradient>' +
+        '<linearGradient id="cwdr-gold" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6bd6c"/><stop offset="1" stop-color="#a5712e"/></linearGradient>' +
+        '<linearGradient id="cwdr-pink" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d68186"/><stop offset="1" stop-color="#8c303e"/></linearGradient>' +
+        '<radialGradient id="cwdr-snow" cx="50%" cy="20%" r="80%"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#b8d6e9"/></radialGradient>' +
+      '</defs>' +
+      '<ellipse cx="180" cy="308" rx="168" ry="24" fill="#081a15" opacity=".35"/>' +
+      '<path d="M8 297c48-27 96-37 145-24 24 7 41 16 51 25 53-21 108-20 148 7v25H8z" fill="url(#cwdr-snow)"/>' +
+      '<path d="M20 305c48-20 105-14 160 3 48 15 101 13 160-1v23H20z" fill="#8fb6d2" opacity=".5"/>' +
+      '<g fill="none" stroke-linecap="round">' +
+        '<path d="M332 242c20-29 8-69-19-86M314 198c19-4 31-16 34-30M314 198c-12-17-27-23-41-22" stroke="#174c37" stroke-width="12"/>' +
+        '<path d="M329 236c15-20 9-48-8-62M314 190c17-4 25-12 29-23" stroke="#eaf5fc" stroke-width="4" opacity=".75"/>' +
+        '<path d="M36 238c-16-27-5-62 20-76M52 197c-19-3-30-13-35-26M52 197c12-16 27-21 40-20" stroke="#154c37" stroke-width="11"/>' +
+        '<path d="M39 234c-13-18-7-43 8-57M53 190c-16-3-23-11-27-21" stroke="#eaf5fc" stroke-width="4" opacity=".72"/>' +
+      '</g>' +
+      '<g transform="rotate(12 292 195)">' +
+        '<path d="M292 279V144c0-42-16-69-49-69-30 0-43 24-43 49" fill="none" stroke="#f7ead1" stroke-width="25" stroke-linecap="round"/>' +
+        '<path d="M292 279V144c0-42-16-69-49-69-30 0-43 24-43 49" fill="none" stroke="#b83b3e" stroke-width="25" stroke-linecap="round" stroke-dasharray="17 19"/>' +
+        '<path d="M304 192V145c0-32-14-56-45-60" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".25"/>' +
+      '</g>' +
+      '<g>' +
+        '<rect x="207" y="167" width="118" height="120" rx="3" fill="url(#cwdr-green)"/>' +
+        '<rect x="199" y="158" width="134" height="27" rx="3" fill="#246249"/>' +
+        '<rect x="199" y="158" width="134" height="7" fill="#fff" opacity=".18"/>' +
+        '<rect x="255" y="158" width="22" height="129" fill="#d64542"/>' +
+        '<rect x="255" y="158" width="6" height="129" fill="#fff" opacity=".22"/>' +
+        '<path d="M266 159c-21-36-61-23-53 4 6 18 30 10 53-4zm0 0c21-36 61-23 53 4-6 18-30 10-53-4z" fill="#d64542"/>' +
+        '<circle cx="266" cy="159" r="12" fill="#b73035"/>' +
+        '<path d="M212 197h110M212 276h110" stroke="#000" stroke-width="2" opacity=".1"/>' +
+        '<path d="M225 172l1 13M231 182l-6-3" stroke="#fff" stroke-width="2" opacity=".5"/>' +
+      '</g>' +
+      '<g>' +
+        '<rect x="48" y="210" width="111" height="78" rx="3" fill="url(#cwdr-gold)"/>' +
+        '<rect x="40" y="200" width="127" height="24" rx="3" fill="#c59245"/>' +
+        '<rect x="40" y="200" width="127" height="6" fill="#fff" opacity=".22"/>' +
+        '<rect x="97" y="200" width="14" height="88" fill="#356c63"/>' +
+        '<path d="M104 202c-16-29-51-17-43 4 4 14 24 8 43-4zm0 0c16-29 51-17 43 4-4 14-24 8-43-4z" fill="#356c63"/>' +
+        '<circle cx="104" cy="201" r="9" fill="#2b5c54"/>' +
+        '<path d="M116 229h40M116 268h40" stroke="#7a4e22" stroke-width="2" opacity=".55"/>' +
+      '</g>' +
+      '<g>' +
+        '<rect x="118" y="250" width="110" height="54" rx="3" fill="url(#cwdr-pink)"/>' +
+        '<rect x="111" y="241" width="124" height="21" rx="3" fill="#c7656d"/>' +
+        '<rect x="168" y="241" width="14" height="63" fill="#f8e4b0"/>' +
+        '<path d="M175 243c-15-27-47-15-40 4 4 13 22 8 40-4zm0 0c15-27 47-15 40 4-4 13-22 8-40-4z" fill="#f8e4b0"/>' +
+      '</g>' +
+      '<g transform="translate(19 236) rotate(-8 42 43)">' +
+        '<circle cx="42" cy="26" r="22" fill="#bd7741"/><circle cx="42" cy="26" r="17" fill="#d5975e" opacity=".55"/>' +
+        '<rect x="20" y="48" width="44" height="46" rx="17" fill="#bd7741"/>' +
+        '<path d="M10 70h20M55 70h20" stroke="#bd7741" stroke-width="12" stroke-linecap="round"/>' +
+        '<path d="M21 96l-9 20M64 96l9 20" stroke="#bd7741" stroke-width="12" stroke-linecap="round"/>' +
+        '<circle cx="34" cy="25" r="3.4" fill="#3a2019"/><circle cx="51" cy="25" r="3.4" fill="#3a2019"/>' +
+        '<path d="M33 35c6 5 12 5 18 0" stroke="#3a2019" stroke-width="2.4" fill="none" stroke-linecap="round"/>' +
+        '<path d="M42 55v10M42 65l-7 5M42 65l7 5" stroke="#f3d08f" stroke-width="3" stroke-linecap="round"/>' +
+        '<circle cx="42" cy="61" r="3" fill="#b3373b"/>' +
+      '</g>' +
+      '<g>' +
+        '<path d="M218 314c-24-22-45-26-62-12 18 7 39 10 62 12zm0 0c23-22 44-26 61-12-18 7-38 10-61 12z" fill="#2b6d3a"/>' +
+        '<circle cx="203" cy="310" r="7" fill="#c63e3e"/><circle cx="231" cy="308" r="6" fill="#c63e3e"/><circle cx="216" cy="318" r="5" fill="#c63e3e"/>' +
+      '</g>' +
+      '<g fill="#fff">' +
+        '<path d="M40 38l5 15 16 1-12 10 4 16-13-9-14 9 4-16-12-10 16-1z" opacity=".85"/>' +
+        '<path d="M180 78l3 9 10 1-8 6 3 10-8-6-9 6 3-10-7-6 10-1z" opacity=".5"/>' +
+      '</g>' +
+      '<circle cx="320" cy="95" r="4" fill="#fff" opacity=".4"/><circle cx="23" cy="108" r="3" fill="#fff" opacity=".6"/><circle cx="185" cy="27" r="2" fill="#fff" opacity=".55"/>' +
+      "</svg>"
+    );
+  }
+
+  function shellHtml() {
+    return (
+      '<div class="cw-shell">' +
+        '<header class="cw-hero">' +
+          '<h1 class="cw-hero-title">Merry Christmas</h1>' +
+          '<p class="cw-hero-year">2026</p>' +
+        '</header>' +
+        '<section class="cw-stage" aria-label="Pixel Christmas snow globe">' +
+          '<div class="cw-decor cw-decor--left" aria-hidden="true">' + decorLeftSvg() + '</div>' +
+          '<div class="cw-decor cw-decor--right" aria-hidden="true">' + decorRightSvg() + '</div>' +
+          '<div class="cw-globe-wrap">' +
+            '<div class="cw-dome" id="cw-dome">' +
+              '<canvas id="cw-scene" class="cw-scene" width="600" height="600" role="img"></canvas>' +
+              '<div id="cw-snowflakes" class="cw-snowflakes" aria-hidden="true"></div>' +
+              '<div id="cw-ornaments" class="cw-ornaments"></div>' +
+              '<div id="cw-gifts" class="cw-gifts"></div>' +
+              '<div class="cw-glass" aria-hidden="true"><i class="cw-glass-shine"></i><i class="cw-glass-arc"></i><i class="cw-glass-edge"></i></div>' +
+            '</div>' +
+            '<div class="cw-base">' +
+              '<div class="cw-base-top" aria-hidden="true"></div>' +
+              '<div class="cw-base-body" aria-hidden="true"><span class="cw-base-engraving">ALIST · 2026 圣诞许愿存档</span></div>' +
+              '<div class="cw-base-foot" aria-hidden="true"></div>' +
+            '</div>' +
+            '<div class="cw-snow-ledge" aria-hidden="true"></div>' +
+          '</div>' +
+        '</section>' +
+        '<div class="cw-under-globe">' +
+          '<div class="cw-preview-wrap"><span class="cw-preview-spark" aria-hidden="true">✦</span><p id="cw-preview" class="cw-preview"></p></div>' +
+          '<div class="cw-under-actions"><span id="cw-count" class="cw-count"></span><button id="cw-view-all" class="cw-text-btn" type="button"></button></div>' +
+        '</div>' +
+        '<section class="cw-wishdesk" id="cw-wishdesk" aria-labelledby="cw-desk-title">' +
+          '<div class="cw-book">' +
+            '<div class="cw-book-page cw-book-page--left">' +
+              '<p class="cw-page-kicker" data-cw-i18n="deskKicker"></p>' +
+              '<h2 id="cw-desk-title" class="cw-page-title" data-cw-i18n="deskTitle"></h2>' +
+              '<p class="cw-desk-lead" data-cw-i18n="deskLead"></p>' +
+              '<div class="cw-picker-block">' +
+                '<p class="cw-picker-label" data-cw-i18n="kindLabel"></p>' +
+                '<div class="cw-kind-row" role="group">' +
+                  '<button type="button" class="cw-kind-option" data-cw-kind="ornament" aria-pressed="true"><span class="cw-kind-art" id="cw-kind-art-ornament"></span><span class="cw-kind-copy"><strong data-cw-i18n="ornament"></strong><small data-cw-i18n="kindOrnHint"></small></span></button>' +
+                  '<button type="button" class="cw-kind-option" data-cw-kind="gift" aria-pressed="false"><span class="cw-kind-art" id="cw-kind-art-gift"></span><span class="cw-kind-copy"><strong data-cw-i18n="gift"></strong><small data-cw-i18n="kindGiftHint"></small></span></button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="cw-picker-block">' +
+                '<p class="cw-picker-label" data-cw-i18n="colorLabel"></p>' +
+                '<div id="cw-palette" class="cw-palette" role="group"></div>' +
+                '<p id="cw-color-name" class="cw-color-name"></p>' +
+              '</div>' +
+              '<div id="cw-live-preview" class="cw-live-preview"></div>' +
+              '<p class="cw-warning"><span class="cw-warning-mark" aria-hidden="true">!</span><span data-cw-i18n="warning"></span></p>' +
+              '<p class="cw-desk-foot" data-cw-i18n="writerFoot"></p>' +
+            '</div>' +
+            '<div class="cw-book-page cw-book-page--right">' +
+              '<form id="cw-form" class="cw-form" novalidate>' +
+                '<label class="cw-field-label" for="cw-text" data-cw-i18n="fieldLabel"></label>' +
+                '<textarea id="cw-text" class="cw-text" rows="4" maxlength="120" autocomplete="off" spellcheck="true"></textarea>' +
+                '<div class="cw-text-foot"><span id="cw-error" class="cw-error" role="alert" hidden></span><span id="cw-char-count" class="cw-char-count"></span></div>' +
+                '<div class="cw-upload">' +
+                  '<div class="cw-upload-controls">' +
+                    '<input type="file" id="cw-image-input" accept="image/png,image/jpeg,image/webp" hidden>' +
+                    '<button type="button" id="cw-image-pick" class="cw-upload-btn" data-cw-i18n="imagePick"></button>' +
+                    '<button type="button" id="cw-image-clear" class="cw-upload-clear" data-cw-i18n="imageRemove" hidden></button>' +
+                  '</div>' +
+                  '<p class="cw-upload-hint" data-cw-i18n="imageHint"></p>' +
+                  '<div id="cw-image-preview" class="cw-image-preview" hidden><img id="cw-image-thumb" alt=""><span id="cw-image-meta" class="cw-image-meta"></span></div>' +
+                '</div>' +
+                '<div id="cw-auth" class="cw-auth"></div>' +
+                '<div class="cw-form-actions">' +
+                  '<button id="cw-submit" class="cw-btn cw-btn--primary cw-submit" type="submit"></button>' +
+                  '<span class="cw-draft-hint" data-cw-i18n="draftHint"></span>' +
+                '</div>' +
+              '</form>' +
+              '<div id="cw-closed" class="cw-closed" hidden><span class="cw-closed-mark" aria-hidden="true">✦</span><h3 data-cw-i18n="closedTitle"></h3><p data-cw-i18n="closedBody"></p></div>' +
+            '</div>' +
+            '<div class="cw-book-spine" aria-hidden="true"></div>' +
+          '</div>' +
+        '</section>' +
+        '<section class="cw-news" aria-labelledby="cw-news-title">' +
+          '<div class="cw-section-head">' +
+            '<div><p class="cw-section-kicker" data-cw-i18n="newsKicker"></p><h2 id="cw-news-title" class="cw-section-title" data-cw-i18n="newsTitle"></h2></div>' +
+            '<p class="cw-section-lead" data-cw-i18n="newsLead"></p>' +
+          '</div>' +
+          '<div id="cw-news-grid" class="cw-news-grid"></div>' +
+          '<p class="cw-news-source" data-cw-i18n="newsSource"></p>' +
+        '</section>' +
+        '<section class="cw-archive-note" aria-labelledby="cw-archive-title">' +
+          '<div class="cw-archive-copy">' +
+            '<p class="cw-section-kicker" data-cw-i18n="archiveKicker"></p>' +
+            '<h2 id="cw-archive-title" class="cw-archive-title" data-cw-i18n="archiveTitle"></h2>' +
+            '<p class="cw-archive-body" data-cw-i18n="archiveBody"></p>' +
+            '<p id="cw-archive-status" class="cw-archive-status"></p>' +
+            '<div class="cw-archive-links">' +
+              '<a href="/christmas/" class="cw-archive-link" data-cw-i18n="archiveHub"></a>' +
+              '<a href="/2026/12/24/christmas-wish-archive/" class="cw-archive-link" data-cw-i18n="articleLink"></a>' +
+              '<a href="/library/" class="cw-archive-link" data-cw-i18n="musicLink"></a>' +
+            '</div>' +
+          '</div>' +
+          '<div class="cw-archive-seal" aria-hidden="true"><span>2026</span><small>ALIST</small></div>' +
+        '</section>' +
+        '<footer class="cw-foot">' +
+          '<p class="cw-foot-mark" data-cw-i18n="pageFoot"></p>' +
+          '<nav class="cw-foot-links">' +
+            '<a href="/" data-cw-i18n="homeLink"></a>' +
+            '<a href="/christmas/" data-cw-i18n="footerArchive"></a>' +
+            '<a href="/library/" data-cw-i18n="footerMusic"></a>' +
+            '<a href="/about/" data-cw-i18n="footerAbout"></a>' +
+          '</nav>' +
+        '</footer>' +
+      '</div>' +
+      '<dialog id="cw-wish-dialog" class="cw-dialog cw-dialog--wish" aria-labelledby="cw-dialog-text">' +
+        '<div class="cw-dialog-card">' +
+          '<button type="button" class="cw-dialog-close" data-cw-close>×</button>' +
+          '<div class="cw-dialog-ribbon" aria-hidden="true"></div>' +
+          '<div class="cw-dialog-top">' +
+            '<div id="cw-dialog-art" class="cw-dialog-art"></div>' +
+            '<div class="cw-dialog-meta"><p class="cw-dialog-kicker" data-cw-i18n="dialogKicker"></p><p id="cw-dialog-badge" class="cw-dialog-badge"></p><p id="cw-dialog-time" class="cw-dialog-time"></p></div>' +
+          '</div>' +
+          '<p id="cw-dialog-text" class="cw-dialog-text"></p>' +
+          '<div id="cw-dialog-image-wrap" class="cw-dialog-image-wrap" hidden><a id="cw-dialog-image-link" target="_blank" rel="noopener noreferrer"><img id="cw-dialog-image" alt=""></a><span data-cw-i18n="dialogOpenImage"></span></div>' +
+          '<div class="cw-dialog-bottom">' +
+            '<div id="cw-dialog-author" class="cw-author"></div>' +
+            '<div class="cw-dialog-actions">' +
+              '<button type="button" id="cw-share" class="cw-btn cw-btn--small cw-btn--paper"></button>' +
+              '<button type="button" id="cw-delete" class="cw-btn cw-btn--small cw-btn--danger" hidden></button>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+      '</dialog>' +
+      '<dialog id="cw-list-dialog" class="cw-dialog cw-dialog--list" aria-labelledby="cw-list-title">' +
+        '<div class="cw-dialog-card">' +
+          '<button type="button" class="cw-dialog-close" data-cw-close>×</button>' +
+          '<p class="cw-dialog-kicker" data-cw-i18n="listKicker"></p>' +
+          '<h2 id="cw-list-title" class="cw-list-title"></h2>' +
+          '<p id="cw-list-sub" class="cw-list-sub"></p>' +
+          '<div id="cw-list-items" class="cw-list-items"></div>' +
+        '</div>' +
+      '</dialog>' +
+      '<div id="cw-toast" class="cw-toast" role="status" aria-live="polite"></div>'
+    );
+  }
+
   function cacheEls() {
-    els.title = document.getElementById("cw-title");
-    els.auth = document.getElementById("cw-auth");
-    els.closed = document.getElementById("cw-closed");
-    els.form = document.getElementById("cw-wish-form");
-    els.textarea = document.getElementById("cw-wish-text");
-    els.anonymous = document.getElementById("cw-anonymous");
-    els.charCount = document.getElementById("cw-char-count");
-    els.error = document.getElementById("cw-form-error");
-    els.submit = document.getElementById("cw-submit");
+    els.scene = document.getElementById("cw-scene");
+    els.snowflakes = document.getElementById("cw-snowflakes");
+    els.ornaments = document.getElementById("cw-ornaments");
+    els.gifts = document.getElementById("cw-gifts");
     els.preview = document.getElementById("cw-preview");
     els.count = document.getElementById("cw-count");
     els.viewAll = document.getElementById("cw-view-all");
-    els.sceneArt = document.getElementById("cw-scene-art");
-    els.ornaments = document.getElementById("cw-ornaments");
-    els.gifts = document.getElementById("cw-gifts");
-    els.newsLink = document.getElementById("cw-news-link");
-    els.archiveStatus = document.getElementById("cw-archive-status");
-    els.musicButton = document.getElementById("cw-music-button");
-    els.musicLabel = document.getElementById("cw-music-label");
+    els.textarea = document.getElementById("cw-text");
+    els.error = document.getElementById("cw-error");
+    els.charCount = document.getElementById("cw-char-count");
+    els.form = document.getElementById("cw-form");
+    els.submit = document.getElementById("cw-submit");
+    els.auth = document.getElementById("cw-auth");
+    els.closed = document.getElementById("cw-closed");
+    els.palette = document.getElementById("cw-palette");
+    els.colorName = document.getElementById("cw-color-name");
+    els.kindOptions = root.querySelectorAll(".cw-kind-option");
+    els.livePreview = document.getElementById("cw-live-preview");
+    els.imageInput = document.getElementById("cw-image-input");
+    els.imagePick = document.getElementById("cw-image-pick");
+    els.imageClear = document.getElementById("cw-image-clear");
+    els.imagePreview = document.getElementById("cw-image-preview");
+    els.imageThumb = document.getElementById("cw-image-thumb");
+    els.imageMeta = document.getElementById("cw-image-meta");
     els.toast = document.getElementById("cw-toast");
-    els.listDialog = document.getElementById("cw-list-dialog");
+    els.newsGrid = document.getElementById("cw-news-grid");
+    els.archiveStatus = document.getElementById("cw-archive-status");
     els.wishDialog = document.getElementById("cw-wish-dialog");
+    els.listDialog = document.getElementById("cw-list-dialog");
+    els.dialogArt = document.getElementById("cw-dialog-art");
     els.dialogBadge = document.getElementById("cw-dialog-badge");
-    els.dialogText = document.getElementById("cw-dialog-text");
-    els.dialogAuthor = document.getElementById("cw-dialog-author");
     els.dialogTime = document.getElementById("cw-dialog-time");
+    els.dialogText = document.getElementById("cw-dialog-text");
+    els.dialogImageWrap = document.getElementById("cw-dialog-image-wrap");
+    els.dialogImageLink = document.getElementById("cw-dialog-image-link");
+    els.dialogImage = document.getElementById("cw-dialog-image");
+    els.dialogAuthor = document.getElementById("cw-dialog-author");
+    els.share = document.getElementById("cw-share");
+    els.delete = document.getElementById("cw-delete");
     els.listTitle = document.getElementById("cw-list-title");
     els.listSub = document.getElementById("cw-list-sub");
     els.listItems = document.getElementById("cw-list-items");
-    els.charCount.textContent = "0/" + MAX_CHARS;
+  }
+  var loader = document.getElementById("cw-loader");
+  var loaderBar = document.getElementById("cw-loader-bar");
+  var loaderBarWrap = document.getElementById("cw-loader-bar-wrap");
+  var loaderStep = document.getElementById("cw-loader-step");
+
+  function setLoader(percent, key) {
+    if (!loader) return;
+    if (loaderBar) loaderBar.style.width = Math.max(0, Math.min(100, percent)) + "%";
+    if (loaderBarWrap) loaderBarWrap.setAttribute("aria-valuenow", String(Math.round(percent)));
+    if (loaderStep && key) loaderStep.textContent = t(key);
   }
 
-  function langName() {
-    return state.lang === "en" ? "en" : "zh";
+  function hideLoader() {
+    if (!loader) return;
+    loader.classList.add("is-done");
+    loader.setAttribute("aria-hidden", "true");
+    setTimeout(function () {
+      if (loader) loader.hidden = true;
+    }, 720);
+  }
+
+  function readDraft() {
+    try {
+      var draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
+      return draft && typeof draft === "object" ? draft : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function saveDraft() {
+    try {
+      sessionStorage.setItem(DRAFT_KEY, JSON.stringify({
+        text: (els.textarea.value || "").slice(0, 240),
+        kind: state.kind,
+        color: state.color,
+        anonymous: Boolean(state.anonymous)
+      }));
+    } catch (error) {}
+  }
+
+  function clearDraft() {
+    try { sessionStorage.removeItem(DRAFT_KEY); } catch (error) {}
+  }
+
+  function readDeleteTokens() {
+    try {
+      var parsed = JSON.parse(localStorage.getItem(DELETE_TOKENS_KEY) || "{}");
+      deleteTokens = parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+    } catch (error) {
+      deleteTokens = {};
+    }
+  }
+
+  function writeDeleteTokens() {
+    try { localStorage.setItem(DELETE_TOKENS_KEY, JSON.stringify(deleteTokens)); } catch (error) {}
+  }
+
+  function saveDeleteToken(id, token) {
+    if (!id || typeof token !== "string" || !token) return;
+    deleteTokens[id] = token;
+    writeDeleteTokens();
+  }
+
+  function pruneDeleteTokens() {
+    var changed = false;
+    var ids = {};
+    state.wishes.forEach(function (wish) { ids[wish.id] = true; });
+    Object.keys(deleteTokens).forEach(function (id) {
+      if (!ids[id]) {
+        delete deleteTokens[id];
+        changed = true;
+      }
+    });
+    if (changed) writeDeleteTokens();
+  }
+
+  function canDeleteWish(wish) {
+    return Boolean(wish && (wish.canDelete || deleteTokens[wish.id]));
   }
 
   function displayName(wish) {
-    if (wish.anonymous) return t("anonymousShort");
+    if (!wish || wish.anonymous) return t("anonymousShort");
     var author = wish.author || {};
     return author.name || author.login || t("anonymousShort");
   }
 
   function authorLine(wish) {
-    if (wish.anonymous) return t("anonymousAuthor");
+    if (!wish || wish.anonymous) return t("anonymousAuthor");
     return t("author", { name: displayName(wish) });
-  }
-
-  function isGift(index) {
-    return index % 3 === 2;
-  }
-
-  function wishMapped(wish) {
-    var sorted = sortedWishes();
-    var index = sorted.findIndex(function (item) { return item.id === wish.id; });
-    if (index < 0) return false;
-    var gift = isGift(index);
-    var countBefore = 0;
-    for (var i = 0; i < index; i++) {
-      if (isGift(i) === gift) countBefore++;
-    }
-    return gift ? countBefore < GIFT_SLOTS.length : countBefore < ORNAMENT_SLOTS.length;
   }
 
   function sortedWishes() {
@@ -654,6 +897,10 @@
       if (at !== bt) return at - bt;
       return String(a.id).localeCompare(String(b.id));
     });
+  }
+
+  function isGift(wish) {
+    return Boolean(wish && wish.kind === "gift");
   }
 
   function formatTime(iso) {
@@ -680,18 +927,22 @@
       return;
     }
     state.previewId = wish.id;
-    var kind = isGift(sortedWishes().findIndex(function (item) { return item.id === wish.id; })) ? t("gift") : t("ornament");
-    els.preview.textContent = t("previewLabel", { kind: kind, text: wish.text, author: authorLine(wish) });
+    els.preview.textContent = t("previewLabel", {
+      kind: t(isGift(wish) ? "gift" : "ornament"),
+      text: wish.text,
+      author: authorLine(wish)
+    });
     els.preview.classList.add("is-active");
   }
 
   function showToast(message) {
+    if (!els.toast) return;
     els.toast.textContent = message;
     els.toast.classList.add("is-visible");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(function () {
       els.toast.classList.remove("is-visible");
-    }, 3200);
+    }, 3400);
   }
 
   function setError(message) {
@@ -699,33 +950,121 @@
     els.error.hidden = !message;
   }
 
+  function updateCharCount() {
+    var value = els.textarea.value || "";
+    els.charCount.textContent = t("charCount", { n: Array.from(value).length });
+  }
+
+  function updateArchiveStatus() {
+    if (!els.archiveStatus) return;
+    if (state.loading) {
+      els.archiveStatus.textContent = t("archiveLoading");
+      els.archiveStatus.classList.remove("is-closed");
+    } else if (!state.apiReady) {
+      els.archiveStatus.textContent = t("offline");
+      els.archiveStatus.classList.remove("is-closed");
+    } else {
+      els.archiveStatus.textContent = state.accepting ? t("archiveOpen") : t("archiveClosed");
+      els.archiveStatus.classList.toggle("is-closed", !state.accepting);
+    }
+  }
+
   function applyStaticText() {
     root.dataset.cwLang = langName();
     var nodes = root.querySelectorAll("[data-cw-i18n]");
-    for (var i = 0; i < nodes.length; i++) {
-      nodes[i].textContent = t(nodes[i].getAttribute("data-cw-i18n"));
-    }
+    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-cw-i18n"));
     els.textarea.placeholder = t("placeholder");
     els.textarea.setAttribute("aria-label", t("fieldLabel"));
-    els.newsLink.href = langName() === "en"
-      ? "https://www.minecraft.net/en-us/article/snowball-showdown"
-      : "https://www.minecraft.net/zh-hans/article/snowball-showdown";
+    els.scene.setAttribute("aria-label", t("sceneAria"));
+    els.submit.setAttribute("aria-label", "");
+    els.viewAll.textContent = t("viewAll");
     var closeButtons = root.querySelectorAll("[data-cw-close]");
-    for (var j = 0; j < closeButtons.length; j++) {
-      closeButtons[j].setAttribute("aria-label", t("dialogClose"));
-    }
-    els.musicButton.setAttribute("aria-label", t("musicLabel"));
+    for (var j = 0; j < closeButtons.length; j++) closeButtons[j].setAttribute("aria-label", t("dialogClose"));
     document.title = t("pageTitle") + " · ALIST";
     updateCharCount();
-    updateMusicButton();
+    updateArchiveStatus();
+    setPreview(state.previewId ? state.wishes.find(function (wish) { return wish.id === state.previewId; }) : null);
   }
 
-  function updateCharCount() {
-    var value = els.textarea.value || "";
-    els.charCount.textContent = Array.from(value).length + "/" + MAX_CHARS;
+  function renderNews() {
+    if (!els.newsGrid) return;
+    els.newsGrid.innerHTML = "";
+    NEWS.forEach(function (item, index) {
+      var lang = langName();
+      var card = el("a", "cw-news-card cw-news-card--" + item.id);
+      card.href = item.href[lang] || item.href.zh;
+      card.target = "_blank";
+      card.rel = "noopener noreferrer";
+      var media = el("div", "cw-news-media");
+      var img = el("img");
+      img.src = item.image;
+      img.alt = "";
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.width = 1280;
+      img.height = 720;
+      media.appendChild(img);
+      media.appendChild(el("span", "cw-news-number", String(index + 1).padStart(2, "0")));
+      card.appendChild(media);
+      var body = el("div", "cw-news-body");
+      body.appendChild(el("p", "cw-news-meta", item.meta[lang] || item.meta.zh));
+      body.appendChild(el("h3", "cw-news-title", item.title[lang] || item.title.zh));
+      body.appendChild(el("p", "cw-news-copy", item.body[lang] || item.body.zh));
+      body.appendChild(el("span", "cw-news-link", t("newsRead") + " ↗"));
+      card.appendChild(body);
+      els.newsGrid.appendChild(card);
+    });
+  }
+
+  function buildPalette() {
+    els.palette.innerHTML = "";
+    WISH_COLORS.forEach(function (color) {
+      var button = el("button", "cw-swatch");
+      button.type = "button";
+      button.dataset.cwColor = color;
+      button.style.setProperty("--cw-swatch", "var(--cw-color-" + color + ")");
+      var dot = el("span", "cw-swatch-dot");
+      dot.setAttribute("aria-hidden", "true");
+      var label = el("span", "cw-swatch-label", colorName(color));
+      button.appendChild(dot);
+      button.appendChild(label);
+      els.palette.appendChild(button);
+    });
+  }
+
+  function updatePicker() {
+    for (var i = 0; i < els.kindOptions.length; i++) {
+      var option = els.kindOptions[i];
+      var active = option.getAttribute("data-cw-kind") === state.kind;
+      option.classList.toggle("is-selected", active);
+      option.setAttribute("aria-pressed", active ? "true" : "false");
+    }
+    var artO = document.getElementById("cw-kind-art-ornament");
+    var artG = document.getElementById("cw-kind-art-gift");
+    if (artO) artO.innerHTML = tinyArt("ornament", state.color);
+    if (artG) artG.innerHTML = tinyArt("gift", state.color);
+    var swatches = els.palette.querySelectorAll("[data-cw-color]");
+    for (var j = 0; j < swatches.length; j++) {
+      var chosen = swatches[j].getAttribute("data-cw-color") === state.color;
+      swatches[j].classList.toggle("is-selected", chosen);
+      swatches[j].setAttribute("aria-pressed", chosen ? "true" : "false");
+      var swatchLabel = swatches[j].querySelector(".cw-swatch-label");
+      if (swatchLabel) swatchLabel.textContent = colorName(swatches[j].getAttribute("data-cw-color"));
+    }
+    els.colorName.textContent = colorName(state.color);
+    els.palette.setAttribute("aria-label", t("colorLabel"));
+    els.livePreview.innerHTML =
+      '<span class="cw-live-art cw-tone cw-tone--' + state.color + '" style="--cw-wish-color:var(--cw-color-' + state.color + ')">' +
+      (state.kind === "gift" ? giftSvg() : ornamentSvg()) +
+      '</span><span class="cw-live-copy"><span class="cw-live-kicker"></span><strong></strong></span>';
+    els.livePreview.querySelector(".cw-live-kicker").textContent = t("livePreview", { kind: t(state.kind), color: colorName(state.color) });
+    els.livePreview.querySelector("strong").textContent = !state.user
+      ? t("postingAsGuest")
+      : (state.anonymous ? t("postingAsAnon") : t("postingAsName", { name: state.user.name || state.user.login }));
   }
 
   function renderAuth() {
+    if (!els.auth) return;
     els.auth.innerHTML = "";
     if (state.loading) {
       els.auth.appendChild(el("p", "cw-auth-note", t("authLoading")));
@@ -739,7 +1078,7 @@
       return;
     }
     if (state.user) {
-      var card = el("div", "cw-user");
+      var card = el("div", "cw-user-card");
       var id = el("div", "cw-user-id");
       if (state.user.avatar) {
         var img = el("img", "cw-user-avatar");
@@ -753,6 +1092,7 @@
       var meta = el("div", "cw-user-meta");
       meta.appendChild(el("span", "cw-user-eyebrow", t("signedIn")));
       meta.appendChild(el("strong", "", state.user.name || state.user.login));
+      if (state.user.isOwner) meta.appendChild(el("span", "cw-owner-badge", t("ownerBadge")));
       var profile = el("a", "cw-user-login", "@" + state.user.login);
       profile.href = "https://github.com/" + encodeURIComponent(state.user.login);
       profile.target = "_blank";
@@ -765,12 +1105,21 @@
       logout.setAttribute("data-cw-logout", "");
       card.appendChild(logout);
       els.auth.appendChild(card);
+      var toggle = el("label", "cw-anon-toggle");
+      var checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.id = "cw-anon";
+      checkbox.checked = Boolean(state.anonymous);
+      toggle.appendChild(checkbox);
+      toggle.appendChild(el("span", "", t("anonymous")));
+      els.auth.appendChild(toggle);
+      els.auth.appendChild(el("p", "cw-posting-as", state.anonymous ? t("postingAsAnon") : t("postingAsName", { name: state.user.name || state.user.login })));
       return;
     }
-    var box = el("div", "cw-login-box");
-    box.appendChild(el("h3", "", t("loginTitle")));
-    box.appendChild(el("p", "", t("loginDesc")));
-    var link = el("a", "cw-btn cw-btn--gh");
+    var box = el("div", "cw-guest-card");
+    box.appendChild(el("p", "cw-guest-note", t("guestNote")));
+    var line = el("div", "cw-guest-line");
+    var link = el("a", "cw-link-btn cw-login-link");
     link.setAttribute("data-cw-login", "");
     link.appendChild(el("i", "iconfont icon-github-fill"));
     link.appendChild(el("span", "", t("loginBtn")));
@@ -778,55 +1127,85 @@
     back.searchParams.delete("wish_auth");
     back.searchParams.delete("wish_auth_error");
     back.hash = "";
-    if (state.apiReady) {
-      link.href = API + "/api/auth/github?return=" + encodeURIComponent(back.toString());
-    }
-    box.appendChild(link);
+    if (state.apiReady) link.href = API + "/api/auth/github?return=" + encodeURIComponent(back.toString());
+    line.appendChild(link);
+    line.appendChild(el("span", "cw-guest-hint", t("guestLoginHint")));
+    box.appendChild(line);
     els.auth.appendChild(box);
   }
 
   function renderFormState() {
     var closed = !state.loading && !state.accepting;
+    var disabledBase = !state.apiReady || state.submitting || closed;
     els.closed.hidden = !closed;
     els.form.hidden = closed;
-    els.auth.hidden = closed;
-    els.textarea.disabled = !state.apiReady || state.submitting;
-    els.anonymous.disabled = !state.apiReady || state.submitting;
-    var label = state.submitting ? t("submitting") : (state.user ? t("submit") : t("submitLogin"));
+    els.textarea.disabled = disabledBase;
+    els.imageInput.disabled = disabledBase || state.imageBusy;
+    for (var i = 0; i < els.kindOptions.length; i++) els.kindOptions[i].disabled = disabledBase;
+    var swatches = els.palette.querySelectorAll("[data-cw-color]");
+    for (var j = 0; j < swatches.length; j++) swatches[j].disabled = disabledBase;
+    var label = "";
+    if (state.submitting) label = t("submitBusy");
+    else if (closed) label = t("submitClosed");
+    else if (!state.apiReady) label = t("submitOffline");
+    else if (state.loading) label = t("submitLoading");
+    else label = state.kind === "gift" ? t("submitGift") : t("submitOrnament");
     els.submit.textContent = label;
-    els.submit.disabled = !state.apiReady || state.submitting || !state.user || state.loading;
+    els.submit.disabled = disabledBase || state.imageBusy || state.loading;
     els.submit.setAttribute("aria-busy", state.submitting ? "true" : "false");
-    els.writerFoot = els.writerFoot || root.querySelector(".cw-writer-foot");
-    if (els.writerFoot) els.writerFoot.hidden = closed;
+    els.imagePick.textContent = state.imageBusy ? t("imageBusy") : (state.imageData ? t("imageChange") : t("imagePick"));
+    els.imagePick.disabled = disabledBase || state.imageBusy;
+    els.imageClear.textContent = t("imageRemove");
+    els.imageClear.hidden = !state.imageData || state.imageBusy;
+    els.imageClear.disabled = state.imageBusy || state.submitting;
+    els.imagePick.setAttribute("aria-busy", state.imageBusy ? "true" : "false");
+    updateImagePreview();
+  }
+
+  function updateImagePreview() {
+    if (!els.imagePreview) return;
+    if (!state.imageData) {
+      els.imagePreview.hidden = true;
+      els.imageThumb.removeAttribute("src");
+      els.imageMeta.textContent = "";
+      return;
+    }
+    els.imagePreview.hidden = false;
+    els.imageThumb.src = state.imageData.dataUrl;
+    els.imageThumb.alt = t("dialogImageAlt");
+    els.imageMeta.textContent = t("imageReady", {
+      w: state.imageData.width,
+      h: state.imageData.height,
+      kb: Math.max(1, Math.round(state.imageData.bytes / 1024))
+    });
   }
 
   function renderMetadata() {
-    els.count.textContent = t("count", { n: state.total });
-    els.viewAll.textContent = t("viewAll");
+    if (state.loading) els.count.textContent = t("countLoading");
+    else if (!state.apiReady) els.count.textContent = t("offline");
+    else if (!state.total) els.count.textContent = t("countZero");
+    else els.count.textContent = t("count", { n: state.total });
+    els.viewAll.disabled = state.loading || !state.apiReady;
     els.viewAll.setAttribute("aria-label", t("viewAllAria", { n: state.total }));
-    els.viewAll.disabled = state.loading;
-    if (state.loading) els.archiveStatus.textContent = t("archiveLoading");
-    else els.archiveStatus.textContent = state.accepting ? t("archiveOpen") : t("archiveClosed");
-    els.archiveStatus.classList.toggle("is-closed", !state.loading && !state.accepting);
+    updateArchiveStatus();
   }
 
-  function addWishButton(wish, index, kind) {
-    var sorted = sortedWishes();
-    var position = sorted.findIndex(function (item) { return item.id === wish.id; });
-    var gift = isGift(position);
-    var slotIndex = 0;
-    for (var i = 0; i < position; i++) if (isGift(i) === gift) slotIndex++;
-    var slots = gift ? GIFT_SLOTS : ORNAMENT_SLOTS;
-    var slot = slots[slotIndex];
+  function addWishButton(wish, slotIndex, gift) {
+    var slot = (gift ? GIFT_SLOTS : ORNAMENT_SLOTS)[slotIndex];
     if (!slot) return;
-
-    var button = el("button", ("cw-" + (gift ? "gift" : "ornament") + " cw-" + (gift ? "gift" : "ornament") + "--" + (gift ? GIFT_COLORS : BALL_COLORS)[slotIndex % 6]));
+    var color = validColor(wish.color);
+    var button = el("button", "cw-wish " + (gift ? "cw-wish--gift" : "cw-wish--ornament") + " cw-tone cw-tone--" + color);
     button.type = "button";
     button.dataset.wishId = wish.id;
     button.style.left = ((slot[0] / 600) * 100).toFixed(2) + "%";
     button.style.top = ((slot[1] / 600) * 100).toFixed(2) + "%";
-    button.style.setProperty("--cw-delay", ((slotIndex % 7) * -0.6).toFixed(1) + "s");
-    button.setAttribute("aria-label", t("previewLabel", { kind: t(gift ? "gift" : "ornament"), text: wish.text, author: authorLine(wish) }));
+    button.style.setProperty("--cw-wish-color", "var(--cw-color-" + color + ")");
+    button.style.setProperty("--cw-delay", ((slotIndex % 7) * -0.55).toFixed(1) + "s");
+    button.setAttribute("aria-label", t("previewLabel", {
+      kind: t(gift ? "gift" : "ornament"),
+      text: wish.text,
+      author: authorLine(wish)
+    }));
     button.innerHTML = gift ? giftSvg() : ornamentSvg();
     if (wish.id === state.newWishId) button.classList.add("is-new");
     button.addEventListener("mouseenter", function () { setPreview(wish); });
@@ -840,66 +1219,39 @@
   function renderScene() {
     els.ornaments.innerHTML = "";
     els.gifts.innerHTML = "";
-    var sorted = sortedWishes();
-    sorted.forEach(function (wish) {
-      addWishButton(wish, 0, isGift(0) ? "gift" : "ornament");
+    if (state.loading) return;
+    var counts = { ornament: 0, gift: 0 };
+    sortedWishes().forEach(function (wish) {
+      var gift = isGift(wish);
+      var index = counts[gift ? "gift" : "ornament"];
+      counts[gift ? "gift" : "ornament"]++;
+      addWishButton(wish, index, gift);
     });
     if (state.previewId) {
-      var current = sorted.find(function (item) { return item.id === state.previewId; });
+      var current = state.wishes.find(function (wish) { return wish.id === state.previewId; });
       setPreview(current || null);
     } else {
       setPreview(null);
     }
   }
 
-  function updateMusicButton() {
-    if (!els.musicButton) return;
-    var api = window.AlistMusic;
-    var text = t("musicUnavailable");
-    var cls = "cw-music-btn";
-    var enabled = false;
-    var playing = false;
-    var blocked = false;
-    if (api) {
-      enabled = api.isEnabled();
-      playing = api.isPlaying();
-      blocked = api.isBlocked();
-      if (playing) text = t("musicPlaying");
-      else if (blocked) text = t("musicBlocked");
-      else if (enabled) text = t("musicPaused");
-      else text = t("musicStart");
-      if (playing) cls += " is-playing";
-      if (blocked) cls += " is-blocked";
-      if (!enabled) cls += " is-off";
-      els.musicButton.disabled = false;
-    } else {
-      cls += " is-off";
-      els.musicButton.disabled = true;
+  function makeSnowflakes() {
+    els.snowflakes.innerHTML = "";
+    var seed = 20261225;
+    function rnd() {
+      seed = (seed * 1664525 + 1013904223) >>> 0;
+      return seed / 4294967296;
     }
-    els.musicButton.className = cls;
-    els.musicButton.setAttribute("aria-pressed", enabled ? "true" : "false");
-    els.musicLabel.textContent = text;
-  }
-
-  function renderAll() {
-    applyStaticText();
-    renderAuth();
-    renderFormState();
-    renderMetadata();
-    renderScene();
-    updateMusicButton();
-  }
-
-  function applyLanguage() {
-    state.lang = savedLang();
-    applyStaticText();
-    renderAuth();
-    renderFormState();
-    renderMetadata();
-    renderScene();
-    updateMusicButton();
-    closeDialogs();
-    if (state.authErrorShown) setError(t("errorAuth"));
+    for (var i = 0; i < 26; i++) {
+      var flake = el("i", "cw-flake");
+      flake.style.left = (rnd() * 96 + 2).toFixed(2) + "%";
+      flake.style.top = (rnd() * 95 + 1).toFixed(2) + "%";
+      flake.style.setProperty("--cw-flake-size", (rnd() * 2.2 + 1.4).toFixed(2) + "px");
+      flake.style.setProperty("--cw-flake-opacity", (rnd() * 0.45 + 0.25).toFixed(2));
+      flake.style.animationDuration = (rnd() * 8 + 7).toFixed(1) + "s";
+      flake.style.animationDelay = (-rnd() * 10).toFixed(1) + "s";
+      els.snowflakes.appendChild(flake);
+    }
   }
 
   function apiFetch(path, options) {
@@ -929,6 +1281,7 @@
   function clearToken() {
     state.token = "";
     state.user = null;
+    state.authBusy = false;
     localStorage.removeItem(SESSION_KEY);
   }
 
@@ -957,6 +1310,7 @@
       }
       state.token = res.data.token;
       state.user = res.data.user || null;
+      state.authErrorShown = false;
       localStorage.setItem(SESSION_KEY, state.token);
       showToast(t("toastSignedIn", { name: (state.user && (state.user.name || state.user.login)) || "" }));
     }).catch(function () {
@@ -977,7 +1331,9 @@
       state.wishes = res.data.wishes;
       state.total = Number(res.data.total) || state.wishes.length;
       state.accepting = Boolean(res.data.accepting);
+      state.closesAt = res.data.closesAt || "";
       state.loading = false;
+      pruneDeleteTokens();
       renderAll();
     }).catch(function () {
       state.loading = false;
@@ -989,7 +1345,12 @@
   }
 
   function loadMe() {
-    if (!state.apiReady || !state.token) return Promise.resolve();
+    if (!state.apiReady || !state.token) {
+      renderAuth();
+      renderFormState();
+      updatePicker();
+      return Promise.resolve();
+    }
     return apiFetch("/api/me").then(function (res) {
       if (res.ok && res.data && res.data.user) {
         state.user = res.data.user;
@@ -998,122 +1359,20 @@
       }
       renderAuth();
       renderFormState();
+      updatePicker();
     }).catch(function () {
       // Keep the last known token if the network is temporarily unavailable.
     });
   }
 
-  function start() {
-    root.innerHTML = shellHtml();
-    cacheEls();
-    initDecor();
-    var draft = null;
-    try { draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); } catch (error) { draft = null; }
-    if (draft && typeof draft.text === "string") {
-      els.textarea.value = draft.text.slice(0, MAX_CHARS);
-      els.anonymous.checked = Boolean(draft.anonymous);
-      try { sessionStorage.removeItem(DRAFT_KEY); } catch (error) {}
-    }
-    state.token = localStorage.getItem(SESSION_KEY) || "";
-    state.lang = savedLang();
-    bindEvents();
-    renderAll();
-    if (!state.apiReady) {
-      // Nothing else to load; the page explains that the wish service is offline.
-    } else {
-      consumeAuthReturn().then(loadWishes).then(loadMe).then(function () {
-        renderAll();
-      }).catch(function () {
-        state.loading = false;
-        renderAll();
-      });
-    }
-    updateMusicButton();
-  }
-
-  function makeRng(seed) {
-    return function () {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      return seed / 4294967296;
-    };
-  }
-
-  function initDecor() {
-    els.sceneArt.innerHTML = sceneSvg();
-    var starBox = document.getElementById("cw-sky-stars");
-    var snowBox = document.getElementById("cw-sky-snow");
-    var domeSnow = document.getElementById("cw-dome-snow");
-    if (starBox) {
-      var rng = makeRng(1624);
-      for (var i = 0; i < 24; i++) {
-        var star = el("i", "cw-sky-star");
-        star.style.left = (4 + rng() * 92).toFixed(1) + "%";
-        star.style.top = (4 + rng() * 58).toFixed(1) + "%";
-        star.style.width = star.style.height = (rng() > 0.75 ? 4 : 2) + "px";
-        star.style.setProperty("--cw-twinkle-delay", (-rng() * 5).toFixed(2) + "s");
-        star.style.setProperty("--cw-twinkle-duration", (4 + rng() * 5).toFixed(2) + "s");
-        starBox.appendChild(star);
-      }
-    }
-    if (snowBox) {
-      var rngSnow = makeRng(2412);
-      for (var j = 0; j < 26; j++) {
-        var flake = el("i", "cw-sky-flake");
-        flake.style.left = (rngSnow() * 100).toFixed(1) + "%";
-        flake.style.width = (2 + Math.floor(rngSnow() * 4)) + "px";
-        flake.style.height = flake.style.width;
-        flake.style.setProperty("--cw-fall-duration", (11 + rngSnow() * 14).toFixed(1) + "s");
-        flake.style.setProperty("--cw-fall-delay", (-rngSnow() * 24).toFixed(1) + "s");
-        flake.style.setProperty("--cw-fall-drift", ((rngSnow() - 0.5) * 60).toFixed(0) + "px");
-        flake.style.opacity = (0.25 + rngSnow() * 0.55).toFixed(2);
-        snowBox.appendChild(flake);
-      }
-    }
-    if (domeSnow) {
-      var rngDome = makeRng(1226);
-      for (var k = 0; k < 15; k++) {
-        var d = el("i", "cw-dome-flake");
-        d.style.left = (8 + rngDome() * 84).toFixed(1) + "%";
-        d.style.width = (2 + Math.floor(rngDome() * 3)) + "px";
-        d.style.height = d.style.width;
-        d.style.setProperty("--cw-flake-duration", (7 + rngDome() * 9).toFixed(1) + "s");
-        d.style.setProperty("--cw-flake-delay", (-rngDome() * 14).toFixed(1) + "s");
-        d.style.setProperty("--cw-flake-drift", ((rngDome() - 0.5) * 34).toFixed(0) + "px");
-        d.style.opacity = (0.35 + rngDome() * 0.5).toFixed(2);
-        domeSnow.appendChild(d);
-      }
-    }
-  }
-
-  function closest(node, selector) {
-    while (node && node.nodeType === 1) {
-      if (node.matches(selector)) return node;
-      node = node.parentElement;
-    }
-    return null;
-  }
-
-  function saveDraft() {
-    try {
-      sessionStorage.setItem(
-        DRAFT_KEY,
-        JSON.stringify({ text: els.textarea.value.slice(0, MAX_CHARS), anonymous: els.anonymous.checked })
-      );
-    } catch (error) {
-      // Drafts are only a convenience when storage is available.
-    }
-  }
-
-  function handleLogout() {
-    var oldToken = state.token;
-    clearToken();
-    state.authBusy = false;
-    if (oldToken) {
-      apiFetch("/api/auth/logout", { method: "POST" }).catch(function () {});
-    }
+  function renderAll() {
+    applyStaticText();
+    renderNews();
     renderAuth();
+    updatePicker();
     renderFormState();
-    showToast(t("toastLoggedOut"));
+    renderMetadata();
+    renderScene();
   }
 
   function handleAuthClick(event) {
@@ -1126,22 +1385,93 @@
     if (closest(event.target, "[data-cw-login]")) saveDraft();
   }
 
+  function handleLogout() {
+    var oldToken = state.token;
+    clearToken();
+    state.anonymous = false;
+    if (oldToken) apiFetch("/api/auth/logout", { method: "POST" }).catch(function () {});
+    renderAuth();
+    updatePicker();
+    renderFormState();
+    showToast(t("toastLoggedOut"));
+    if (state.apiReady) {
+      loadWishes().then(function () {
+        renderAuth();
+        updatePicker();
+        renderFormState();
+      });
+    }
+  }
+
+  function submitErrorState(res) {
+    var code = res.data && res.data.error;
+    if (res.status === 401) {
+      clearToken();
+      renderAuth();
+      updatePicker();
+      renderFormState();
+      setError(t(code === "login_required" ? "errorLoginRequired" : "errorLogin"));
+      return;
+    }
+    if (res.status === 403 && code === "closed") {
+      state.accepting = false;
+      renderFormState();
+      renderMetadata();
+      setError(t("errorClosed"));
+      return;
+    }
+    if (res.status === 409) { setError(t("errorDuplicate")); return; }
+    if (res.status === 429 && code === "daily_limit") { setError(t("errorDaily")); return; }
+    if (res.status === 429) { setError(t("errorRate", { seconds: res.retryAfter || 8 })); return; }
+    if (code === "moderation") { setError(t("errorModeration")); return; }
+    if (code === "image_too_large" || code === "payload_too_large" || res.status === 413) {
+      setError(t(code === "payload_too_large" ? "errorPayload" : "errorImageLarge"));
+      return;
+    }
+    if (code === "invalid_image") { setError(t("errorImageInvalid")); return; }
+    if (code === "empty") { setError(t("errorEmpty")); return; }
+    if (code === "too_long") { setError(t("errorTooLong")); return; }
+    setError(t("errorUnknown"));
+  }
+
+  function slotIndexFor(wish) {
+    var sorted = sortedWishes();
+    var position = sorted.findIndex(function (item) { return item.id === wish.id; });
+    if (position < 0) return -1;
+    var gift = isGift(wish);
+    var count = 0;
+    for (var i = 0; i < position; i++) if (isGift(sorted[i]) === gift) count++;
+    return count;
+  }
+
+  function scrollToStage() {
+    var stage = root.querySelector(".cw-stage");
+    if (!stage) return;
+    var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (window.scrollY > stage.offsetTop - 80) {
+      stage.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "center" });
+    }
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    if (state.submitting) return;
     if (!state.apiReady) {
       setError(t("offline"));
       return;
     }
-    if (!state.user) {
-      setError(t("errorLogin"));
-      var loginButton = els.auth.querySelector("[data-cw-login]");
-      if (loginButton) loginButton.focus();
+    if (state.loading) {
+      setError(t("submitLoading"));
       return;
     }
     if (!state.accepting) {
       setError(t("errorClosed"));
       renderFormState();
+      return;
+    }
+    if (state.imageBusy) {
+      setError(t("errorImageBusy"));
       return;
     }
     var text = (els.textarea.value || "").trim();
@@ -1154,69 +1484,159 @@
       setError(t("errorTooLong"));
       return;
     }
-    if (state.submitting) return;
     state.submitting = true;
-    state.authBusy = true;
     renderFormState();
+    var payload = {
+      text: text,
+      kind: state.kind,
+      color: state.color,
+      anonymous: state.user ? Boolean(state.anonymous) : true
+    };
+    if (state.imageData) payload.image = state.imageData.dataUrl;
+
     apiFetch("/api/wishes", {
       method: "POST",
-      body: JSON.stringify({ text: text, anonymous: els.anonymous.checked })
+      body: JSON.stringify(payload)
     }).then(function (res) {
       state.submitting = false;
-      state.authBusy = false;
       if (res.status === 201 && res.data && res.data.wish) {
         var wish = res.data.wish;
         state.wishes.push(wish);
         state.total = Number(res.data.total) || state.total + 1;
         state.newWishId = wish.id;
+        if (res.data.deleteToken) saveDeleteToken(wish.id, res.data.deleteToken);
         els.textarea.value = "";
+        state.imageData = null;
+        state.imageBusy = false;
+        uploadToken++;
+        clearDraft();
         updateCharCount();
         renderFormState();
         renderMetadata();
         renderScene();
-        var mapped = wishMapped(wish);
-        var index = sortedWishes().findIndex(function (item) { return item.id === wish.id; });
-        if (!mapped) showToast(t("toastSavedOverflow"));
-        else if (isGift(index)) showToast(t("toastSavedGift"));
-        else showToast(t("toastSaved"));
         setPreview(wish);
+        var slot = slotIndexFor(wish);
+        var mapped = slot >= 0 && slot < (isGift(wish) ? GIFT_SLOTS.length : ORNAMENT_SLOTS.length);
+        if (!mapped) showToast(t("toastSavedOverflow"));
+        else if (isGift(wish)) showToast(t("toastSavedGift"));
+        else showToast(t("toastSaved"));
+        setTimeout(scrollToStage, 260);
         return;
       }
       renderFormState();
-      var errorCode = res.data && res.data.error;
-      if (res.status === 401) {
-        clearToken();
-        renderAuth();
-        setError(t("errorLogin"));
-      } else if (res.status === 403 && errorCode === "closed") {
-        state.accepting = false;
-        renderFormState();
-        renderMetadata();
-        setError(t("errorClosed"));
-      } else if (res.status === 409 && errorCode === "duplicate") {
-        setError(t("errorDuplicate"));
-      } else if (res.status === 429 && errorCode === "daily_limit") {
-        setError(t("errorDaily"));
-      } else if (res.status === 429) {
-        setError(t("errorRate", { seconds: res.retryAfter || 8 }));
-      } else if (errorCode === "empty") {
-        setError(t("errorEmpty"));
-      } else if (errorCode === "too_long") {
-        setError(t("errorTooLong"));
-      } else {
-        setError(t("errorUnknown"));
-      }
+      submitErrorState(res);
     }).catch(function () {
       state.submitting = false;
-      state.authBusy = false;
       renderFormState();
       setError(t("errorNetwork"));
     });
   }
 
-  function closeDialogs() {
-    if (els.wishDialog && els.wishDialog.open) els.wishDialog.close();
-    if (els.listDialog && els.listDialog.open) els.listDialog.close();
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var reader = new FileReader();
+      reader.onerror = function () { reject(new Error("errorImageDecode")); };
+      reader.onload = function () {
+        var img = new Image();
+        img.onload = function () {
+          try {
+            var srcW = img.naturalWidth || img.width;
+            var srcH = img.naturalHeight || img.height;
+            if (!srcW || !srcH || srcW > 6000 || srcH > 6000) {
+              reject(new Error("errorImageDecode"));
+              return;
+            }
+            var scale = Math.min(1, MAX_IMAGE_SIDE / Math.max(srcW, srcH));
+            var attempt = 0;
+            var qualities = [0.84, 0.7, 0.56, 0.44, 0.36];
+            function tryEncode() {
+              var w = Math.max(1, Math.round(srcW * scale));
+              var h = Math.max(1, Math.round(srcH * scale));
+              var canvas = document.createElement("canvas");
+              canvas.width = w;
+              canvas.height = h;
+              var ctx = canvas.getContext("2d");
+              ctx.fillStyle = "#fff8ec";
+              ctx.fillRect(0, 0, w, h);
+              ctx.drawImage(img, 0, 0, w, h);
+              var types = ["image/webp", "image/jpeg"];
+              for (var ti = 0; ti < types.length; ti++) {
+                for (var qi = 0; qi < qualities.length; qi++) {
+                  var url = "";
+                  try { url = canvas.toDataURL(types[ti], qualities[qi]); } catch (error) { url = ""; }
+                  if (url.indexOf("data:" + types[ti] + ";base64,") !== 0) continue;
+                  var bytes = Math.max(0, Math.round((url.length - url.indexOf(",") - 1) * 3 / 4));
+                  if (bytes <= MAX_STORED_IMAGE) {
+                    resolve({ dataUrl: url, width: w, height: h, bytes: bytes });
+                    return;
+                  }
+                }
+              }
+              if (attempt < 4) {
+                attempt++;
+                scale *= 0.78;
+                setTimeout(tryEncode, 0);
+              } else {
+                reject(new Error("errorImageCompress"));
+              }
+            }
+            tryEncode();
+          } catch (error) {
+            reject(new Error("errorImageCompress"));
+          }
+        };
+        img.onerror = function () { reject(new Error("errorImageDecode")); };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+  }
+
+  function handleImageSelect(event) {
+    var file = event.target.files && event.target.files[0];
+    els.imageInput.value = "";
+    if (!file || state.imageBusy) return;
+    setError("");
+    if (["image/png", "image/jpeg", "image/webp"].indexOf(file.type) === -1) {
+      setError(t("errorImageType"));
+      return;
+    }
+    if (file.size > MAX_SOURCE_IMAGE) {
+      setError(t("errorImageSourceLarge"));
+      return;
+    }
+    var token = ++uploadToken;
+    state.imageBusy = true;
+    renderFormState();
+    compressImage(file).then(function (result) {
+      if (token !== uploadToken) return;
+      state.imageBusy = false;
+      state.imageData = result;
+      renderFormState();
+      setError("");
+    }).catch(function (error) {
+      if (token !== uploadToken) return;
+      state.imageBusy = false;
+      renderFormState();
+      var allowed = ["errorImageType", "errorImageSourceLarge", "errorImageDecode", "errorImageCompress"];
+      setError(t(allowed.indexOf(error.message) !== -1 ? error.message : "errorImageCompress"));
+    });
+  }
+
+  function removeImage() {
+    uploadToken++;
+    state.imageData = null;
+    state.imageBusy = false;
+    els.imageInput.value = "";
+    renderFormState();
+    setError("");
+  }
+
+  function wishImageSrc(wish) {
+    if (!wish || !wish.hasImage || !wish.imageUrl) return "";
+    var url = String(wish.imageUrl);
+    if (url.indexOf("/api/wishes/") !== 0) return "";
+    return API + url;
   }
 
   function buildAuthorNode(container, wish) {
@@ -1246,26 +1666,58 @@
     }
   }
 
-  function openWishDialog(id) {
+  function updateWishQuery(id) {
+    try {
+      var url = new URL(window.location.href);
+      if (id) url.searchParams.set("wish", id);
+      else url.searchParams.delete("wish");
+      window.history.replaceState(null, "", url.pathname + url.search + url.hash);
+    } catch (error) {}
+  }
+
+  function openWishDialog(id, source) {
     var wish = state.wishes.find(function (item) { return item.id === id; });
     if (!wish) return;
     if (els.listDialog.open) els.listDialog.close();
-    var index = sortedWishes().findIndex(function (item) { return item.id === id; });
-    var gift = isGift(index);
-    els.dialogBadge.textContent = t(gift ? "gift" : "ornament");
-    els.dialogBadge.className = "cw-dialog-badge " + (gift ? "is-gift" : "is-ornament");
+    state.activeWishId = id;
+    dialogReturnFocus = source && source.focus ? source : document.activeElement;
+    var gift = isGift(wish);
+    var color = validColor(wish.color);
+    els.dialogArt.innerHTML = tinyArt(gift ? "gift" : "ornament", color);
+    els.dialogBadge.textContent = t(gift ? "gift" : "ornament") + " · " + colorName(color);
+    els.dialogBadge.className = "cw-dialog-badge cw-tone cw-tone--" + color;
+    els.dialogBadge.style.setProperty("--cw-wish-color", "var(--cw-color-" + color + ")");
     els.dialogText.textContent = wish.text;
     buildAuthorNode(els.dialogAuthor, wish);
     els.dialogTime.textContent = t("dialogTime", { time: formatTime(wish.createdAt) });
+    var src = wishImageSrc(wish);
+    if (src) {
+      els.dialogImageWrap.hidden = false;
+      els.dialogImage.src = src;
+      els.dialogImage.alt = t("dialogImageAlt");
+      els.dialogImageLink.href = src;
+    } else {
+      els.dialogImageWrap.hidden = true;
+      els.dialogImage.removeAttribute("src");
+      els.dialogImageLink.removeAttribute("href");
+      els.dialogImage.alt = "";
+    }
+    els.share.textContent = t("share");
+    els.delete.textContent = t("delete");
+    els.delete.hidden = !canDeleteWish(wish);
+    els.delete.disabled = false;
+    state.deleteBusy = false;
     if (!els.wishDialog.open) els.wishDialog.showModal();
+    updateWishQuery(id);
   }
 
   function openListDialog() {
+    if (state.loading || !state.apiReady) return;
     var sorted = sortedWishes();
     var ornaments = 0;
     var gifts = 0;
-    sorted.forEach(function (wish, index) {
-      if (isGift(index)) gifts++;
+    sorted.forEach(function (wish) {
+      if (isGift(wish)) gifts++;
       else ornaments++;
     });
     var shown = Math.min(ornaments, ORNAMENT_SLOTS.length) + Math.min(gifts, GIFT_SLOTS.length);
@@ -1280,18 +1732,28 @@
       sorted.forEach(function (wish, index) {
         var item = el("button", "cw-list-item");
         item.type = "button";
-        item.setAttribute("aria-label", t("previewLabel", { kind: t(isGift(index) ? "gift" : "ornament"), text: wish.text, author: authorLine(wish) }));
-        item.appendChild(el("span", "cw-list-index", "#" + String(index + 1).padStart(3, "0")));
+        item.setAttribute("aria-label", t("previewLabel", {
+          kind: t(isGift(wish) ? "gift" : "ornament"),
+          text: wish.text,
+          author: authorLine(wish)
+        }));
+        var color = validColor(wish.color);
+        var dot = el("span", "cw-list-dot cw-tone cw-tone--" + color);
+        dot.style.setProperty("--cw-wish-color", "var(--cw-color-" + color + ")");
+        dot.setAttribute("aria-hidden", "true");
+        item.appendChild(dot);
         var body = el("span", "cw-list-body");
         body.appendChild(el("span", "cw-list-text", wish.text));
         body.appendChild(el("span", "cw-list-author", authorLine(wish)));
         item.appendChild(body);
-        var kind = el("span", "cw-list-kind " + (isGift(index) ? "is-gift" : "is-ornament"), isGift(index) ? "▣" : "●");
-        kind.setAttribute("aria-hidden", "true");
-        item.appendChild(kind);
+        var side = el("span", "cw-list-side");
+        side.appendChild(el("span", "cw-list-kind", t(isGift(wish) ? "gift" : "ornament")));
+        if (wish.hasImage) side.appendChild(el("span", "cw-list-image", t("dialogListImage")));
+        item.appendChild(side);
+        item.appendChild(el("span", "cw-list-index", "#" + String(index + 1).padStart(3, "0")));
         item.addEventListener("click", function () {
           els.listDialog.close();
-          openWishDialog(wish.id);
+          openWishDialog(wish.id, item);
         });
         els.listItems.appendChild(item);
       });
@@ -1299,37 +1761,268 @@
     if (!els.listDialog.open) els.listDialog.showModal();
   }
 
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text).then(function () { return true; }).catch(function () { return legacyCopy(text); });
+    }
+    return Promise.resolve(legacyCopy(text));
+  }
+
+  function legacyCopy(text) {
+    var area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.top = "-1000px";
+    area.style.opacity = "0";
+    document.body.appendChild(area);
+    var ok = false;
+    try {
+      area.select();
+      ok = document.execCommand("copy");
+    } catch (error) {
+      ok = false;
+    }
+    document.body.removeChild(area);
+    return ok;
+  }
+
+  function shareCurrentWish() {
+    var wish = state.wishes.find(function (item) { return item.id === state.activeWishId; });
+    if (!wish) return;
+    var shareUrl = window.location.origin + window.location.pathname + "?wish=" + encodeURIComponent(wish.id);
+    var sharedText = t("shareText", { text: wish.text, author: authorLine(wish) }) + "\n" + shareUrl;
+    var fallback = function () {
+      Promise.resolve(copyText(sharedText)).then(function (ok) {
+        showToast(ok ? t("shareCopied") : t("shareUnsupported"));
+      });
+    };
+    if (!navigator.share) {
+      fallback();
+      return;
+    }
+    var data = { title: t("shareTitle"), text: sharedText, url: shareUrl };
+    function shareWith(payload) {
+      return navigator.share(payload).then(function () {
+        return "done";
+      }, function (error) {
+        if (error && error.name === "AbortError") return "abort";
+        if (payload.files && payload.files.length) {
+          return navigator.share(data).then(function () { return "done"; }, function () { return "fallback"; });
+        }
+        return "fallback";
+      });
+    }
+    var filePromise = Promise.resolve(null);
+    var src = wishImageSrc(wish);
+    if (src) {
+      filePromise = fetch(src).then(function (response) {
+        if (!response.ok) throw new Error("image");
+        return response.blob();
+      }).then(function (blob) {
+        var type = blob.type || "image/jpeg";
+        var ext = type.indexOf("png") !== -1 ? "png" : type.indexOf("webp") !== -1 ? "webp" : "jpg";
+        try {
+          var file = new File([blob], "alist-christmas-wish." + ext, { type: type });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) return file;
+        } catch (error) {}
+        return null;
+      }).catch(function () { return null; });
+    }
+    filePromise.then(function (file) {
+      if (file) {
+        return shareWith({ title: data.title, text: data.text, url: data.url, files: [file] });
+      }
+      return shareWith(data);
+    }).then(function (result) {
+      if (result === "fallback") fallback();
+    }).catch(fallback);
+  }
+
+  function deleteCurrentWish() {
+    var wish = state.wishes.find(function (item) { return item.id === state.activeWishId; });
+    if (!wish || state.deleteBusy || !canDeleteWish(wish)) return;
+    if (!window.confirm(t("deleteConfirm"))) return;
+    state.deleteBusy = true;
+    els.delete.disabled = true;
+    els.delete.textContent = t("deleteBusy");
+    var payload = {};
+    if (deleteTokens[wish.id]) payload.deleteToken = deleteTokens[wish.id];
+    apiFetch("/api/wishes/" + encodeURIComponent(wish.id), {
+      method: "DELETE",
+      body: JSON.stringify(payload)
+    }).then(function (res) {
+      state.deleteBusy = false;
+      if (res.ok || res.status === 404) {
+        state.wishes = state.wishes.filter(function (item) { return item.id !== wish.id; });
+        state.total = Math.max(0, state.total - 1);
+        delete deleteTokens[wish.id];
+        writeDeleteTokens();
+        if (state.previewId === wish.id) state.previewId = "";
+        if (state.newWishId === wish.id) state.newWishId = "";
+        if (els.wishDialog.open) els.wishDialog.close();
+        renderMetadata();
+        renderScene();
+        showToast(t("deleteDone"));
+      } else {
+        els.delete.disabled = false;
+        els.delete.textContent = t("delete");
+        showToast(t("deleteError"));
+      }
+    }).catch(function () {
+      state.deleteBusy = false;
+      els.delete.disabled = false;
+      els.delete.textContent = t("delete");
+      showToast(t("deleteError"));
+    });
+  }
+
+  function closeDialogs() {
+    if (els.wishDialog && els.wishDialog.open) els.wishDialog.close();
+    if (els.listDialog && els.listDialog.open) els.listDialog.close();
+  }
+
+  function applyLanguage() {
+    state.lang = savedLang();
+    closeDialogs();
+    applyStaticText();
+    renderNews();
+    renderAuth();
+    updatePicker();
+    renderFormState();
+    renderMetadata();
+    renderScene();
+    if (state.authErrorShown) setError(t("errorAuth"));
+  }
+
+  function openPendingWish() {
+    var id = new URLSearchParams(window.location.search).get("wish");
+    if (!id) return;
+    var wish = state.wishes.find(function (item) { return item.id === id; });
+    if (wish) {
+      openWishDialog(id, null);
+    } else {
+      showToast(t("toastNotFound"));
+      updateWishQuery("");
+    }
+  }
+
   function bindEvents() {
     els.form.addEventListener("submit", handleSubmit);
     els.textarea.addEventListener("input", function () {
       updateCharCount();
       if (!els.error.hidden) setError("");
+      saveDraft();
     });
-    els.auth.addEventListener("click", handleAuthClick);
-    els.viewAll.addEventListener("click", openListDialog);
-    els.musicButton.addEventListener("click", function () {
-      if (window.AlistMusic) {
-        window.AlistMusic.toggle();
-        updateMusicButton();
-      }
-    });
-    var closes = root.querySelectorAll("[data-cw-close]");
-    for (var i = 0; i < closes.length; i++) {
-      closes[i].addEventListener("click", function (event) {
-        var dialog = closest(event.target, "dialog");
-        if (dialog) dialog.close();
+    for (var i = 0; i < els.kindOptions.length; i++) {
+      els.kindOptions[i].addEventListener("click", function () {
+        var next = this.getAttribute("data-cw-kind");
+        if (next !== "gift" && next !== "ornament") return;
+        state.kind = next;
+        updatePicker();
+        renderFormState();
+        saveDraft();
       });
     }
+    els.palette.addEventListener("click", function (event) {
+      var button = closest(event.target, "[data-cw-color]");
+      if (!button) return;
+      var color = button.getAttribute("data-cw-color");
+      if (WISH_COLORS.indexOf(color) === -1) return;
+      state.color = color;
+      updatePicker();
+      renderFormState();
+      saveDraft();
+    });
+    els.auth.addEventListener("click", handleAuthClick);
+    els.auth.addEventListener("change", function (event) {
+      if (!event.target || event.target.id !== "cw-anon") return;
+      state.anonymous = Boolean(event.target.checked);
+      updatePicker();
+      var posting = els.auth.querySelector(".cw-posting-as");
+      if (posting && state.user) {
+        posting.textContent = state.anonymous
+          ? t("postingAsAnon")
+          : t("postingAsName", { name: state.user.name || state.user.login });
+      }
+      saveDraft();
+    });
+    els.viewAll.addEventListener("click", openListDialog);
+    els.imagePick.addEventListener("click", function () {
+      if (!els.imagePick.disabled) els.imageInput.click();
+    });
+    els.imageInput.addEventListener("change", handleImageSelect);
+    els.imageClear.addEventListener("click", removeImage);
+    root.addEventListener("click", function (event) {
+      var closer = closest(event.target, "[data-cw-close]");
+      if (closer) {
+        var dialog = closest(closer, "dialog");
+        if (dialog) dialog.close();
+      }
+    });
     [els.wishDialog, els.listDialog].forEach(function (dialog) {
       dialog.addEventListener("click", function (event) {
         if (event.target === dialog) dialog.close();
       });
     });
-    window.addEventListener("alist:lang", function () {
-      applyLanguage();
+    els.wishDialog.addEventListener("close", function () {
+      state.activeWishId = "";
+      state.deleteBusy = false;
+      updateWishQuery("");
+      if (dialogReturnFocus && dialogReturnFocus.isConnected && typeof dialogReturnFocus.focus === "function") {
+        dialogReturnFocus.focus({ preventScroll: true });
+      }
     });
-    window.addEventListener("alist:music-state", updateMusicButton);
-    window.addEventListener("alist:music-blocked", updateMusicButton);
+    els.share.addEventListener("click", shareCurrentWish);
+    els.delete.addEventListener("click", deleteCurrentWish);
+    window.addEventListener("alist:lang", applyLanguage);
+  }
+
+  function drawScene() {
+    try {
+      if (window.AlistChristmasScene) window.AlistChristmasScene.draw(els.scene);
+      else els.scene.hidden = true;
+    } catch (error) {
+      els.scene.hidden = true;
+    }
+  }
+
+  function start() {
+    state.lang = savedLang();
+    state.token = localStorage.getItem(SESSION_KEY) || "";
+    readDeleteTokens();
+    var draft = readDraft();
+    setLoader(7, "loaderScene");
+    root.innerHTML = shellHtml();
+    cacheEls();
+    if (draft) {
+      if (typeof draft.text === "string") els.textarea.value = Array.from(draft.text).slice(0, MAX_CHARS).join("");
+      if (draft.kind === "gift" || draft.kind === "ornament") state.kind = draft.kind;
+      if (WISH_COLORS.indexOf(draft.color) !== -1) state.color = draft.color;
+      if (typeof draft.anonymous === "boolean") state.anonymous = draft.anonymous;
+    }
+    bindEvents();
+    buildPalette();
+    makeSnowflakes();
+    drawScene();
+    applyStaticText();
+    renderAll();
+    setLoader(58, "loaderTree");
+    requestAnimationFrame(function () { setLoader(84, "loaderWishes"); });
+    setTimeout(function () { setLoader(97, "loaderReady"); }, 330);
+    setTimeout(hideLoader, 820);
+    if (!state.apiReady) {
+      state.loading = false;
+      renderAll();
+      return;
+    }
+    consumeAuthReturn().then(loadWishes).then(loadMe).then(function () {
+      renderAll();
+      openPendingWish();
+    }).catch(function () {
+      state.loading = false;
+      renderAll();
+    });
   }
 
   start();

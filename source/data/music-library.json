@@ -1,0 +1,92 @@
+{
+  "credit": {
+    "zh": "乐谱与 MIDI 来自 Tuneonmusic；钢琴音色来自 VSCO2 Community Edition（via tonejs-instruments，CC BY 3.0）。",
+    "en": "Scores and MIDI from Tuneonmusic; piano samples from VSCO2 Community Edition (via tonejs-instruments, CC BY 3.0)."
+  },
+  "tracks": [
+    {
+      "id": "we-wish-you-a-merry-christmas-advanced",
+      "title": { "zh": "祝你圣诞快乐", "en": "We Wish You a Merry Christmas" },
+      "subtitle": { "zh": "传统英国颂歌 · 高级改编", "en": "Traditional English carol · Advanced arrangement" },
+      "difficulty": { "zh": "高级", "en": "Advanced" },
+      "level": 6,
+      "midi": "/music/library/we-wish-you-a-merry-christmas-advanced.mid",
+      "pdf": "/music/library/we-wish-you-a-merry-christmas-advanced.pdf",
+      "source": "https://tuneonmusic.com/zh/music-sheets/world-music-mix/christmas-carols/we-wish-you-a-merry-christmas/we-wish-you-a-merry-christmas-advanced/",
+      "accent": "#b43231",
+      "accent2": "#f2c66d",
+      "motif": "bell",
+      "featured": true
+    },
+    {
+      "id": "jingle-bells-advanced",
+      "title": { "zh": "铃儿响叮当", "en": "Jingle Bells" },
+      "subtitle": { "zh": "雪橇与铃铛 · 高级改编", "en": "Sleigh bells · Advanced arrangement" },
+      "difficulty": { "zh": "高级", "en": "Advanced" },
+      "level": 5,
+      "midi": "/music/library/jingle-bells-advanced.mid",
+      "pdf": "/music/library/jingle-bells-advanced.pdf",
+      "source": "https://tuneonmusic.com/zh/music-sheets/world-music-mix/christmas-carols/jingle-bells/jingle-bells-advanced/",
+      "accent": "#155e4b",
+      "accent2": "#f0c566",
+      "motif": "sleigh",
+      "featured": false
+    },
+    {
+      "id": "silent-night-intermediate",
+      "title": { "zh": "平安夜", "en": "Silent Night" },
+      "subtitle": { "zh": "雪落无声 · 中级改编", "en": "Quiet snow · Intermediate arrangement" },
+      "difficulty": { "zh": "中级", "en": "Intermediate" },
+      "level": 4,
+      "midi": "/music/library/silent-night-intermediate.mid",
+      "pdf": "/music/library/silent-night-intermediate.pdf",
+      "source": "https://tuneonmusic.com/zh/music-sheets/world-music-mix/christmas-carols/silent-night/silent-night-intermediate/",
+      "accent": "#395b82",
+      "accent2": "#f5ddb0",
+      "motif": "moon",
+      "featured": false
+    },
+    {
+      "id": "carol-of-the-bells-beginner",
+      "title": { "zh": "钟声颂歌", "en": "Carol of the Bells" },
+      "subtitle": { "zh": "钟声此起彼伏 · 初级改编", "en": "Bells in rounds · Beginner arrangement" },
+      "difficulty": { "zh": "初级", "en": "Beginner" },
+      "level": 2,
+      "midi": "/music/library/carol-of-the-bells-beginner.mid",
+      "pdf": "/music/library/carol-of-the-bells-beginner.pdf",
+      "source": "https://tuneonmusic.com/zh/music-sheets/world-music-mix/christmas-carols/carol-of-the-bells/carol-of-the-bells-beginner/",
+      "accent": "#713345",
+      "accent2": "#e6b45e",
+      "motif": "bells",
+      "featured": false
+    },
+    {
+      "id": "the-first-noel-beginner",
+      "title": { "zh": "第一支圣诞颂歌", "en": "The First Noel" },
+      "subtitle": { "zh": "星夜下的旋律 · 初级改编", "en": "A starlit melody · Beginner arrangement" },
+      "difficulty": { "zh": "初级", "en": "Beginner" },
+      "level": 2,
+      "midi": "/music/library/the-first-noel-beginner.mid",
+      "pdf": "/music/library/the-first-noel-beginner.pdf",
+      "source": "https://tuneonmusic.com/zh/music-sheets/world-music-mix/christmas-carols/the-first-noel/the-first-noel-beginner/",
+      "accent": "#7d4b25",
+      "accent2": "#f4d38e",
+      "motif": "star",
+      "featured": false
+    },
+    {
+      "id": "deck-the-halls-beginner",
+      "title": { "zh": "装饰大厅", "en": "Deck the Halls" },
+      "subtitle": { "zh": "冬青与红丝带 · 初级改编", "en": "Holly and ribbons · Beginner arrangement" },
+      "difficulty": { "zh": "初级", "en": "Beginner" },
+      "level": 1,
+      "midi": "/music/library/deck-the-halls-beginner.mid",
+      "pdf": "/music/library/deck-the-halls-beginner.pdf",
+      "source": "https://tuneonmusic.com/zh/music-sheets/world-music-mix/christmas-carols/deck-the-halls/deck-the-halls-beginner/",
+      "accent": "#3f5a2d",
+      "accent2": "#e9ba58",
+      "motif": "holly",
+      "featured": false
+    }
+  ]
+}

@@ -484,6 +484,10 @@
       if (!enabled) applyEnabled(true);
     },
     play: playFromUser,
+    pause: function () {
+      if (!audio.paused) audio.pause();
+    },
+    resume: playFromUser,
     toggle: function () {
       if (!enabled || !audio.paused) {
         if (enabled && !audio.paused) {
@@ -505,6 +509,15 @@
       return blocked;
     }
   };
+
+  if (pageAuto) {
+    var unlockAutoplay = function () {
+      if (enabled && audio.paused && blocked) play();
+    };
+    document.addEventListener("pointerdown", unlockAutoplay, { once: true, capture: true });
+    document.addEventListener("keydown", unlockAutoplay, { once: true, capture: true });
+    document.addEventListener("touchstart", unlockAutoplay, { once: true, capture: true });
+  }
 
   fetch("/data/music.json", { cache: "no-store" })
     .then(function (response) {

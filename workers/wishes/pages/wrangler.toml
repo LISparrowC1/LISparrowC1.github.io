@@ -5,7 +5,8 @@ compatibility_date = "2026-12-24"
 [vars]
 SITE_ORIGINS = "https://lisparrowc1.github.io,http://localhost:4000,http://127.0.0.1:4000"
 WISH_OPEN_FROM = "2026-12-20T00:00:00+08:00"
-WISH_OPEN_UNTIL = "2026-12-26T23:59:59+08:00"
+WISH_OPEN_UNTIL = "2026-12-31T23:59:59+08:00"
+OWNER_LOGIN = "LISparrowC1"
 GITHUB_OAUTH_BASE = "https://github.com"
 GITHUB_API_BASE = "https://api.github.com"
 

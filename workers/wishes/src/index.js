@@ -1,4 +1,12 @@
-import { isOpenAt, validateWishText } from "./validate.js";
+import {
+  MAX_STORED_IMAGE_BYTES,
+  WISH_COLORS,
+  WISH_KINDS,
+  isOpenAt,
+  parseImageDataUrl,
+  validateChoice,
+  validateWishText
+} from "./validate.js";
 import {
   cleanupExpired,
   consumeAuthCode,
@@ -8,7 +16,10 @@ import {
   createSession,
   createState,
   deleteSession,
+  deleteWish,
   findSession,
+  findWishMeta,
+  getWishImage,
   hasRecentDuplicate,
   insertWish,
   listWishes,
@@ -21,7 +32,9 @@ const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 8 * 1000;
 const DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DAILY_LIMIT = 30;
-const WISH_PATH = "/christmas-2026/";
+const WISH_PATH = "/christmas/2026/";
+const DEFAULT_OWNER_LOGIN = "LISparrowC1";
+const MAX_REQUEST_BYTES = 2 * 1024 * 1024;
 
 function envOrigins(env) {
   return String(env.SITE_ORIGINS || "")
@@ -35,7 +48,7 @@ function corsHeaders(request, env) {
   if (!origin || !envOrigins(env).includes(origin)) return {};
   return {
     "Access-Control-Allow-Origin": origin,
-    "Access-Control-Allow-Methods": "GET,POST,OPTIONS",
+    "Access-Control-Allow-Methods": "GET,POST,DELETE,OPTIONS",
     "Access-Control-Allow-Headers": "Authorization, Content-Type",
     "Access-Control-Max-Age": "86400",
     Vary: "Origin"
@@ -80,22 +93,31 @@ async function sha256Hex(value) {
 
 function openWindow(env) {
   const from = Date.parse(env.WISH_OPEN_FROM || "2026-12-20T00:00:00+08:00");
-  const until = Date.parse(env.WISH_OPEN_UNTIL || "2026-12-26T23:59:59+08:00");
+  const until = Date.parse(env.WISH_OPEN_UNTIL || "2026-12-31T23:59:59+08:00");
   return {
     from: Number.isFinite(from) ? from : Date.parse("2026-12-20T00:00:00+08:00"),
-    until: Number.isFinite(until) ? until : Date.parse("2026-12-26T23:59:59+08:00")
+    until: Number.isFinite(until) ? until : Date.parse("2026-12-31T23:59:59+08:00")
   };
 }
 
-function publicUser(session) {
+function ownerLogin(env) {
+  return String(env.OWNER_LOGIN || DEFAULT_OWNER_LOGIN);
+}
+
+function isOwner(session, env) {
+  return Boolean(session && String(session.login).toLowerCase() === ownerLogin(env).toLowerCase());
+}
+
+function publicUser(session, env) {
   return {
     login: session.login,
     name: session.name || session.login,
-    avatar: session.avatar || null
+    avatar: session.avatar || null,
+    isOwner: isOwner(session, env)
   };
 }
 
-function publicWish(row) {
+function publicWish(row, auth, env, createdByViewer) {
   const anonymous = Boolean(Number(row.anonymous));
   let author = null;
   if (!anonymous) {
@@ -105,12 +127,24 @@ function publicWish(row) {
       avatar: row.avatar_url || null
     };
   }
+  const canDelete = Boolean(
+    createdByViewer ||
+      (auth &&
+        (isOwner(auth.session, env) ||
+          (row.provider === "github" && String(row.provider_id) === auth.session.providerId)))
+  );
+  const hasImage = Boolean(Number(row.has_image));
   return {
     id: row.id,
     text: row.text,
     anonymous,
     author,
-    createdAt: new Date(Number(row.created_at)).toISOString()
+    createdAt: new Date(Number(row.created_at)).toISOString(),
+    kind: row.kind || "ornament",
+    color: row.color || "red",
+    hasImage,
+    imageUrl: hasImage ? "/api/wishes/" + encodeURIComponent(row.id) + "/image" : null,
+    canDelete
   };
 }
 
@@ -127,6 +161,7 @@ function normalizeReturnUrl(raw, env) {
   if (url.pathname.replace(/\/+$/, "") !== WISH_PATH.replace(/\/+$/, "")) return null;
   url.pathname = WISH_PATH;
   url.searchParams.delete("wish_auth");
+  url.searchParams.delete("wish_auth_error");
   url.hash = "";
   return url.toString();
 }
@@ -164,74 +199,118 @@ function githubBase(env, key, fallback) {
   return String(env[key] || fallback).replace(/\/+$/, "");
 }
 
+function clientIp(request) {
+  const cloudflareIp = request.headers.get("CF-Connecting-IP");
+  if (cloudflareIp) return cloudflareIp.trim();
+  const forwarded = request.headers.get("X-Forwarded-For") || "";
+  return forwarded.split(",")[0].trim() || "0.0.0.0";
+}
+
+async function actorForRequest(request, env, auth) {
+  if (auth) return "github:" + auth.session.providerId;
+  const salt = env.IP_HASH_SALT || "alist-wishes-2026";
+  return "ip:" + (await sha256Hex(clientIp(request) + "|" + salt)).slice(0, 24);
+}
+
 async function handleWishes(request, env, now) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const auth = await requestSession(request, env, now);
   const win = openWindow(env);
   const rows = await listWishes(env.DB);
   const total = await countWishes(env.DB);
   return json({
-    wishes: rows.map(publicWish),
+    wishes: rows.map((row) => publicWish(row, auth, env, false)),
     total,
     accepting: isOpenAt(now, win.from, win.until),
-    closesAt: new Date(win.until).toISOString()
+    closesAt: new Date(win.until).toISOString(),
+    ownerLogin: ownerLogin(env)
   });
 }
 
 async function handleCreateWish(request, env, now) {
   if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405);
-  const auth = await requestSession(request, env, now);
-  if (!auth) return json({ error: "login_required" }, 401);
-  const win = openWindow(env);
-  if (!isOpenAt(now, win.from, win.until)) return json({ error: "closed" }, 403);
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (declaredLength > MAX_REQUEST_BYTES) return json({ error: "payload_too_large" }, 413);
 
   const body = await readJson(request);
   if (!body) return json({ error: "invalid_json" }, 400);
-  const valid = validateWishText(body.text);
-  if (!valid.ok) return json({ error: valid.error }, 400);
-  const anonymous = body.anonymous === true;
+  const auth = await requestSession(request, env, now);
+  if (!auth && body.anonymous !== true) return json({ error: "login_required" }, 401);
 
-  const stats = await recentWishStats(
-    env.DB,
-    auth.session.providerId,
-    now - DAILY_WINDOW_MS
-  );
+  const win = openWindow(env);
+  if (!isOpenAt(now, win.from, win.until)) return json({ error: "closed" }, 403);
+
+  const valid = validateWishText(body.text);
+  if (!valid.ok) {
+    return json({ error: valid.error, ...(valid.reason ? { reason: valid.reason } : {}) }, 400);
+  }
+  const kind = validateChoice(body.kind, WISH_KINDS, "ornament");
+  const color = validateChoice(body.color, WISH_COLORS, "red");
+  const parsedImage = parseImageDataUrl(body.image);
+  if (!parsedImage.ok) {
+    return json({ error: parsedImage.error }, parsedImage.error === "image_too_large" ? 413 : 400);
+  }
+
+  const actorKey = await actorForRequest(request, env, auth);
+  const stats = await recentWishStats(env.DB, actorKey, now - DAILY_WINDOW_MS);
   if (stats.lastAt && now - stats.lastAt < RATE_WINDOW_MS) {
     const retryAfter = Math.max(1, Math.ceil((RATE_WINDOW_MS - (now - stats.lastAt)) / 1000));
     return json({ error: "rate_limited", retryAfter }, 429, {
       "Retry-After": String(retryAfter)
     });
   }
-  if (stats.recentCount >= DAILY_LIMIT) {
-    return json({ error: "daily_limit" }, 429);
-  }
-  if (await hasRecentDuplicate(env.DB, auth.session.providerId, valid.text, now - DAILY_WINDOW_MS)) {
+  if (stats.recentCount >= DAILY_LIMIT) return json({ error: "daily_limit" }, 429);
+  if (await hasRecentDuplicate(env.DB, actorKey, valid.text, now - DAILY_WINDOW_MS)) {
     return json({ error: "duplicate" }, 409);
   }
 
+  const anonymous = auth ? body.anonymous === true : true;
+  const deleteToken = randomToken(24);
+  const deleteTokenHash = await sha256Hex(deleteToken);
   const wish = {
     id: crypto.randomUUID(),
     text: valid.text,
-    providerId: auth.session.providerId,
-    login: auth.session.login,
-    name: auth.session.name || auth.session.login,
-    avatar: auth.session.avatar || null,
+    provider: auth ? "github" : "guest",
+    providerId: auth ? auth.session.providerId : actorKey,
+    login: auth ? auth.session.login : "guest",
+    name: auth ? auth.session.name || auth.session.login : null,
+    avatar: auth ? auth.session.avatar || null : null,
     anonymous,
-    createdAt: now
+    createdAt: now,
+    kind,
+    color,
+    actorKey,
+    imageMime: parsedImage.image ? parsedImage.image.mime : null,
+    imageData: parsedImage.image ? parsedImage.image.bytes : null,
+    imageWidth: parsedImage.image ? parsedImage.image.width : null,
+    imageHeight: parsedImage.image ? parsedImage.image.height : null,
+    deleteTokenHash
   };
   await insertWish(env.DB, wish);
   const total = await countWishes(env.DB);
   return json(
     {
-      wish: publicWish({
-        id: wish.id,
-        text: wish.text,
-        anonymous: wish.anonymous ? 1 : 0,
-        login: wish.login,
-        display_name: wish.name,
-        avatar_url: wish.avatar,
-        created_at: wish.createdAt
-      }),
-      total
+      wish: publicWish(
+        {
+          id: wish.id,
+          text: wish.text,
+          anonymous: wish.anonymous ? 1 : 0,
+          provider: wish.provider,
+          provider_id: wish.providerId,
+          login: wish.login,
+          display_name: wish.name,
+          avatar_url: wish.avatar,
+          created_at: wish.createdAt,
+          kind: wish.kind,
+          color: wish.color,
+          has_image: wish.imageData ? 1 : 0
+        },
+        auth,
+        env,
+        true
+      ),
+      total,
+      deleteToken
     },
     201
   );
@@ -240,7 +319,7 @@ async function handleCreateWish(request, env, now) {
 async function handleMe(request, env, now) {
   if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
   const auth = await requestSession(request, env, now);
-  return json({ user: auth ? publicUser(auth.session) : null });
+  return json({ user: auth ? publicUser(auth.session, env) : null });
 }
 
 async function handleStartAuth(request, env, now) {
@@ -359,7 +438,12 @@ async function handleAuthExchange(request, env, now) {
   await createSession(env.DB, tokenHash, user, now + SESSION_TTL_MS);
   return json({
     token,
-    user: { login: user.login, name: user.name || user.login, avatar: user.avatar || null },
+    user: {
+      login: user.login,
+      name: user.name || user.login,
+      avatar: user.avatar || null,
+      isOwner: String(user.login).toLowerCase() === ownerLogin(env).toLowerCase()
+    },
     expiresAt: new Date(now + SESSION_TTL_MS).toISOString()
   });
 }
@@ -371,20 +455,66 @@ async function handleLogout(request, env, now) {
   return new Response(null, { status: 204 });
 }
 
+async function handleDeleteWish(request, env, now, id) {
+  if (request.method !== "DELETE") return json({ error: "method_not_allowed" }, 405);
+  const meta = await findWishMeta(env.DB, id);
+  if (!meta) return json({ error: "not_found" }, 404);
+  const auth = await requestSession(request, env, now);
+  let allowed = Boolean(
+    auth &&
+      (isOwner(auth.session, env) ||
+        (meta.provider === "github" && String(meta.provider_id) === auth.session.providerId))
+  );
+  if (!allowed) {
+    const body = await readJson(request);
+    const token = body && typeof body.deleteToken === "string" ? body.deleteToken : "";
+    if (token && meta.delete_token_hash) {
+      const hash = await sha256Hex(token);
+      allowed = hash === meta.delete_token_hash;
+    }
+  }
+  if (!allowed) return json({ error: "forbidden" }, 403);
+  await deleteWish(env.DB, id);
+  return json({ deleted: true, id });
+}
+
+async function handleWishImage(request, env, id) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const row = await getWishImage(env.DB, id);
+  if (!row || !row.image_data) return json({ error: "not_found" }, 404);
+  let bytes = row.image_data;
+  if (bytes instanceof ArrayBuffer) bytes = new Uint8Array(bytes);
+  else if (Array.isArray(bytes)) bytes = Uint8Array.from(bytes);
+  if (!(bytes instanceof Uint8Array)) return json({ error: "not_found" }, 404);
+  const mime = row.image_mime || "application/octet-stream";
+  const ext = mime === "image/png" ? "png" : mime === "image/jpeg" ? "jpg" : "webp";
+  return new Response(bytes, {
+    status: 200,
+    headers: {
+      "Content-Type": mime,
+      "Content-Length": String(bytes.byteLength),
+      "Cache-Control": "public, max-age=31536000, immutable",
+      "X-Content-Type-Options": "nosniff",
+      "Content-Disposition": 'inline; filename="wish-' + id.replace(/[^a-z0-9-]/gi, "") + "." + ext + '"'
+    }
+  });
+}
+
 async function route(request, env) {
   const url = new URL(request.url);
   const now = Date.now();
 
-  if (request.method === "OPTIONS") {
-    return new Response(null, { status: 204 });
-  }
+  if (request.method === "OPTIONS") return new Response(null, { status: 204 });
 
   if (url.pathname === "/" && request.method === "GET") {
     return json({
       name: "ALIST Wishes API",
+      version: 2,
       endpoints: [
         "GET /api/wishes",
         "POST /api/wishes",
+        "GET /api/wishes/:id/image",
+        "DELETE /api/wishes/:id",
         "GET /api/me",
         "GET /api/auth/github",
         "GET /api/auth/github/callback",
@@ -396,6 +526,27 @@ async function route(request, env) {
   if (url.pathname === "/api/wishes") {
     if (request.method === "POST") return handleCreateWish(request, env, now);
     return handleWishes(request, env, now);
+  }
+  const imageMatch = /^\/api\/wishes\/([^/]+)\/image$/.exec(url.pathname);
+  if (imageMatch) {
+    let id;
+    try {
+      id = decodeURIComponent(imageMatch[1]);
+    } catch (error) {
+      return json({ error: "not_found" }, 404);
+    }
+    return handleWishImage(request, env, id);
+  }
+  const itemMatch = /^\/api\/wishes\/([^/]+)$/.exec(url.pathname);
+  if (itemMatch) {
+    let id;
+    try {
+      id = decodeURIComponent(itemMatch[1]);
+    } catch (error) {
+      return json({ error: "not_found" }, 404);
+    }
+    if (request.method === "DELETE") return handleDeleteWish(request, env, now, id);
+    return json({ error: "method_not_allowed" }, 405);
   }
   if (url.pathname === "/api/me") return handleMe(request, env, now);
   if (url.pathname === "/api/auth/github") return handleStartAuth(request, env, now);

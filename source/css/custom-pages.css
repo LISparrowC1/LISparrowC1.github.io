@@ -1,0 +1,387 @@
+@font-face {
+  font-family: "ALIST Pixel";
+  src: url("/fonts/fusion-pixel-12px-zh_hans.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Great Vibes";
+  src: url("/fonts/great-vibes-latin.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Ma Shan Zheng";
+  src: url("/fonts/ma-shan-zheng-title.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --alist-pixel: "ALIST Pixel", "Microsoft YaHei", monospace;
+}
+
+/* Full-bleed pages rendered by the custom archive, library and Christmas scripts. */
+html.cw-mode,
+html.ml-mode,
+html.archive-mode {
+  background: #090b0a !important;
+}
+
+html.cw-mode body,
+html.ml-mode body,
+html.archive-mode body {
+  background: transparent !important;
+}
+
+html.cw-mode #alist-starfield,
+html.cw-mode #alist-aurora,
+html.cw-mode #festival-layer,
+html.ml-mode #alist-starfield,
+html.ml-mode #alist-aurora,
+html.ml-mode #festival-layer,
+html.archive-mode #alist-starfield,
+html.archive-mode #alist-aurora,
+html.archive-mode #festival-layer {
+  display: none !important;
+}
+
+html.cw-mode #banner,
+html.cw-mode #scroll-down,
+html.ml-mode #banner,
+html.ml-mode #scroll-down,
+html.archive-mode #banner,
+html.archive-mode #scroll-down {
+  display: none !important;
+}
+
+html.cw-mode header > .header-inner,
+html.ml-mode header > .header-inner,
+html.archive-mode header > .header-inner {
+  height: 0 !important;
+  min-height: 0 !important;
+  overflow: visible;
+}
+
+html.cw-mode main > .container.nopadding-x-md,
+html.ml-mode main > .container.nopadding-x-md,
+html.archive-mode main > .container.nopadding-x-md {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.cw-mode #board,
+html.ml-mode #board,
+html.archive-mode #board {
+  width: 100%;
+  max-width: none;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.cw-mode #board > .container,
+html.cw-mode #board > .container > .row,
+html.ml-mode #board > .container,
+html.ml-mode #board > .container > .row,
+html.archive-mode #board > .container,
+html.archive-mode #board > .container > .row {
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+}
+
+html.cw-mode #board > .container > .row > [class*="col-"],
+html.ml-mode #board > .container > .row > [class*="col-"],
+html.archive-mode #board > .container > .row > [class*="col-"] {
+  flex: 0 0 100%;
+  max-width: 100%;
+  margin: 0 !important;
+  padding: 0;
+}
+
+html.cw-mode .page-content,
+html.ml-mode .page-content,
+html.archive-mode .page-content {
+  width: 100%;
+  max-width: none;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+
+html.cw-mode #footer,
+html.ml-mode #footer,
+html.archive-mode #footer {
+  background: #090b0a !important;
+}
+
+html.cw-mode #scroll-top-button,
+html.ml-mode #scroll-top-button,
+html.archive-mode #scroll-top-button {
+  border-radius: 2px !important;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.35) !important;
+}
+
+html.cw-mode #mobile-grid-menu,
+html.ml-mode #mobile-grid-menu,
+html.archive-mode #mobile-grid-menu {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(122, 36, 38, 0.55), transparent 52%),
+    linear-gradient(180deg, #171118 0%, #0d1d16 100%) !important;
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+/* The seasonal column: deliberately isolated from the collapsible nav on phones. */
+.alist-festival-nav[hidden],
+.alist-festival-quick[hidden] {
+  display: none !important;
+}
+
+.alist-festival-nav {
+  margin-right: 8px;
+}
+
+.alist-festival-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 32px;
+  margin: 0 !important;
+  padding: 3px 12px !important;
+  border: 1px solid rgba(245, 207, 125, 0.58);
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(151, 37, 40, 0.88), rgba(91, 26, 29, 0.9));
+  color: #ffe6ae !important;
+  font-family: var(--alist-pixel);
+  font-size: 12px;
+  line-height: 1.5;
+  letter-spacing: 0.03em;
+  text-shadow: 0 1px 0 rgba(42, 12, 12, 0.45);
+  box-shadow: inset 0 1px 0 rgba(255, 242, 200, 0.2), 0 3px 10px rgba(0, 0, 0, 0.25);
+}
+
+.alist-festival-nav .nav-link::after {
+  display: none !important;
+}
+
+.alist-festival-nav .nav-link:hover,
+.alist-festival-nav.active .nav-link {
+  border-color: #fff0c5;
+  background: linear-gradient(180deg, #b6403a, #7d2628);
+  color: #fff6d9 !important;
+}
+
+.alist-festival-nav .alist-festival-icon {
+  color: #ffd477;
+  font-size: 0.86em;
+  line-height: 1;
+}
+
+.alist-festival-quick {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  align-self: center;
+  min-height: 30px;
+  margin-left: auto;
+  margin-right: 10px;
+  padding: 4px 11px;
+  border: 1px solid #f3d48d;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #a22e31, #6d2024);
+  color: #fff1cb !important;
+  font-family: var(--alist-pixel);
+  font-size: 12px;
+  line-height: 1.2;
+  text-decoration: none !important;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 245, 209, 0.28);
+}
+
+.alist-festival-quick .alist-festival-icon {
+  margin-right: 5px;
+  color: #ffd477;
+}
+
+.alist-festival-quick:hover,
+.alist-festival-quick:focus-visible {
+  background: linear-gradient(180deg, #c04840, #8a2d2c);
+  color: #fff9e6 !important;
+}
+
+.alist-library-nav .nav-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 34px;
+  padding-left: 0.5rem !important;
+  padding-right: 0.5rem !important;
+  color: #edf1e8 !important;
+  text-shadow: 0 0 12px rgba(243, 207, 128, 0.28);
+}
+
+.alist-library-nav .nav-link:hover,
+.alist-library-nav.active .nav-link {
+  color: #ffd98c !important;
+}
+
+.alist-library-nav .alist-library-icon {
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols", sans-serif;
+  font-size: 1.22rem;
+  line-height: 1;
+  letter-spacing: -0.08em;
+  transform: translateY(-1px);
+}
+
+.alist-library-mobile {
+  display: block;
+  width: 100%;
+  text-decoration: none;
+}
+
+.alist-library-mobile .mobile-grid-item {
+  color: #ffe3a3;
+}
+
+.alist-library-mobile .alist-library-icon {
+  margin-right: 5px;
+  font-family: "Segoe UI Symbol", "Noto Sans Symbols", sans-serif;
+  font-size: 1.1rem;
+}
+
+@media (max-width: 991.98px) {
+  .alist-festival-quick {
+    display: inline-flex;
+  }
+
+  #navbar .container.has-festival-quick #navbar-toggler-btn {
+    margin-left: 0 !important;
+  }
+}
+
+/* Short transition overlay when entering a seasonal page from the persistent entry. */
+.alist-route-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10060;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(193, 82, 66, 0.42), transparent 45%),
+    linear-gradient(160deg, #5b171d 0%, #2d1115 48%, #10261c 100%);
+  color: #fff2d5;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.18s ease, visibility 0.18s ease;
+}
+
+.alist-route-overlay.is-on {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.alist-route-overlay::before,
+.alist-route-overlay::after {
+  content: "✦";
+  position: absolute;
+  color: rgba(255, 220, 150, 0.42);
+  font-size: 28px;
+  animation: alist-route-twinkle 2.4s ease-in-out infinite;
+}
+
+.alist-route-overlay::before {
+  left: 18%;
+  top: 23%;
+}
+
+.alist-route-overlay::after {
+  right: 17%;
+  bottom: 24%;
+  font-size: 20px;
+  animation-delay: -1.1s;
+}
+
+.alist-route-card {
+  width: min(390px, 100%);
+  text-align: center;
+}
+
+.alist-route-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 62px;
+  height: 62px;
+  margin-bottom: 16px;
+  border: 2px solid #f0cf87;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #fff3c8, #c16443 42%, #5e1d21 78%);
+  color: #5e1d21;
+  font-family: var(--alist-pixel);
+  font-size: 27px;
+  box-shadow: 0 0 36px rgba(255, 212, 130, 0.35), inset 0 0 16px rgba(255, 255, 255, 0.28);
+}
+
+.alist-route-title {
+  margin: 0 0 8px;
+  color: #fff0c2;
+  font-family: "Great Vibes", "Ma Shan Zheng", "Times New Roman", serif;
+  font-size: 46px;
+  font-weight: 400;
+  line-height: 1.1;
+}
+
+.alist-route-sub {
+  margin: 0 0 18px;
+  color: #e8cda9;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+}
+
+.alist-route-bar {
+  width: min(250px, 68vw);
+  height: 8px;
+  margin: 0 auto;
+  padding: 2px;
+  border: 1px solid rgba(249, 222, 163, 0.78);
+  background: rgba(30, 10, 13, 0.7);
+}
+
+.alist-route-bar i {
+  display: block;
+  width: 0;
+  height: 100%;
+  background: linear-gradient(90deg, #e4b44e, #fff1be);
+  transition: width 0.36s cubic-bezier(0.22, 0.8, 0.25, 1);
+}
+
+@keyframes alist-route-twinkle {
+  0%, 100% { opacity: 0.25; transform: scale(0.82); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .alist-route-overlay,
+  .alist-route-overlay::before,
+  .alist-route-overlay::after,
+  .alist-route-bar i {
+    animation: none !important;
+    transition-duration: 0.001ms !important;
+  }
+}

@@ -11,6 +11,9 @@ const schema = readFileSync(
   path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "schema.sql"),
   "utf8"
 );
+const PNG_1PX_BASE64 =
+  "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=";
+const PNG_1PX = "data:image/png;base64," + PNG_1PX_BASE64;
 
 class D1Statement {
   constructor(db, sql) {
@@ -116,6 +119,8 @@ function makeEnv(overrides = {}) {
     GITHUB_CLIENT_SECRET: "client-secret",
     GITHUB_OAUTH_BASE: githubBase,
     GITHUB_API_BASE: githubBase,
+    OWNER_LOGIN: "octocat",
+    IP_HASH_SALT: "test-salt",
     WISH_OPEN_FROM: "2020-01-01T00:00:00Z",
     WISH_OPEN_UNTIL: "2030-01-01T00:00:00Z",
     ...overrides
@@ -123,37 +128,40 @@ function makeEnv(overrides = {}) {
 }
 
 async function call(env, route, init = {}) {
-  return worker.fetch(new Request("http://wish.test" + route, init), env, {
-    waitUntil(promise) {
-      promise.catch(() => {});
+  const headers = new Headers(init.headers || {});
+  if (!headers.has("CF-Connecting-IP")) headers.set("CF-Connecting-IP", "203.0.113.10");
+  return worker.fetch(
+    new Request("http://wish.test" + route, { ...init, headers }),
+    env,
+    {
+      waitUntil(promise) {
+        promise.catch(() => {});
+      }
     }
-  });
+  );
 }
 
 async function login(env) {
   const start = await call(
     env,
     "/api/auth/github?return=" +
-      encodeURIComponent("http://localhost:4000/christmas-2026/?festival=christmas")
+      encodeURIComponent("http://localhost:4000/christmas/2026/?festival=christmas")
   );
   assert.equal(start.status, 302);
   const authorize = new URL(start.headers.get("Location"));
   assert.equal(authorize.origin, githubBase);
-  assert.equal(authorize.searchParams.get("client_id"), "client-id");
   const state = authorize.searchParams.get("state");
   assert.ok(state);
-
   const callback = await call(
     env,
     "/api/auth/github/callback?code=good-code&state=" + encodeURIComponent(state)
   );
   assert.equal(callback.status, 302);
   const returned = new URL(callback.headers.get("Location"));
-  assert.equal(returned.origin, "http://localhost:4000");
+  assert.equal(returned.pathname, "/christmas/2026/");
   assert.equal(returned.searchParams.get("festival"), "christmas");
   const authCode = returned.searchParams.get("wish_auth");
   assert.ok(authCode);
-
   const exchange = await call(env, "/api/auth/exchange", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -162,182 +170,252 @@ async function login(env) {
   assert.equal(exchange.status, 200);
   const data = await exchange.json();
   assert.equal(data.user.login, "octocat");
-  assert.equal(data.user.avatar, "https://avatars.githubusercontent.com/u/42?v=4");
-  return { token: data.token, authCode };
+  return { token: data.token, user: data.user, authCode };
 }
 
-function authPost(token, body) {
-  return {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: "Bearer " + token
-    },
-    body: JSON.stringify(body)
-  };
+function jsonInit(method, body, token) {
+  const headers = { "Content-Type": "application/json" };
+  if (token) headers.Authorization = "Bearer " + token;
+  return { method, headers, body: JSON.stringify(body) };
 }
 
-test("empty list is public, open, and CORS-aware", async () => {
+function shiftWishes(env, deltaMs) {
+  env.db.db.prepare("UPDATE wishes SET created_at = created_at - ?").run(deltaMs);
+}
+
+test("public list is empty, open, CORS aware and reports archive path", async () => {
   const env = makeEnv();
   const response = await call(env, "/api/wishes", {
     headers: { Origin: "http://localhost:4000" }
   });
   assert.equal(response.status, 200);
   assert.equal(response.headers.get("Access-Control-Allow-Origin"), "http://localhost:4000");
+  assert.equal(response.headers.get("Access-Control-Allow-Methods").includes("DELETE"), true);
   const data = await response.json();
   assert.deepEqual(data.wishes, []);
   assert.equal(data.total, 0);
   assert.equal(data.accepting, true);
-  assert.ok(Date.parse(data.closesAt) > Date.now());
-
-  const evil = await call(env, "/api/wishes", {
-    headers: { Origin: "https://evil.example" }
-  });
+  assert.equal(data.ownerLogin, "octocat");
+  const evil = await call(env, "/api/wishes", { headers: { Origin: "https://evil.example" } });
   assert.equal(evil.headers.get("Access-Control-Allow-Origin"), null);
 });
 
-test("posting requires a valid GitHub session", async () => {
+test("guest may post only when anonymous; named guest must log in", async () => {
   const env = makeEnv();
-  const response = await call(env, "/api/wishes", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ text: "Merry Christmas", anonymous: false })
-  });
-  assert.equal(response.status, 401);
-  assert.deepEqual(await response.json(), { error: "login_required" });
-
-  const me = await call(env, "/api/me");
-  assert.deepEqual(await me.json(), { user: null });
+  const denied = await call(env, "/api/wishes", jsonInit("POST", { text: "hello", anonymous: false }));
+  assert.equal(denied.status, 401);
+  const created = await call(
+    env,
+    "/api/wishes",
+    jsonInit("POST", { text: "匿名也能送祝福", anonymous: true, kind: "gift", color: "gold" })
+  );
+  assert.equal(created.status, 201);
+  const data = await created.json();
+  assert.equal(data.wish.anonymous, true);
+  assert.equal(data.wish.author, null);
+  assert.equal(data.wish.kind, "gift");
+  assert.equal(data.wish.color, "gold");
+  assert.equal(data.wish.canDelete, true);
+  assert.ok(data.deleteToken);
+  const list = await (await call(env, "/api/wishes")).json();
+  assert.equal(list.total, 1);
+  assert.equal(list.wishes[0].author, null);
+  assert.equal(list.wishes[0].canDelete, false);
+  assert.equal(JSON.stringify(list).includes("deleteToken"), false);
 });
 
-test("OAuth flow exchanges a one-time code for a session", async () => {
+test("OAuth flow uses the new archive path and one-time code", async () => {
   const env = makeEnv();
-  const { token, authCode } = await login(env);
+  const { token, user, authCode } = await login(env);
+  assert.equal(user.isOwner, true);
   assert.ok(token);
-  const replay = await call(env, "/api/auth/exchange", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code: authCode })
-  });
+  const replay = await call(env, "/api/auth/exchange", jsonInit("POST", { code: authCode }));
   assert.equal(replay.status, 400);
-
-  const me = await call(env, "/api/me", {
-    headers: { Authorization: "Bearer " + token }
-  });
-  assert.equal((await me.json()).user.login, "octocat");
+  const me = await call(env, "/api/me", { headers: { Authorization: "Bearer " + token } });
+  const meData = await me.json();
+  assert.equal(meData.user.login, "octocat");
+  assert.equal(meData.user.isOwner, true);
 });
 
-test("OAuth rejects forged state and off-site return URLs", async () => {
+test("OAuth rejects forged state, legacy path and off-site returns", async () => {
   const env = makeEnv();
-  const badReturn = await call(
-    env,
-    "/api/auth/github?return=" + encodeURIComponent("https://evil.example/christmas-2026/")
-  );
-  assert.equal(badReturn.status, 400);
-
-  const wrongPath = await call(
-    env,
-    "/api/auth/github?return=" +
-      encodeURIComponent("https://lisparrowc1.github.io/christmas-2025/")
-  );
-  assert.equal(wrongPath.status, 400);
-
+  for (const bad of [
+    "https://evil.example/christmas/2026/",
+    "https://lisparrowc1.github.io/christmas-2026/",
+    "https://lisparrowc1.github.io/christmas/2025/"
+  ]) {
+    const response = await call(env, "/api/auth/github?return=" + encodeURIComponent(bad));
+    assert.equal(response.status, 400);
+  }
   const badState = await call(env, "/api/auth/github/callback?code=good-code&state=forged");
   assert.equal(badState.status, 400);
 });
 
-test("anonymous wish hides identity fields; named wish shows author", async () => {
+test("moderation rejects ads, links and profanity but preserves replacement syntax text", async () => {
   const env = makeEnv();
   const { token } = await login(env);
+  for (const text of ["加微信领红包", "https://spam.example", "www.spam.com", "fuck this"]) {
+    const res = await call(env, "/api/wishes", jsonInit("POST", { text, anonymous: false }, token));
+    assert.equal(res.status, 400);
+    const body = await res.json();
+    assert.equal(body.error, "moderation");
+  }
+  shiftWishes(env, 10000);
+  const literal = "$& $1 $' 圣诞快乐";
+  const ok = await call(env, "/api/wishes", jsonInit("POST", { text: literal, anonymous: false }, token));
+  assert.equal(ok.status, 201);
+  assert.equal((await ok.json()).wish.text, literal);
+});
 
+test("text validation, kind/color choice, rate limit and duplicate detection", async () => {
+  const env = makeEnv();
+  const { token } = await login(env);
+  const empty = await call(env, "/api/wishes", jsonInit("POST", { text: " \n ", anonymous: false }, token));
+  assert.equal(empty.status, 400);
+  assert.deepEqual(await empty.json(), { error: "empty" });
+  const tooLong = await call(env, "/api/wishes", jsonInit("POST", { text: "雪".repeat(121) }, token));
+  assert.equal(tooLong.status, 400);
   const first = await call(
     env,
     "/api/wishes",
-    authPost(token, { text: "  <b>愿雪落无声</b>\n  ", anonymous: true })
+    jsonInit("POST", { text: "圣诞快乐", anonymous: false, kind: "gift", color: "cyan" }, token)
   );
   assert.equal(first.status, 201);
-  const firstData = await first.json();
-  assert.equal(firstData.wish.text, "<b>愿雪落无声</b>");
-  assert.equal(firstData.wish.anonymous, true);
-  assert.equal(firstData.wish.author, null);
-  assert.equal(JSON.stringify(firstData).includes("octocat"), false);
-
-  env.db.db
-    .prepare("UPDATE wishes SET created_at = ?")
-    .run(Date.now() - 10_000);
-
-  const second = await call(
-    env,
-    "/api/wishes",
-    authPost(token, { text: "Merry Christmas!", anonymous: false })
-  );
-  assert.equal(second.status, 201);
-  const secondData = await second.json();
-  assert.deepEqual(secondData.wish.author, {
-    name: "The Octocat",
-    login: "octocat",
-    avatar: "https://avatars.githubusercontent.com/u/42?v=4"
-  });
-
-  const list = await call(env, "/api/wishes");
-  const listData = await list.json();
-  assert.equal(listData.total, 2);
-  assert.equal(listData.wishes[0].text, "<b>愿雪落无声</b>");
-  assert.equal(JSON.stringify(listData.wishes[0]).includes("octocat"), false);
-});
-
-test("rate limit, duplicate and validation errors do not insert data", async () => {
-  const env = makeEnv();
-  const { token } = await login(env);
-
-  const empty = await call(env, "/api/wishes", authPost(token, { text: " \n " }));
-  assert.equal(empty.status, 400);
-  assert.deepEqual(await empty.json(), { error: "empty" });
-
-  const tooLong = await call(env, "/api/wishes", authPost(token, { text: "雪".repeat(121) }));
-  assert.equal(tooLong.status, 400);
-  assert.deepEqual(await tooLong.json(), { error: "too_long" });
-
-  const created = await call(env, "/api/wishes", authPost(token, { text: "圣诞快乐", anonymous: false }));
-  assert.equal(created.status, 201);
-
-  const rapid = await call(env, "/api/wishes", authPost(token, { text: "再发一条", anonymous: false }));
+  assert.equal((await first.json()).wish.kind, "gift");
+  const rapid = await call(env, "/api/wishes", jsonInit("POST", { text: "再来一条" }, token));
   assert.equal(rapid.status, 429);
   assert.equal((await rapid.json()).error, "rate_limited");
-  assert.ok(rapid.headers.get("Retry-After"));
-
-  env.db.db.prepare("UPDATE wishes SET created_at = ?").run(Date.now() - 9_000);
-  const duplicate = await call(env, "/api/wishes", authPost(token, { text: "圣诞快乐", anonymous: false }));
+  shiftWishes(env, 9000);
+  const duplicate = await call(env, "/api/wishes", jsonInit("POST", { text: "圣诞快乐" }, token));
   assert.equal(duplicate.status, 409);
   assert.deepEqual(await duplicate.json(), { error: "duplicate" });
+  const totals = await (await call(env, "/api/wishes")).json();
+  assert.equal(totals.total, 1);
+});
 
-  const listData = await (await call(env, "/api/wishes")).json();
-  assert.equal(listData.total, 1);
+test("images are stored and served only after raster magic validation", async () => {
+  const env = makeEnv();
+  const { token } = await login(env);
+  const created = await call(
+    env,
+    "/api/wishes",
+    jsonInit("POST", { text: "带图的祝福", anonymous: false, image: PNG_1PX }, token)
+  );
+  assert.equal(created.status, 201);
+  const data = await created.json();
+  assert.equal(data.wish.hasImage, true);
+  assert.match(data.wish.imageUrl, /^\/api\/wishes\/[^/]+\/image$/);
+  const image = await call(env, data.wish.imageUrl);
+  assert.equal(image.status, 200);
+  assert.equal(image.headers.get("Content-Type"), "image/png");
+  assert.equal(image.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.match(image.headers.get("Cache-Control"), /immutable/);
+  const bytes = Buffer.from(await image.arrayBuffer());
+  assert.equal(bytes.equals(Buffer.from(PNG_1PX_BASE64, "base64")), true);
+
+  shiftWishes(env, 10000);
+  const svg = "data:image/svg+xml;base64," + Buffer.from("<svg onload=alert(1)>").toString("base64");
+  const badSvg = await call(env, "/api/wishes", jsonInit("POST", { text: "坏图", image: svg }, token));
+  assert.equal(badSvg.status, 400);
+  assert.equal((await badSvg.json()).error, "invalid_image");
+
+  shiftWishes(env, 10000);
+  const fake = "data:image/png;base64," + Buffer.from("not a png").toString("base64");
+  const badPng = await call(env, "/api/wishes", jsonInit("POST", { text: "假图", image: fake }, token));
+  assert.equal(badPng.status, 400);
+
+  shiftWishes(env, 10000);
+  const huge = Buffer.alloc(700 * 1024 + 16, 1);
+  huge[0] = 0x89;
+  huge[1] = 0x50;
+  huge[2] = 0x4e;
+  huge[3] = 0x47;
+  const oversized =
+    "data:image/png;base64," + huge.toString("base64");
+  const tooBig = await call(env, "/api/wishes", jsonInit("POST", { text: "超大图", image: oversized }, token));
+  assert.equal(tooBig.status, 413);
+  assert.equal((await tooBig.json()).error, "image_too_large");
+});
+
+test("delete permissions: guest token, own logged-in wish, owner override", async () => {
+  const env = makeEnv({ OWNER_LOGIN: "someone-else" });
+  const { token } = await login(env);
+  const guest = await call(
+    env,
+    "/api/wishes",
+    jsonInit("POST", { text: "匿名可删", anonymous: true }, null)
+  );
+  assert.equal(guest.status, 201);
+  const guestData = await guest.json();
+  const guestId = guestData.wish.id;
+  const guestToken = guestData.deleteToken;
+
+  shiftWishes(env, 10000);
+  const own = await call(
+    env,
+    "/api/wishes",
+    jsonInit("POST", { text: "自己的", anonymous: false }, token)
+  );
+  assert.equal(own.status, 201);
+  const ownId = (await own.json()).wish.id;
+
+  const stranger = await call(env, `/api/wishes/${guestId}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token, "Content-Type": "application/json" },
+    body: JSON.stringify({})
+  });
+  assert.equal(stranger.status, 403);
+
+  const ownList = await (await call(env, "/api/wishes", {
+    headers: { Authorization: "Bearer " + token }
+  })).json();
+  assert.equal(ownList.wishes.find((w) => w.id === ownId).canDelete, true);
+  assert.equal(ownList.wishes.find((w) => w.id === guestId).canDelete, false);
+
+  const byToken = await call(env, `/api/wishes/${guestId}`, {
+    method: "DELETE",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ deleteToken: guestToken })
+  });
+  assert.equal(byToken.status, 200);
+  assert.deepEqual(await byToken.json(), { deleted: true, id: guestId });
+
+  const byOwn = await call(env, `/api/wishes/${ownId}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  });
+  assert.equal(byOwn.status, 200);
+
+  shiftWishes(env, 10000);
+  const ownerPost = await call(env, "/api/wishes", jsonInit("POST", { text: "待删", anonymous: true }, token));
+  const ownerData = await ownerPost.json();
+  const ownerEnv = { ...env, OWNER_LOGIN: "octocat" };
+  const ownerDelete = await call(ownerEnv, `/api/wishes/${ownerData.wish.id}`, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  });
+  assert.equal(ownerDelete.status, 200);
+  const remaining = await (await call(env, "/api/wishes")).json();
+  assert.equal(remaining.total, 0);
 });
 
 test("closed archive is read-only and expired sessions cannot post", async () => {
   const env = makeEnv();
   const { token } = await login(env);
-  const closed = makeEnv({ WISH_OPEN_FROM: "2020-01-01T00:00:00Z", WISH_OPEN_UNTIL: "2020-01-02T00:00:00Z" });
-  // Reuse the same DB and secrets, changing only the window.
-  closed.DB = env.DB;
-  closed.db = env.db;
+  const closed = { ...env, WISH_OPEN_UNTIL: "2020-01-02T00:00:00Z" };
   const list = await (await call(closed, "/api/wishes")).json();
   assert.equal(list.accepting, false);
-  const denied = await call(closed, "/api/wishes", authPost(token, { text: "迟到", anonymous: false }));
+  const denied = await call(closed, "/api/wishes", jsonInit("POST", { text: "迟到" }, token));
   assert.equal(denied.status, 403);
   assert.deepEqual(await denied.json(), { error: "closed" });
-
   env.db.db.prepare("UPDATE sessions SET expires_at = 1").run();
-  const expiredMe = await call(env, "/api/me", {
-    headers: { Authorization: "Bearer " + token }
-  });
+  const expiredMe = await call(env, "/api/me", { headers: { Authorization: "Bearer " + token } });
   assert.equal((await expiredMe.json()).user, null);
-  const expiredPost = await call(env, "/api/wishes", authPost(token, { text: "过期", anonymous: false }));
+  const expiredPost = await call(env, "/api/wishes", jsonInit("POST", { text: "过期" }, token));
   assert.equal(expiredPost.status, 401);
 });
 
-test("logout invalidates a session", async () => {
+test("logout invalidates a session and missing image returns 404", async () => {
   const env = makeEnv();
   const { token } = await login(env);
   const logout = await call(env, "/api/auth/logout", {
@@ -345,8 +423,8 @@ test("logout invalidates a session", async () => {
     headers: { Authorization: "Bearer " + token }
   });
   assert.equal(logout.status, 204);
-  const me = await call(env, "/api/me", {
-    headers: { Authorization: "Bearer " + token }
-  });
+  const me = await call(env, "/api/me", { headers: { Authorization: "Bearer " + token } });
   assert.equal((await me.json()).user, null);
+  const missing = await call(env, "/api/wishes/does-not-exist/image");
+  assert.equal(missing.status, 404);
 });

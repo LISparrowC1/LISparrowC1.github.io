@@ -1,0 +1,53 @@
+{
+  "festivals": [
+    {
+      "id": "christmas",
+      "names": { "zh": "圣诞节", "en": "Christmas" },
+      "taglines": {
+        "zh": "把雪夜和愿望留在玻璃球里",
+        "en": "Keep a snowy night and its wishes in a glass globe"
+      },
+      "symbol": "✦",
+      "accent": "#86282d",
+      "years": [
+        {
+          "year": 2026,
+          "href": "/christmas/2026/",
+          "cover": "/img/christmas-2026-cover.webp",
+          "openFrom": "2026-12-20T00:00:00+08:00",
+          "openUntil": "2026-12-31T23:59:59+08:00",
+          "article": "/2026/12/24/christmas-wish-archive/",
+          "title": { "zh": "圣诞节快乐", "en": "Merry Christmas" },
+          "excerpt": {
+            "zh": "方块世界里的圣诞树、雪傀儡和彩球。六首钢琴曲在音乐专栏里流淌，每个愿望变成树上的彩球或树下的礼盒。",
+            "en": "A block-built Christmas tree, a snow golem, and a sky full of baubles. Six piano pieces play in the Music Room while each wish becomes a bauble or a gift."
+          }
+        }
+      ]
+    },
+    {
+      "id": "spring",
+      "names": { "zh": "春节", "en": "Lunar New Year" },
+      "taglines": {
+        "zh": "灯火、春联和新的开始",
+        "en": "Lanterns, red couplets, and another beginning"
+      },
+      "symbol": "福",
+      "accent": "#a1372e",
+      "planned": true,
+      "years": []
+    },
+    {
+      "id": "halloween",
+      "names": { "zh": "万圣节", "en": "Halloween" },
+      "taglines": {
+        "zh": "南瓜灯亮起以后的故事",
+        "en": "Stories after the jack-o'-lanterns are lit"
+      },
+      "symbol": "☾",
+      "accent": "#6d397f",
+      "planned": true,
+      "years": []
+    }
+  ]
+}

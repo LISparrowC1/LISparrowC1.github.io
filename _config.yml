@@ -6,6 +6,7 @@
 title: ALIST
 subtitle: 无限进步
 description: 写点小工具，也做点好玩的东西。
+og_default_image: /img/og-default.webp
 keywords: ALIST, LI_SparrowC1, Hexo, Fluid, 博客, 独立开发
 author: LI_SparrowC1
 language: zh-CN

@@ -7,11 +7,19 @@ CREATE TABLE IF NOT EXISTS wishes (
   display_name TEXT,
   avatar_url TEXT,
   anonymous INTEGER NOT NULL DEFAULT 0,
-  created_at INTEGER NOT NULL
+  created_at INTEGER NOT NULL,
+  kind TEXT NOT NULL DEFAULT 'ornament',
+  color TEXT NOT NULL DEFAULT 'red',
+  actor_key TEXT NOT NULL DEFAULT '',
+  image_mime TEXT,
+  image_data BLOB,
+  image_width INTEGER,
+  image_height INTEGER,
+  delete_token_hash TEXT
 );
 
 CREATE INDEX IF NOT EXISTS idx_wishes_created ON wishes(created_at, id);
-CREATE INDEX IF NOT EXISTS idx_wishes_provider ON wishes(provider, provider_id, created_at);
+CREATE INDEX IF NOT EXISTS idx_wishes_actor ON wishes(actor_key, created_at);
 
 CREATE TABLE IF NOT EXISTS oauth_states (
   state TEXT PRIMARY KEY,

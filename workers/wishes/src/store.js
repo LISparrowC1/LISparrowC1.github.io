@@ -3,7 +3,8 @@ const SESSION_COLUMNS = "provider, provider_id, login, display_name, avatar_url,
 export async function listWishes(db) {
   const result = await db
     .prepare(
-      "SELECT id, text, login, display_name, avatar_url, anonymous, created_at " +
+      "SELECT id, text, provider, provider_id, login, display_name, avatar_url, anonymous, created_at, kind, color, " +
+        "image_mime, (image_data IS NOT NULL) AS has_image " +
         "FROM wishes ORDER BY created_at ASC, id ASC LIMIT 500"
     )
     .all();
@@ -95,13 +96,13 @@ export async function deleteSession(db, tokenHash) {
   await db.prepare("DELETE FROM sessions WHERE token_hash = ?").bind(tokenHash).run();
 }
 
-export async function recentWishStats(db, providerId, sinceMs) {
+export async function recentWishStats(db, actorKey, sinceMs) {
   const row = await db
     .prepare(
       "SELECT COUNT(*) AS count, MAX(created_at) AS last_at FROM wishes " +
-        "WHERE provider = 'github' AND provider_id = ? AND created_at >= ?"
+        "WHERE actor_key = ? AND created_at >= ?"
     )
-    .bind(providerId, sinceMs)
+    .bind(actorKey, sinceMs)
     .first();
   return {
     recentCount: Number((row && row.count) || 0),
@@ -109,13 +110,12 @@ export async function recentWishStats(db, providerId, sinceMs) {
   };
 }
 
-export async function hasRecentDuplicate(db, providerId, text, sinceMs) {
+export async function hasRecentDuplicate(db, actorKey, text, sinceMs) {
   const row = await db
     .prepare(
-      "SELECT 1 AS found FROM wishes WHERE provider = 'github' AND provider_id = ? " +
-        "AND text = ? AND created_at >= ? LIMIT 1"
+      "SELECT 1 AS found FROM wishes WHERE actor_key = ? AND text = ? AND created_at >= ? LIMIT 1"
     )
-    .bind(providerId, text, sinceMs)
+    .bind(actorKey, text, sinceMs)
     .first();
   return Boolean(row);
 }
@@ -123,20 +123,50 @@ export async function hasRecentDuplicate(db, providerId, text, sinceMs) {
 export async function insertWish(db, wish) {
   await db
     .prepare(
-      "INSERT INTO wishes (id, text, provider, provider_id, login, display_name, avatar_url, anonymous, created_at) " +
-        "VALUES (?, ?, 'github', ?, ?, ?, ?, ?, ?)"
+      "INSERT INTO wishes (id, text, provider, provider_id, login, display_name, avatar_url, anonymous, created_at, " +
+        "kind, color, actor_key, image_mime, image_data, image_width, image_height, delete_token_hash) " +
+        "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
     )
     .bind(
       wish.id,
       wish.text,
+      wish.provider,
       wish.providerId,
       wish.login,
       wish.name,
       wish.avatar,
       wish.anonymous ? 1 : 0,
-      wish.createdAt
+      wish.createdAt,
+      wish.kind,
+      wish.color,
+      wish.actorKey,
+      wish.imageMime || null,
+      wish.imageData || null,
+      wish.imageWidth || null,
+      wish.imageHeight || null,
+      wish.deleteTokenHash || null
     )
     .run();
+}
+
+export async function findWishMeta(db, id) {
+  return db
+    .prepare(
+      "SELECT id, provider, provider_id, anonymous, delete_token_hash FROM wishes WHERE id = ?"
+    )
+    .bind(id)
+    .first();
+}
+
+export async function getWishImage(db, id) {
+  return db
+    .prepare("SELECT image_data, image_mime FROM wishes WHERE id = ?")
+    .bind(id)
+    .first();
+}
+
+export async function deleteWish(db, id) {
+  await db.prepare("DELETE FROM wishes WHERE id = ?").bind(id).run();
 }
 
 export async function cleanupExpired(db, now) {

@@ -209,16 +209,23 @@ footer:
 custom_css:
   - /css/custom.css
   - /css/effects.css
+  - /css/custom-pages.css
   - /css/christmas-archive.css
+  - /css/music-library.css
+  - /css/archive.css
 
 custom_js:
   - /js/background-effect.js
   - /js/i18n.js
   - /js/home-effects.js
   - /js/festival-effect.js
-  - /js/festival-column.js
+  - /js/midi-engine.js
   - /js/music-player.js
+  - /js/site-nav.js
+  - /js/christmas-scene.js
   - /js/christmas-archive.js
+  - /js/music-library.js
+  - /js/archive-hub.js
   - /js/visitors.js
   - /js/mouse-trail.js
   - /js/click-hearts.js
