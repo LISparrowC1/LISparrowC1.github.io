@@ -1,0 +1,78 @@
+name: Seal archive cover
+
+on:
+  schedule:
+    - cron: '5 16 31 12 *'
+  workflow_dispatch:
+    inputs:
+      year:
+        description: 'Archive year (leave empty to pick the latest sealed year)'
+        required: false
+        type: string
+      force:
+        description: 'Capture even before openUntil (manual test only)'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: seal-archive-cover
+  cancel-in-progress: false
+
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Chromium
+        run: npx playwright-core install --with-deps chromium
+
+      - name: Capture the sealed archive cover
+        env:
+          ARCHIVE_YEAR: ${{ github.event.inputs.year }}
+          ARCHIVE_FORCE: ${{ github.event.inputs.force }}
+        run: node scripts/capture-archive-cover.mjs
+
+      - name: Commit the captured cover
+        id: commit
+        run: |
+          if git diff --quiet -- source/img; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add source/img
+          git commit -m "封存节日存档封面"
+          git push
+          echo "changed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Trigger GitHub Pages deploy
+        if: steps.commit.outputs.changed == 'true'
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.actions.createWorkflowDispatch({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              workflow_id: 'pages.yml',
+              ref: 'main'
+            });
