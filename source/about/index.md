@@ -29,6 +29,10 @@ Hexo + Fluid，部署在 GitHub Pages。深色底、蓝紫强调色，首页头�
 
 去[节日存档总览](/christmas/)看看。每种节日都有自己的位置，每个年份留一张卡片。现在开放着 2026 年的像素圣诞雪景球，春节和万圣节也已经留好了位置。
 
+## 友链
+
+- [Youran's Blog](https://youran233.xyz/)（悠然）：朋友的博客，记录 C/C++、STM32、算法和服务器折腾。
+
 ## 找到我
 
 GitHub：<https://github.com/LISparrowC1>
@@ -59,6 +63,10 @@ Type `alist` to summon a snake that crawls over the page. Use the arrow keys or 
 ## Festival archives
 
 Visit the [festival archive overview](/christmas/). Every festival has a shelf, and every year leaves a card. Right now the 2026 pixel Christmas snow globe is open, with spaces already left for Lunar New Year and Halloween.
+
+## Friends
+
+- [Youran's Blog](https://youran233.xyz/): a friend's blog about C/C++, STM32, algorithms and server tinkering.
 
 ## Find me
 

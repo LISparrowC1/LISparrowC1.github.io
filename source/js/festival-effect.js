@@ -46,7 +46,7 @@
       if (delta >= -7 && delta <= 15) return "cny";
     }
     if ((month === 10 && day >= 25) || (month === 11 && day === 1)) return "halloween";
-    if (month === 12 && day >= 20 && day <= 26) return "christmas";
+    if (month === 12 && day >= 20 && day <= 31) return "christmas";
     return "none";
   }
 

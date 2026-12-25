@@ -117,6 +117,8 @@ NProgress、Fancybox、GitHub Markdown CSS、hint.css、Anchor.js、tocbot、cli
 - `festival`：依次循环三种节日
 - `festivaloff`：关闭节日效果
 
+圣诞效果自动生效的日期是每年 12 月 20 日至 12 月 31 日，到年底结束；`?festival=christmas` 仍可随时预览。
+
 春节问候语在 `source/data/phrases.json` 的 `cnyGreetings` 里维护。也可以直接用 `?festival=cny`、`?festival=halloween`、`?festival=christmas` 打开。
 
 ## 2026 圣诞许愿存档
