@@ -291,31 +291,131 @@ html.alist-home #subtitle.is-lyrics::after {
   }
 }
 
-/* 音乐播放器 */
+/* 音乐播放器：默认收成一个圆形气泡，点开后才展开控制条 */
 #alist-music {
   position: fixed;
-  bottom: 22px;
-  left: 22px;
+  bottom: 18px;
+  left: 18px;
   z-index: 9990;
   display: flex;
-  align-items: center;
+  align-items: flex-end;
   gap: 10px;
-  padding: 8px 12px 8px 8px;
-  color: #d8d8e4;
-  background: rgba(8, 8, 12, 0.72);
-  border: 1px solid rgba(139, 92, 246, 0.28);
-  border-radius: 999px;
-  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.38);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  padding: 0;
+  color: #e2def6;
+  background: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 #alist-music[hidden] {
   display: none !important;
 }
 
-#alist-music.is-unavailable {
-  opacity: 0.72;
+#alist-music.is-unavailable .alist-music-bubble {
+  opacity: 0.55;
+}
+
+.alist-music-bubble {
+  position: relative;
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 50px;
+  height: 50px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 30% 24%, rgba(255, 255, 255, 0.28), transparent 42%),
+    linear-gradient(135deg, rgba(195, 181, 253, 0.22), rgba(139, 92, 246, 0.14) 45%, rgba(56, 189, 248, 0.14));
+  color: #f4f0ff;
+  cursor: pointer;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -9px 18px rgba(12, 8, 35, 0.28),
+    0 12px 30px rgba(3, 3, 16, 0.4);
+  -webkit-backdrop-filter: blur(20px) saturate(170%);
+  backdrop-filter: blur(20px) saturate(170%);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.alist-music-bubble:hover {
+  border-color: rgba(221, 208, 255, 0.6);
+  transform: translateY(-2px) scale(1.04);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.48),
+    0 14px 32px rgba(56, 34, 130, 0.35);
+}
+
+.alist-music-bubble:focus-visible {
+  outline: 2px solid var(--alist-violet-3, #c4b5fd);
+  outline-offset: 3px;
+}
+
+#alist-music.is-expanded .alist-music-bubble {
+  border-color: rgba(196, 181, 253, 0.65);
+}
+
+.alist-music-bubble-icon {
+  display: block;
+  width: 1.35rem;
+  height: 1.35rem;
+  color: #f8f5ff;
+}
+
+.alist-music-bubble-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.alist-music-bubble-dot {
+  position: absolute;
+  right: 5px;
+  bottom: 5px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--alist-violet-2, #a78bfa);
+  box-shadow: 0 0 0 1px rgba(8, 8, 12, 0.48);
+  opacity: 0.35;
+  transition: opacity 0.2s ease, background 0.2s ease;
+}
+
+#alist-music.is-playing .alist-music-bubble-dot {
+  background: #7df9ff;
+  box-shadow: 0 0 10px #7df9ff, 0 0 0 1px rgba(8, 8, 12, 0.48);
+  opacity: 1;
+  animation: alist-bubble-beat 1.3s ease-in-out infinite;
+}
+
+@keyframes alist-bubble-beat {
+  50% { transform: scale(1.35); }
+}
+
+.alist-music-panel {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100vw - 86px);
+  padding: 7px 10px 7px 8px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 999px;
+  background:
+    linear-gradient(135deg, rgba(255, 255, 255, 0.09), rgba(255, 255, 255, 0.015) 58%, rgba(139, 92, 246, 0.08)),
+    rgba(14, 12, 26, 0.54);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.18),
+    0 16px 40px rgba(0, 0, 0, 0.35);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  backdrop-filter: blur(24px) saturate(160%);
+}
+
+.alist-music-panel[hidden] {
+  display: none !important;
 }
 
 #alist-music-toggle:disabled {
@@ -325,12 +425,13 @@ html.alist-home #subtitle.is-lyrics::after {
 
 .alist-music-skip {
   display: inline-flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 22px;
   height: 28px;
   padding: 0;
-  color: #a7a7bd;
+  color: #aaa3cc;
   background: transparent;
   border: 0;
   font-size: 1.2rem;
@@ -339,7 +440,7 @@ html.alist-home #subtitle.is-lyrics::after {
 }
 
 .alist-music-skip:hover {
-  color: var(--alist-violet-2);
+  color: var(--alist-violet-2, #a78bfa);
 }
 
 .alist-music-skip:disabled {
@@ -347,34 +448,28 @@ html.alist-home #subtitle.is-lyrics::after {
   cursor: default;
 }
 
-#alist-music-switch .alist-music-switch-icon {
-  font-size: 1.05rem;
-  line-height: 1;
+#alist-music-switch .alist-music-switch-icon svg,
+.alist-music-switch-mobile .alist-music-switch-icon svg {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 #alist-music-switch.is-on {
-  color: var(--alist-violet-2) !important;
+  color: var(--alist-violet-2, #a78bfa) !important;
 }
 
 #alist-music-switch.is-on .alist-music-switch-icon {
-  text-shadow: 0 0 12px rgba(167, 139, 250, 0.85);
-}
-
-.alist-music-switch-mobile {
-  color: inherit;
+  color: var(--alist-violet-2, #a78bfa);
 }
 
 .alist-music-switch-mobile.is-on {
-  color: var(--alist-violet-2) !important;
-}
-
-.alist-music-switch-mobile .alist-music-switch-icon {
-  font-size: 1.25rem;
-  line-height: 1;
+  color: var(--alist-violet-2, #a78bfa) !important;
 }
 
 #alist-music-toggle {
   display: flex;
+  flex: none;
   align-items: center;
   justify-content: center;
   width: 34px;
@@ -398,29 +493,29 @@ html.alist-home #subtitle.is-lyrics::after {
   display: flex;
   flex-direction: column;
   gap: 1px;
-  min-width: 96px;
-  max-width: 180px;
+  min-width: 150px;
+  max-width: 280px;
   overflow: hidden;
   line-height: 1.2;
 }
 
 .alist-music-info strong {
+  overflow: hidden;
   color: #f5f3ff;
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .alist-music-info span {
-  color: #8f8fa8;
+  overflow: hidden;
+  color: #9894b5;
   font-size: 10px;
   letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow: hidden;
   text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .alist-music-eq {
@@ -435,8 +530,8 @@ html.alist-home #subtitle.is-lyrics::after {
   display: block;
   width: 2px;
   height: 5px;
-  background: var(--alist-violet-2);
   border-radius: 2px;
+  background: var(--alist-violet-2, #a78bfa);
   transform-origin: bottom;
 }
 
@@ -461,20 +556,90 @@ html.alist-home #subtitle.is-lyrics::after {
 }
 
 @keyframes alist-eq {
-  from {
-    height: 4px;
-  }
-
-  to {
-    height: 14px;
-  }
+  from { height: 4px; }
+  to { height: 14px; }
 }
 
 #alist-music-volume {
   width: 58px;
   height: 3px;
-  accent-color: var(--alist-violet-2);
+  accent-color: var(--alist-violet-2, #a78bfa);
   cursor: pointer;
+}
+
+.alist-music-collapse {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  color: #bcb7d9;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.alist-music-collapse:hover {
+  background: rgba(255, 255, 255, 0.13);
+  color: #ffffff;
+}
+
+@media (max-width: 768px) {
+  #alist-music {
+    bottom: 12px;
+    left: 12px;
+    gap: 8px;
+  }
+
+  .alist-music-bubble {
+    width: 46px;
+    height: 46px;
+  }
+
+  .alist-music-bubble-icon {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+
+  .alist-music-panel {
+    gap: 6px;
+    max-width: calc(100vw - 78px);
+    padding: 6px 8px;
+  }
+
+  #alist-music-toggle {
+    width: 30px;
+    height: 30px;
+  }
+
+  .alist-music-skip {
+    width: 20px;
+  }
+
+  .alist-music-info {
+    min-width: 0;
+    max-width: 118px;
+  }
+
+  .alist-music-info span,
+  .alist-music-eq {
+    display: none;
+  }
+
+  #alist-music-volume {
+    width: 44px;
+  }
+
+  .alist-music-collapse {
+    width: 27px;
+    height: 27px;
+    font-size: 18px;
+  }
 }
 
 /* 节日限定 */
@@ -674,31 +839,6 @@ html.alist-home #subtitle.is-lyrics::after {
 }
 
 @media (max-width: 768px) {
-  #alist-music {
-    bottom: 14px;
-    left: 12px;
-    gap: 8px;
-    padding: 7px 10px 7px 7px;
-  }
-
-  #alist-music-toggle {
-    width: 30px;
-    height: 30px;
-  }
-
-  .alist-music-info {
-    min-width: 0;
-  }
-
-  .alist-music-info span,
-  .alist-music-eq {
-    display: none;
-  }
-
-  #alist-music-volume {
-    width: 44px;
-  }
-
   .festival-lantern {
     width: 40px;
     height: 108px;

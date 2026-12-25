@@ -8,95 +8,90 @@
   var STR = {
     zh: {
       pageTitle: "音乐专栏",
-      kicker: "ALIST · MUSIC ROOM",
-      lead: "点开一张唱片，让乐谱在耳边亮起来。",
-      shelfTitle: "圣诞曲辑",
-      shelfNote: "钢琴独奏 · MIDI 乐谱实时演奏",
-      count: "{n} 首曲目",
-      loading: "正在整理唱片架…",
-      empty: "还没有曲目。把 MIDI 放进 source/music/library/ 即可。",
-      loadError: "曲目目录没有加载出来，请刷新后再试。",
-      open: "打开乐谱",
-      nowReading: "正在演奏",
-      back: "返回唱片架",
+      lead: "挑一张曲辑，再点开一首歌。谱面会跟着琴声亮起来。",
+      categoryLabel: "曲辑",
+      openCategory: "进入曲辑",
+      trackCount: "{n} 首曲目",
+      backHome: "所有曲辑",
+      backCategory: "返回{name}",
+      songKicker: "歌曲信息",
       play: "播放",
       pause: "暂停",
-      restart: "从头开始",
-      preparation: "正在准备钢琴音色… {percent}%",
-      prepared: "钢琴音色已就绪",
-      sampleFailed: "钢琴音色加载失败，请刷新后重试。",
-      engraving: "正在用代码刻谱…",
-      midiDownload: "下载 MIDI",
-      pdfDownload: "下载 PDF",
-      sourceLink: "乐谱来源",
-      credit: "乐谱与 MIDI 来自 Tuneonmusic；钢琴音色来自 VSCO2 Community Edition（via tonejs-instruments，CC BY 3.0）。",
-      durationLabel: "时长",
-      bpmLabel: "起始速度",
-      notesLabel: "音符",
-      difficultyLabel: "难度",
-      level: "Lv.{n}",
-      scoreAria: "可滚动的钢琴五线谱",
-      resume: "继续播放",
-      pauseAria: "暂停 MIDI 演奏",
+      restart: "重新开始",
       playAria: "播放 MIDI 演奏",
-      nowPlaying: "当前音符",
-      timeFormat: "{m}:{s}",
-      sheetFailed: "乐谱渲染失败，请刷新后重试。"
+      pauseAria: "暂停 MIDI 演奏",
+      preparing: "钢琴音色 {percent}%",
+      prepared: "钢琴音色已就绪",
+      sampleFailed: "钢琴音色加载失败，刷新后再试。",
+      engraving: "正在排谱…",
+      scoreLabel: "音谱",
+      nowPlaying: "正在发光",
+      sheetFailed: "乐谱没有排出来，刷新后再试。",
+      seekAria: "播放进度",
+      scoreAria: "钢琴五线谱",
+      loadError: "音乐资料没有加载出来，刷新后再试。",
+      empty: "这里还没有曲辑。",
+      minutes: "{m} 分 {s} 秒",
+      pdf: "原谱 PDF",
+      midi: "MIDI 文件",
+      source: "乐谱来源",
+      trackOpen: "打开",
+      bpmUnit: "BPM"
     },
     en: {
       pageTitle: "Music Room",
-      kicker: "ALIST · MUSIC ROOM",
-      lead: "Put a record on. Watch the score light up as it plays.",
-      shelfTitle: "Christmas Singles",
-      shelfNote: "Solo piano · a MIDI score plays live",
-      count: "{n} tracks",
-      loading: "Sorting the record shelf…",
-      empty: "No tracks yet. Drop a MIDI file into source/music/library/.",
-      loadError: "The track catalog did not load. Please refresh and try again.",
-      open: "Open score",
-      nowReading: "Now reading",
-      back: "Back to the shelf",
+      lead: "Pick a collection, then open a piece. The score lights up with the piano.",
+      categoryLabel: "Collections",
+      openCategory: "Open collection",
+      trackCount: "{n} tracks",
+      backHome: "All collections",
+      backCategory: "Back to {name}",
+      songKicker: "Song information",
       play: "Play",
       pause: "Pause",
       restart: "Restart",
-      preparation: "Preparing piano samples… {percent}%",
-      prepared: "Piano samples are ready",
-      sampleFailed: "Piano samples failed to load. Please refresh and try again.",
-      engraving: "Engraving the score in code…",
-      midiDownload: "Download MIDI",
-      pdfDownload: "Download PDF",
-      sourceLink: "Score source",
-      credit: "Scores and MIDI from Tuneonmusic; piano samples from VSCO2 Community Edition (via tonejs-instruments, CC BY 3.0).",
-      durationLabel: "Duration",
-      bpmLabel: "Tempo",
-      notesLabel: "Notes",
-      difficultyLabel: "Difficulty",
-      level: "Lv.{n}",
-      scoreAria: "Scrollable piano grand staff",
-      resume: "Resume",
-      pauseAria: "Pause MIDI playback",
-      playAria: "Play MIDI playback",
-      nowPlaying: "Current notes",
-      timeFormat: "{m}:{s}",
-      sheetFailed: "The score could not be rendered. Please refresh and try again."
+      playAria: "Play MIDI performance",
+      pauseAria: "Pause MIDI performance",
+      preparing: "Piano samples {percent}%",
+      prepared: "Piano samples ready",
+      sampleFailed: "Piano samples failed to load. Refresh and try again.",
+      engraving: "Setting the score…",
+      scoreLabel: "Score",
+      nowPlaying: "Now glowing",
+      sheetFailed: "The score could not be engraved. Refresh and try again.",
+      seekAria: "Playback position",
+      scoreAria: "Piano staff score",
+      loadError: "The music catalog could not load. Refresh and try again.",
+      empty: "There are no collections here yet.",
+      minutes: "{m} min {s} s",
+      pdf: "Original PDF",
+      midi: "MIDI file",
+      source: "Score source",
+      trackOpen: "Open",
+      bpmUnit: "BPM"
     }
   };
 
   var state = {
     lang: initialLang(),
+    categories: [],
+    tracksById: {},
     catalog: null,
-    cards: {},
     parsed: {},
-    selected: null,
+    parsing: {},
+    coverSeq: 0,
+    routeName: "home",
+    routeCategory: null,
+    routeTrack: null,
+    track: null,
     trackInfo: null,
     controller: null,
     samplesPromise: null,
     samplesReady: false,
     samplesProgress: 0,
     samplesFailed: false,
-    scoreOpen: false,
-    rendering: false,
     renderToken: 0,
+    routeToken: 0,
     vexPromise: null,
     noteModels: [],
     litIds: {},
@@ -151,100 +146,140 @@
     return Math.max(min, Math.min(max, value));
   }
 
+  function scrollPageToTop() {
+    var el = document.documentElement;
+    var previous = el.style.scrollBehavior;
+    el.style.scrollBehavior = "auto";
+    window.scrollTo(0, 0);
+    el.style.scrollBehavior = previous;
+  }
+
+  function localized(value) {
+    if (!value) return "";
+    if (typeof value === "string") return value;
+    return value[state.lang] || value.zh || value.en || "";
+  }
+
+  function getTitle(track) {
+    return localized(track.title) || track.id;
+  }
+
+  function getSubtitle(track) {
+    return localized(track.subtitle) || "";
+  }
+
+  function getCategoryTitle(category) {
+    return localized(category.title) || category.id;
+  }
+
+  function bpmOf(info) {
+    if (!info || !info.tempos || !info.tempos.length) return 0;
+    var us = Number(info.tempos[0].us);
+    return us > 0 ? Math.round(60000000 / us) : 0;
+  }
+
   function skeleton() {
     root.innerHTML =
-      '<div class="ml-backdrop" aria-hidden="true"><span>♫</span><span>♪</span><span>♫</span></div>' +
       '<div class="ml-shell">' +
-        '<header class="ml-hero">' +
-          '<p class="ml-kicker"><span aria-hidden="true">♫</span><span data-ml-i18n="kicker"></span></p>' +
-          '<h1 data-ml-i18n="pageTitle"></h1>' +
-          '<p class="ml-lead" data-ml-i18n="lead"></p>' +
-        '</header>' +
-        '<section class="ml-shelf" aria-labelledby="ml-shelf-title">' +
-          '<div class="ml-shelf-head"><div><p class="ml-shelf-kicker" data-ml-i18n="shelfNote"></p><h2 id="ml-shelf-title" data-ml-i18n="shelfTitle"></h2></div><span id="ml-count" class="ml-count"></span></div>' +
-          '<div id="ml-tracks" class="ml-tracks" role="list"></div>' +
-        '</section>' +
-        '<p class="ml-credit" data-ml-i18n="credit"></p>' +
-      '</div>' +
-      '<section id="ml-scoreview" class="ml-scoreview" hidden aria-modal="true" role="dialog">' +
-        '<div class="ml-score-shell">' +
-          '<header class="ml-score-header">' +
-            '<button type="button" id="ml-back" class="ml-back"></button>' +
-            '<div class="ml-score-title-block"><p class="ml-kicker"><span aria-hidden="true">♫</span> <span data-ml-i18n="nowReading"></span></p><h2 id="ml-score-title"></h2><p id="ml-score-sub"></p></div>' +
-            '<div id="ml-score-tags" class="ml-score-tags"></div>' +
-          '</header>' +
-          '<div class="ml-score-stage">' +
-            '<div class="ml-sheet-frame">' +
-              '<div class="ml-sheet-toolbar"><span id="ml-now-notes" class="ml-now-notes"></span><span id="ml-sample-status" class="ml-sample-status"></span></div>' +
-              '<div id="ml-sheet-scroll" class="ml-sheet-scroll" tabindex="0">' +
-                '<div id="ml-sheet" class="ml-sheet" role="img"></div>' +
-                '<div id="ml-sheet-loading" class="ml-sheet-loading"><span aria-hidden="true">♫</span><span data-ml-i18n="engraving"></span></div>' +
-              '</div>' +
-            '</div>' +
+        '<section id="ml-home" class="ml-view ml-home" aria-labelledby="ml-home-title"></section>' +
+        '<section id="ml-category" class="ml-view ml-category" hidden></section>' +
+        '<section id="ml-song" class="ml-view ml-song" hidden>' +
+          '<div class="ml-topbar">' +
+            '<a id="ml-song-back" class="ml-back" href="#/"></a>' +
+            '<span id="ml-song-crumb" class="ml-crumb"></span>' +
           '</div>' +
-          '<footer class="ml-transport">' +
-            '<button type="button" id="ml-play" class="ml-play"><span id="ml-play-icon" aria-hidden="true">▶</span><span id="ml-play-label"></span></button>' +
-            '<button type="button" id="ml-restart" class="ml-restart" aria-label="Restart">↺</button>' +
-            '<span id="ml-time-cur" class="ml-time">0:00</span>' +
-            '<input type="range" id="ml-seek" class="ml-seek" min="0" max="1000" step="1" value="0" aria-label="Seek">' +
-            '<span id="ml-time-dur" class="ml-time">0:00</span>' +
-            '<div class="ml-links"><a id="ml-pdf" download></a><a id="ml-midi" download></a><a id="ml-source" target="_blank" rel="noopener noreferrer"></a></div>' +
-          '</footer>' +
-        '</div>' +
-      '</section>';
+          '<header class="ml-song-info">' +
+            '<p class="ml-kicker" data-ml-i18n="songKicker"></p>' +
+            '<h1 id="ml-song-title" class="ml-song-title"></h1>' +
+            '<p id="ml-song-subtitle" class="ml-song-subtitle"></p>' +
+            '<div id="ml-song-meta" class="ml-song-meta"></div>' +
+            '<div id="ml-song-links" class="ml-song-links"></div>' +
+          '</header>' +
+          '<section class="ml-console" aria-label="Playback">' +
+            '<button id="ml-play" class="ml-play" type="button" disabled>' +
+              '<span id="ml-play-icon" class="ml-play-icon" aria-hidden="true">▶</span>' +
+              '<span id="ml-play-label"></span>' +
+            '</button>' +
+            '<button id="ml-restart" class="ml-restart" type="button">' +
+              '<span aria-hidden="true">↺</span><span data-ml-i18n="restart"></span>' +
+            '</button>' +
+            '<div class="ml-timeline">' +
+              '<span id="ml-time-cur" class="ml-time">0:00</span>' +
+              '<input id="ml-seek" class="ml-seek" type="range" min="0" max="1000" step="1" value="0" disabled>' +
+              '<span id="ml-time-dur" class="ml-time">0:00</span>' +
+            '</div>' +
+            '<span id="ml-sample-status" class="ml-sample-status" role="status"></span>' +
+          '</section>' +
+          '<section class="ml-sheet-section" aria-labelledby="ml-sheet-heading">' +
+            '<div class="ml-sheet-head">' +
+              '<h2 id="ml-sheet-heading" class="ml-sheet-heading" data-ml-i18n="scoreLabel"></h2>' +
+              '<span id="ml-now-notes" class="ml-now-notes"></span>' +
+            '</div>' +
+            '<div class="ml-sheet-wrap">' +
+              '<div id="ml-sheet-loading" class="ml-sheet-loading" role="status">' +
+                '<span class="ml-sheet-spinner" aria-hidden="true"></span>' +
+                '<span class="ml-sheet-loading-text" data-ml-i18n="engraving"></span>' +
+              '</div>' +
+              '<div id="ml-sheet" class="ml-sheet" role="img"></div>' +
+            '</div>' +
+          '</section>' +
+        '</section>' +
+        '<footer class="ml-foot"><p id="ml-credit" class="ml-credit"></p></footer>' +
+      '</div>';
+    cacheEls();
+    applyStaticLanguage();
   }
 
   function cacheEls() {
-    els.tracks = document.getElementById("ml-tracks");
-    els.count = document.getElementById("ml-count");
-    els.credit = root.querySelector(".ml-credit");
-    els.scoreView = document.getElementById("ml-scoreview");
-    els.back = document.getElementById("ml-back");
-    els.scoreTitle = document.getElementById("ml-score-title");
-    els.scoreSub = document.getElementById("ml-score-sub");
-    els.scoreTags = document.getElementById("ml-score-tags");
-    els.sheet = document.getElementById("ml-sheet");
-    els.sheetScroll = document.getElementById("ml-sheet-scroll");
-    els.sheetLoading = document.getElementById("ml-sheet-loading");
-    els.sampleStatus = document.getElementById("ml-sample-status");
-    els.nowNotes = document.getElementById("ml-now-notes");
+    els.home = document.getElementById("ml-home");
+    els.category = document.getElementById("ml-category");
+    els.song = document.getElementById("ml-song");
+    els.songBack = document.getElementById("ml-song-back");
+    els.songCrumb = document.getElementById("ml-song-crumb");
+    els.songTitle = document.getElementById("ml-song-title");
+    els.songSubtitle = document.getElementById("ml-song-subtitle");
+    els.songMeta = document.getElementById("ml-song-meta");
+    els.songLinks = document.getElementById("ml-song-links");
     els.play = document.getElementById("ml-play");
     els.playIcon = document.getElementById("ml-play-icon");
     els.playLabel = document.getElementById("ml-play-label");
     els.restart = document.getElementById("ml-restart");
     els.timeCur = document.getElementById("ml-time-cur");
-    els.timeDur = document.getElementById("ml-time-dur");
     els.seek = document.getElementById("ml-seek");
-    els.pdf = document.getElementById("ml-pdf");
-    els.midi = document.getElementById("ml-midi");
-    els.source = document.getElementById("ml-source");
+    els.timeDur = document.getElementById("ml-time-dur");
+    els.sampleStatus = document.getElementById("ml-sample-status");
+    els.nowNotes = document.getElementById("ml-now-notes");
+    els.sheet = document.getElementById("ml-sheet");
+    els.sheetLoading = document.getElementById("ml-sheet-loading");
+    els.sheetLoadingText = els.sheetLoading.querySelector(".ml-sheet-loading-text");
+    els.credit = document.getElementById("ml-credit");
   }
 
   function applyStaticLanguage() {
-    root.dataset.mlLang = state.lang;
-    els.scoreView.dataset.mlLang = state.lang;
-    var nodes = root.querySelectorAll("[data-ml-i18n]");
-    for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-ml-i18n"));
-    var scoreNodes = els.scoreView.querySelectorAll("[data-ml-i18n]");
-    for (var si = 0; si < scoreNodes.length; si++) scoreNodes[si].textContent = t(scoreNodes[si].getAttribute("data-ml-i18n"));
-    document.title = t("pageTitle") + " · ALIST";
-    els.back.textContent = "← " + t("back");
-    els.restart.setAttribute("aria-label", t("restart"));
-    els.seek.setAttribute("aria-label", t("play"));
-    els.sheet.setAttribute("aria-label", t("scoreAria"));
-    els.credit.textContent = t("credit");
-    root.querySelector(".ml-credit").textContent = t("credit");
-    updatePlayLabel();
-    updateSampleStatus();
-    updateScoreHeader();
-    updateTransport();
+    if (!root) return;
+    root.querySelectorAll("[data-ml-i18n]").forEach(function (node) {
+      node.textContent = t(node.getAttribute("data-ml-i18n"));
+    });
+    els.seek.setAttribute("aria-label", t("seekAria"));
+    els.restart.title = t("restart");
+    applyCredit();
+  }
+
+  function applyCredit() {
+    if (!els.credit) return;
+    if (!state.catalog || !state.catalog.credit) {
+      els.credit.textContent = "";
+      return;
+    }
+    els.credit.textContent = localized(state.catalog.credit);
   }
 
   function coverSvg(track, index) {
-    var a = track.accent || "#8a1f26";
+    var a = track.accent || "#33255f";
     var b = track.accent2 || "#f0c568";
-    var gid = "ml-cover-grad-" + index;
-    var rid = "ml-cover-glow-" + index;
+    var seq = ++state.coverSeq;
+    var gid = "ml-cover-grad-" + seq + "-" + index;
+    var rid = "ml-cover-glow-" + seq + "-" + index;
     var motif = track.motif || "bell";
     var inner = "";
     if (motif === "bell") {
@@ -264,15 +299,7 @@
         '<rect x="104" y="148" width="38" height="32" fill="#fff" opacity=".82"/><rect x="147" y="158" width="28" height="22" fill="#fff" opacity=".55"/>' +
         '<path d="M104 148l19-15 19 15M147 158l14-11 14 11" fill="none" stroke="#fff" stroke-width="4" opacity=".7"/>' +
         '<path d="M48 130l6 14 15 2-11 9 4 15-14-8-13 8 4-15-11-9 15-2z" fill="#fff" opacity=".8"/>';
-    } else if (motif === "moon") {
-      inner =
-        '<circle cx="168" cy="120" r="74" fill="' + b + '"/>' +
-        '<circle cx="198" cy="98" r="70" fill="' + a + '"/>' +
-        '<path d="M30 236c54-28 96-27 137-4 36 20 83 13 123-12v56H30z" fill="#fff" opacity=".82"/>' +
-        '<path d="M215 220c13-33 30-33 43 0z" fill="#fff" opacity=".7"/>' +
-        '<path d="M92 58l5 12 13 1-10 8 3 13-11-8-12 8 4-13-10-8 13-1z" fill="#fff" opacity=".9"/>' +
-        '<circle cx="256" cy="174" r="4" fill="#fff" opacity=".7"/><circle cx="48" cy="108" r="3" fill="#fff" opacity=".6"/>';
-    } else if (motif === "bells") {
+    } else {
       inner =
         '<path d="M100 0v62M160 0v42M220 0v62" stroke="' + b + '" stroke-width="5" opacity=".8"/>' +
         '<path d="M100 58c-28 0-43 22-43 52v20l-15 20h116l-15-20v-20c0-30-15-52-43-52z" fill="' + b + '"/>' +
@@ -280,133 +307,297 @@
         '<path d="M220 58c-28 0-43 22-43 52v20l-15 20h116l-15-20v-20c0-30-15-52-43-52z" fill="' + b + '"/>' +
         '<circle cx="100" cy="164" r="10" fill="' + b + '"/><circle cx="220" cy="164" r="10" fill="' + b + '"/>' +
         '<path d="M72 215l8 18 19 2-14 12 4 18-17-10-17 10 4-18-14-12 19-2z" fill="#fff" opacity=".75"/>';
-    } else if (motif === "star") {
-      inner =
-        '<path d="M160 44l18 44 47-18-18 46 44 18-44 18 18 46-47-18-18 46-18-46-47 18 18-46-44-18 44-18-18-46 47 18z" fill="' + b + '"/>' +
-        '<circle cx="160" cy="140" r="28" fill="#fff" opacity=".28"/>' +
-        '<path d="M18 252c42-24 84-24 126-4 46 22 96 21 158-9v57H18z" fill="#fff" opacity=".75"/>' +
-        '<circle cx="63" cy="68" r="4" fill="#fff" opacity=".8"/><circle cx="261" cy="84" r="5" fill="#fff" opacity=".7"/><circle cx="260" cy="198" r="3" fill="#fff" opacity=".7"/>';
-    } else {
-      inner =
-        '<path d="M58 168c42-64 90-78 122-42 28-42 82-30 94 12-8 38-42 62-82 54-18 40-64 56-104 38-26-12-42-34-30-62z" fill="' + b + '" opacity=".92"/>' +
-        '<path d="M160 85c-22 30-32 66-25 98 11 4 23 4 35-1 11-33 7-67-10-97z" fill="' + a + '"/>' +
-        '<circle cx="117" cy="176" r="13" fill="#b72a2f"/><circle cx="147" cy="195" r="10" fill="#b72a2f"/><circle cx="217" cy="154" r="11" fill="#b72a2f"/>' +
-        '<path d="M74 208c34 18 75 21 112 6" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".65"/>' +
-        '<path d="M250 82l6 14 15 2-11 9 4 15-14-8-13 8 4-15-11-9 15-2z" fill="#fff" opacity=".75"/>';
     }
     var lines = "";
-    for (var i = 0; i < 5; i++) lines += '<line x1="20" y1="' + (38 + i * 16) + '" x2="300" y2="' + (38 + i * 16) + '" stroke="#fff" stroke-width="1.5" opacity=".13"/>';
+    for (var i = 0; i < 5; i++) {
+      lines += '<line x1="20" y1="' + (38 + i * 16) + '" x2="300" y2="' + (38 + i * 16) + '" stroke="#fff" stroke-width="1.5" opacity=".13"/>';
+    }
     return (
       '<svg viewBox="0 0 320 320" aria-hidden="true" focusable="false">' +
-      '<defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="' + a + '"/><stop offset="1" stop-color="#0e1713"/></linearGradient>' +
-      '<radialGradient id="' + rid + '" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="' + b + '" stop-opacity=".9"/><stop offset="1" stop-color="' + b + '" stop-opacity="0"/></radialGradient></defs>' +
-      '<rect width="320" height="320" fill="url(#' + gid + ')"/>' +
-      '<circle cx="160" cy="160" r="150" fill="url(#' + rid + ')" opacity=".28"/>' +
+      '<defs>' +
+        '<linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1">' +
+          '<stop offset="0" stop-color="' + a + '"/><stop offset=".55" stop-color="' + a + '" stop-opacity=".68"/>' +
+          '<stop offset="1" stop-color="#11101e"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="' + rid + '" cx="50%" cy="50%" r="50%">' +
+          '<stop offset="0" stop-color="' + b + '" stop-opacity=".9"/><stop offset="1" stop-color="' + b + '" stop-opacity="0"/>' +
+        '</radialGradient>' +
+      '</defs>' +
+      '<rect width="320" height="320" rx="42" fill="url(#' + gid + ')"/>' +
+      '<circle cx="160" cy="160" r="150" fill="url(#' + rid + ')" opacity=".26"/>' +
       '<g>' + lines + '</g>' + inner +
-      '<rect x="0" y="0" width="320" height="320" fill="none" stroke="rgba(255,255,255,.18)" stroke-width="2"/>' +
-      "</svg>"
+      '<rect x="1" y="1" width="318" height="318" rx="41" fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/>' +
+      '</svg>'
     );
   }
 
-  function getTitle(track) {
-    return (track.title && (track.title[state.lang] || track.title.zh || track.title.en)) || track.id;
+  function selectRow(row) {
+    var list = row.parentNode ? row.parentNode.querySelectorAll(".ml-song-row") : [];
+    for (var i = 0; i < list.length; i++) list[i].classList.toggle("is-selected", list[i] === row);
   }
 
-  function getSubtitle(track) {
-    return (track.subtitle && (track.subtitle[state.lang] || track.subtitle.zh || track.subtitle.en)) || "";
-  }
-
-  function getDifficulty(track) {
-    return (track.difficulty && (track.difficulty[state.lang] || track.difficulty.zh || track.difficulty.en)) || "";
-  }
-
-  function renderCards() {
-    if (!state.catalog) return;
-    els.tracks.innerHTML = "";
-    state.cards = {};
-    state.catalog.tracks.forEach(function (track, index) {
-      var button = el("button", "ml-track");
-      button.type = "button";
-      button.setAttribute("role", "listitem");
-      button.style.setProperty("--ml-accent", track.accent || "#8a1f26");
-      button.style.setProperty("--ml-accent-2", track.accent2 || "#f0c568");
-      var cover = el("span", "ml-cover");
-      cover.innerHTML = coverSvg(track, index);
-      button.appendChild(cover);
-
-      var badge = el("span", "ml-track-level", "Lv." + (track.level || 1));
-      button.appendChild(badge);
-
-      var body = el("span", "ml-track-body");
-      body.appendChild(el("span", "ml-track-title", getTitle(track)));
-      body.appendChild(el("span", "ml-track-sub", getSubtitle(track)));
-      var meta = el("span", "ml-track-meta");
-      var diff = el("span", "ml-track-diff", getDifficulty(track));
-      var facts = el("span", "ml-track-facts", "—");
-      meta.appendChild(diff);
-      meta.appendChild(facts);
-      body.appendChild(meta);
-      body.appendChild(el("span", "ml-track-open", t("open") + " ↦"));
-      button.appendChild(body);
-      button.addEventListener("click", function () { openScore(track); });
-      els.tracks.appendChild(button);
-      state.cards[track.id] = { button: button, facts: facts };
-      var parsed = state.parsed[track.id];
-      if (parsed) updateCardFacts(track.id, parsed);
+  function renderHomeView() {
+    els.home.hidden = false;
+    els.home.innerHTML =
+      '<header class="ml-home-head">' +
+        '<p class="ml-home-mark" aria-hidden="true"><span></span><span></span><span></span><span></span><span></span></p>' +
+        '<h1 id="ml-home-title" class="ml-home-title" data-ml-i18n="pageTitle"></h1>' +
+        '<p class="ml-lead" data-ml-i18n="lead"></p>' +
+      '</header>' +
+      '<div id="ml-categories" class="ml-categories"></div>';
+    applyStaticLanguage();
+    var wrap = document.getElementById("ml-categories");
+    if (!state.categories.length) {
+      wrap.appendChild(el("p", "ml-empty", t("empty")));
+      return;
+    }
+    state.categories.forEach(function (category) {
+      var card = el("a", "ml-category-card");
+      card.href = "#/category/" + encodeURIComponent(category.id);
+      var firstTrack = (category.tracks && category.tracks[0]) || {};
+      card.style.setProperty("--cat-a", firstTrack.accent || "#33255f");
+      card.style.setProperty("--cat-b", firstTrack.accent2 || "#8b5cf6");
+      var art = el("span", "ml-cat-art");
+      art.setAttribute("aria-hidden", "true");
+      (category.tracks || []).slice(0, 3).forEach(function (track, index) {
+        var disc = el("span", "ml-cat-disc ml-cat-disc--" + index);
+        disc.innerHTML = coverSvg(track, "cat-" + category.id + "-" + index);
+        art.appendChild(disc);
+      });
+      var copy = el("span", "ml-cat-copy");
+      var meta = el("span", "ml-cat-meta");
+      meta.appendChild(el("span", "ml-cat-kind", t("categoryLabel")));
+      meta.appendChild(el("span", "ml-cat-count", t("trackCount", { n: (category.tracks || []).length })));
+      copy.appendChild(meta);
+      copy.appendChild(el("h2", "ml-cat-title", getCategoryTitle(category)));
+      copy.appendChild(el("span", "ml-cat-sub", localized(category.subtitle)));
+      copy.appendChild(el("span", "ml-cat-desc", localized(category.description)));
+      var action = el("span", "ml-cat-action", t("openCategory"));
+      action.appendChild(el("span", "ml-cat-action-arrow", "↗"));
+      action.setAttribute("aria-hidden", "true");
+      copy.appendChild(action);
+      card.appendChild(art);
+      card.appendChild(copy);
+      wrap.appendChild(card);
     });
-    els.count.textContent = t("count", { n: state.catalog.tracks.length });
   }
 
-  function updateCardFacts(id, parsed) {
-    var card = state.cards[id];
-    if (!card) return;
-    var bpm = parsed.tempos && parsed.tempos[0] ? Math.round(60000000 / parsed.tempos[0].us) : 0;
-    card.facts.textContent = formatTime(parsed.duration) + " · " + bpm + " BPM · " + parsed.notes.length + " ♪";
-  }
+  function renderCategoryView(category) {
+    els.category.hidden = false;
+    els.category.innerHTML = "";
+    var top = el("div", "ml-topbar");
+    var back = el("a", "ml-back", "← " + t("backHome"));
+    back.href = "#/";
+    top.appendChild(back);
+    top.appendChild(el("span", "ml-crumb", t("pageTitle") + " / " + getCategoryTitle(category)));
+    els.category.appendChild(top);
 
-  function parseAllTracks() {
-    var tracks = state.catalog.tracks;
-    tracks.forEach(function (track) {
-      AlistMidi.load(track.midi).then(function (parsed) {
-        state.parsed[track.id] = parsed;
-        updateCardFacts(track.id, parsed);
+    var head = el("header", "ml-cat-head");
+    var meta = el("p", "ml-cat-meta");
+    meta.appendChild(el("span", "ml-cat-kind", t("categoryLabel")));
+    meta.appendChild(el("span", "ml-cat-count", t("trackCount", { n: (category.tracks || []).length })));
+    head.appendChild(meta);
+    head.appendChild(el("h1", "ml-category-title", getCategoryTitle(category)));
+    head.appendChild(el("p", "ml-cat-sub", localized(category.subtitle)));
+    head.appendChild(el("p", "ml-cat-desc", localized(category.description)));
+    els.category.appendChild(head);
+
+    var list = el("div", "ml-song-list");
+    els.category.appendChild(list);
+    var rows = [];
+    (category.tracks || []).forEach(function (track, index) {
+      var row = el("a", "ml-song-row");
+      row.href = "#/song/" + encodeURIComponent(track.id);
+      row.style.setProperty("--row-a", track.accent || "#33255f");
+      row.style.setProperty("--row-b", track.accent2 || "#8b5cf6");
+      row.appendChild(el("span", "ml-row-index", String(index + 1).padStart(2, "0")));
+      var art = el("span", "ml-row-art");
+      art.setAttribute("aria-hidden", "true");
+      art.innerHTML = coverSvg(track, "row-" + category.id + "-" + index);
+      row.appendChild(art);
+      var main = el("span", "ml-row-main");
+      main.appendChild(el("span", "ml-row-title", getTitle(track)));
+      main.appendChild(el("span", "ml-row-sub", getSubtitle(track)));
+      row.appendChild(main);
+      var facts = el("span", "ml-row-facts");
+      facts.textContent = "…";
+      row.appendChild(facts);
+      var open = el("span", "ml-row-open");
+      open.setAttribute("aria-hidden", "true");
+      open.textContent = "→";
+      row.appendChild(open);
+      row.addEventListener("pointerenter", function () { selectRow(row); });
+      row.addEventListener("pointerdown", function () { selectRow(row); });
+      row.addEventListener("focus", function () { selectRow(row); });
+      list.appendChild(row);
+      rows.push({ row: row, facts: facts, track: track });
+    });
+    if (rows.length) selectRow(rows[0].row);
+
+    rows.forEach(function (entry) {
+      loadTrack(entry.track).then(function (info) {
+        if (!els.category.contains(entry.row)) return;
+        entry.facts.textContent = [
+          formatTime(info.duration),
+          bpmOf(info) ? bpmOf(info) + " " + t("bpmUnit") : "",
+          info.notes.length + " " + (state.lang === "en" ? "notes" : "音符")
+        ].filter(Boolean).join("  ·  ");
       }).catch(function () {
-        var card = state.cards[track.id];
-        if (card) card.facts.textContent = "—";
+        entry.facts.textContent = "";
       });
     });
   }
 
-  function applyScoreHeader(track) {
-    els.scoreTitle.textContent = getTitle(track);
-    els.scoreSub.textContent = getSubtitle(track);
-    els.pdf.href = track.pdf || "#";
-    els.pdf.download = track.pdf ? track.pdf.split("/").pop() : "";
-    els.midi.href = track.midi;
-    els.midi.download = track.midi.split("/").pop();
-    els.source.href = track.source || "#";
-    var parsed = state.parsed[track.id];
-    var tags = [];
-    tags.push({ text: getDifficulty(track), cls: "ml-tag ml-tag--level" });
-    tags.push({ text: t("level", { n: track.level || 1 }), cls: "ml-tag" });
-    if (parsed) {
-      var bpm = parsed.tempos && parsed.tempos[0] ? Math.round(60000000 / parsed.tempos[0].us) : 0;
-      tags.push({ text: bpm + " BPM", cls: "ml-tag" });
-      tags.push({ text: formatTime(parsed.duration), cls: "ml-tag" });
-    }
-    els.scoreTags.innerHTML = "";
-    tags.forEach(function (item) {
-      var tag = el("span", item.cls, item.text);
-      els.scoreTags.appendChild(tag);
+  function loadTrack(track) {
+    if (state.parsed[track.id]) return Promise.resolve(state.parsed[track.id]);
+    if (state.parsing[track.id]) return state.parsing[track.id];
+    if (!window.AlistMidi || !window.AlistMidi.load) return Promise.reject(new Error("MIDI engine missing"));
+    state.parsing[track.id] = window.AlistMidi.load(track.midi).then(function (info) {
+      state.parsed[track.id] = info;
+      delete state.parsing[track.id];
+      return info;
+    }).catch(function (error) {
+      delete state.parsing[track.id];
+      throw error;
     });
-    els.pdf.textContent = "↓ " + t("pdfDownload");
-    els.midi.textContent = "↓ " + t("midiDownload");
-    els.source.textContent = t("sourceLink") + " ↗";
+    return state.parsing[track.id];
   }
 
-  function updateScoreHeader() {
-    if (!state.selected) return;
-    applyScoreHeader(state.selected);
+  function clearSongView() {
+    state.track = null;
+    state.trackInfo = null;
+    state.playing = false;
+    state.lastAutoMeasure = -1;
+    state.litIds = {};
+    state.noteModels = [];
+    els.songTitle.textContent = "";
+    els.songSubtitle.textContent = "";
+    els.songMeta.innerHTML = "";
+    els.songLinks.innerHTML = "";
+    els.nowNotes.textContent = "";
+    els.sheet.innerHTML = "";
+    els.sheetLoading.hidden = true;
+    els.play.disabled = true;
+    els.seek.disabled = true;
+    els.seek.value = "0";
+    els.timeCur.textContent = "0:00";
+    els.timeDur.textContent = "0:00";
+    updatePlayLabel();
+  }
+
+  function stopCurrentSong() {
+    if (state.rafId) cancelAnimationFrame(state.rafId);
+    state.rafId = 0;
+    if (state.controller) {
+      try { state.controller.stop(); } catch (error) {}
+      try { state.controller.destroy(); } catch (error) {}
+      state.controller = null;
+    }
+    state.routeToken++;
+    state.renderToken++;
+    clearSongView();
+  }
+
+  function songMetaChips(info) {
+    var chips = [];
+    chips.push(formatTime(info.duration));
+    if (bpmOf(info)) chips.push(bpmOf(info) + " " + t("bpmUnit"));
+    chips.push(info.notes.length + (state.lang === "en" ? " notes" : " 个音符"));
+    chips.push(info.measures.length + (state.lang === "en" ? " bars" : " 小节"));
+    return chips;
+  }
+
+  function fillSongMeta(info) {
+    els.songMeta.innerHTML = "";
+    songMetaChips(info).forEach(function (label, index) {
+      var chip = el("span", index === 0 ? "ml-chip ml-chip--lead" : "ml-chip", label);
+      els.songMeta.appendChild(chip);
+    });
+  }
+
+  function fillSongLinks(track) {
+    els.songLinks.innerHTML = "";
+    function addLink(href, label, download, external) {
+      if (!href) return;
+      var link = el("a", "ml-link", label);
+      link.href = href;
+      if (download) link.setAttribute("download", download);
+      if (external) {
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+      }
+      els.songLinks.appendChild(link);
+    }
+    addLink(track.pdf, t("pdf"), track.pdf ? track.pdf.split("/").pop() : "", false);
+    addLink(track.midi, t("midi"), track.midi ? track.midi.split("/").pop() : "", true);
+    addLink(track.source, t("source"), null, true);
+  }
+
+  function renderSongView(track) {
+    var category = track._category || null;
+    els.songBack.href = category ? "#/category/" + encodeURIComponent(category.id) : "#/";
+    els.songBack.textContent = "← " + (category ? t("backCategory", { name: getCategoryTitle(category) }) : t("backHome"));
+    els.songCrumb.textContent = category ? t("pageTitle") + " / " + getCategoryTitle(category) : t("pageTitle");
+    els.songTitle.textContent = getTitle(track);
+    els.songSubtitle.textContent = getSubtitle(track);
+    fillSongLinks(track);
+    els.songMeta.innerHTML = "";
+    els.nowNotes.textContent = "";
+    els.sheet.innerHTML = "";
+    els.sheetLoading.hidden = false;
+    els.sheetLoadingText.textContent = t("engraving");
+    els.play.disabled = true;
+    els.seek.disabled = true;
+    els.seek.value = "0";
+    els.timeCur.textContent = "0:00";
+    els.timeDur.textContent = "0:00";
+    els.sampleStatus.classList.remove("is-error");
+    updateSampleStatus();
+    updatePlayLabel();
+    updateTransport();
+    if (state.samplesReady) updateSampleStatus();
+    else if (!state.samplesPromise) startPreload();
+  }
+
+  function startPreload() {
+    state.samplesFailed = false;
+    state.samplesProgress = 0;
+    state.samplesPromise = window.AlistMidi.preloadSamples(function (progress) {
+      state.samplesProgress = progress;
+      updateSampleStatus();
+    }).then(function () {
+      state.samplesReady = true;
+      state.samplesFailed = false;
+      updateSampleStatus();
+    }).catch(function () {
+      state.samplesFailed = true;
+      state.samplesPromise = null;
+      updateSampleStatus();
+    });
+    return state.samplesPromise;
+  }
+
+  function updateSampleStatus() {
+    if (!els.sampleStatus) return;
+    if (state.samplesFailed) {
+      els.sampleStatus.textContent = t("sampleFailed");
+      els.sampleStatus.classList.add("is-error");
+      return;
+    }
+    if (state.samplesReady) {
+      els.sampleStatus.textContent = t("prepared");
+      els.sampleStatus.classList.remove("is-error");
+      return;
+    }
+    els.sampleStatus.classList.remove("is-error");
+    els.sampleStatus.textContent = t("preparing", { percent: Math.round(state.samplesProgress * 100) });
+  }
+
+  function updatePlayLabel() {
+    if (!els.playIcon) return;
+    els.playIcon.textContent = state.playing ? "Ⅱ" : "▶";
+    setText(els.playLabel, state.playing ? t("pause") : t("play"));
+    els.play.setAttribute("aria-label", state.playing ? t("pauseAria") : t("playAria"));
   }
 
   function ensureVexFlow() {
@@ -423,7 +614,7 @@
       };
       script.onerror = function () {
         state.vexPromise = null;
-        reject(new Error("VexFlow failed to load"));
+        reject(new Error("VexFlow failed"));
       };
       document.head.appendChild(script);
     });
@@ -542,19 +733,26 @@
   }
 
   function renderSheet(trackInfo) {
-    if (!state.selected || (!trackInfo && !state.trackInfo)) return;
+    if (!els.sheet || !state.track || state.routeName !== "song" || !trackInfo) return;
     var token = ++state.renderToken;
+    var info = trackInfo;
     state.sheetRendered = false;
     state.lastAutoMeasure = -1;
     els.sheetLoading.hidden = false;
+    els.sheetLoadingText.textContent = t("engraving");
     els.sheet.innerHTML = "";
     ensureVexFlow().then(function (Vex) {
-      if (token !== state.renderToken) return;
-      var info = trackInfo || state.trackInfo;
-      var width = Math.max(320, Math.floor(els.sheetScroll.clientWidth) - 2);
-      var perSystem = width >= 1040 ? 4 : width >= 700 ? 3 : 2;
+      if (token !== state.renderToken || !els.sheet) return;
+      var width = Math.max(300, Math.floor(els.sheet.clientWidth));
+      var minMeasure = width < 700 ? 155 : 195;
+      var perSystem = Math.max(1, Math.floor(width / minMeasure));
       var model = buildSheetModel(info);
       var totalMeasures = model.measures.length;
+      if (!totalMeasures) {
+        els.sheetLoading.hidden = false;
+        els.sheetLoadingText.textContent = t("sheetFailed");
+        return;
+      }
       var systems = Math.ceil(totalMeasures / perSystem);
       var twoStaves = model.clefs.length > 1;
       var systemHeight = twoStaves ? 190 : 130;
@@ -564,12 +762,12 @@
       var renderer = new Vex.Renderer(els.sheet, Vex.Renderer.Backends.SVG);
       renderer.resize(width, height);
       var ctx = renderer.getContext();
-      if (ctx.setFillStyle) ctx.setFillStyle("#413025");
-      if (ctx.setStrokeStyle) ctx.setStrokeStyle("#413025");
+      var ink = getComputedStyle(els.sheet).color || "#f4f0ff";
+      if (ctx.setFillStyle) ctx.setFillStyle(ink);
+      if (ctx.setStrokeStyle) ctx.setStrokeStyle(ink);
       var noteIdCounter = 0;
       var noteModels = [];
       var measureEls = [];
-
       for (var system = 0; system < systems; system++) {
         var baseY = 18 + system * systemHeight;
         for (var column = 0; column < perSystem; column++) {
@@ -614,6 +812,7 @@
               });
               var noteId = "ml-vf-note-" + (++noteIdCounter);
               staveNote.setAttribute("id", noteId);
+              var avgMidi = item.notes.reduce(function (sum, note) { return sum + note.midi; }, 0) / item.notes.length;
               noteModels.push({
                 id: noteId,
                 startTime: item.startTime,
@@ -622,7 +821,8 @@
                 names: item.notes.map(function (note) {
                   var names = ["C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B"];
                   return names[note.midi % 12] + (Math.floor(note.midi / 12) - 1);
-                })
+                }),
+                hue: Math.round((avgMidi * 41 + 28) % 360)
               });
               return staveNote;
             });
@@ -641,21 +841,20 @@
           }
         }
       }
-
       state.noteModels = noteModels;
       state.litIds = {};
       noteModels.forEach(function (item) {
         item.el = document.getElementById("vf-" + item.id) || document.getElementById(item.id);
+        if (item.el) item.el.style.setProperty("--ml-lit-color", "hsl(" + item.hue + " 96% 67%)");
       });
       state.sheetRendered = true;
       state.sheetWidth = width;
-      state.sheetInfo = info;
       els.sheetLoading.hidden = true;
       els.sheet.setAttribute("aria-label", t("scoreAria"));
-    }).catch(function (error) {
+    }).catch(function () {
       if (token !== state.renderToken) return;
-      els.sheetLoading.hidden = true;
-      els.nowNotes.textContent = t("sheetFailed");
+      els.sheetLoading.hidden = false;
+      els.sheetLoadingText.textContent = t("sheetFailed");
     });
   }
 
@@ -664,7 +863,8 @@
       state.controller.destroy();
       state.controller = null;
     }
-    state.controller = AlistMidi.createController(state.trackInfo, {
+    if (!state.trackInfo) return;
+    state.controller = window.AlistMidi.createController(state.trackInfo, {
       onState: function () {
         state.playing = state.controller ? state.controller.isPlaying() : false;
         updateTransport();
@@ -677,68 +877,11 @@
       }
     });
     els.timeDur.textContent = formatTime(state.trackInfo.duration);
+    els.timeCur.textContent = "0:00";
+    els.seek.value = "0";
+    els.seek.disabled = false;
+    els.play.disabled = false;
     els.sheetLoading.hidden = true;
-  }
-
-  function ensureSamples() {
-    if (state.samplesReady) return Promise.resolve();
-    if (!state.samplesPromise) {
-      state.samplesPromise = AlistMidi.preloadSamples(function (progress) {
-        state.samplesProgress = progress;
-        updateSampleStatus();
-      }).then(function () {
-        state.samplesReady = true;
-        updateSampleStatus();
-      }).catch(function () {
-        state.samplesFailed = true;
-        updateSampleStatus();
-        throw new Error("samples");
-      });
-    }
-    return state.samplesPromise;
-  }
-
-  function startPreload() {
-    if (state.samplesPromise && !state.samplesReady && !state.samplesFailed) return state.samplesPromise;
-    state.samplesFailed = false;
-    state.samplesReady = false;
-    state.samplesProgress = 0;
-    state.samplesPromise = AlistMidi.preloadSamples(function (progress) {
-      state.samplesProgress = progress;
-      updateSampleStatus();
-    }).then(function () {
-      state.samplesReady = true;
-      state.samplesFailed = false;
-      updateSampleStatus();
-    }).catch(function () {
-      state.samplesFailed = true;
-      state.samplesPromise = null;
-      updateSampleStatus();
-    });
-    return state.samplesPromise;
-  }
-
-  function updateSampleStatus() {
-    if (!els.sampleStatus) return;
-    if (state.samplesFailed) {
-      els.sampleStatus.textContent = t("sampleFailed");
-      els.sampleStatus.classList.add("is-error");
-      return;
-    }
-    if (state.samplesReady) {
-      els.sampleStatus.textContent = t("prepared");
-      els.sampleStatus.classList.remove("is-error");
-      return;
-    }
-    els.sampleStatus.textContent = t("preparation", { percent: Math.round(state.samplesProgress * 100) });
-  }
-
-  function updatePlayLabel() {
-    if (!els.playIcon) return;
-    var paused = state.controller && !state.controller.isPlaying();
-    els.playIcon.textContent = state.playing ? "Ⅱ" : "▶";
-    els.playLabel.textContent = state.playing ? t("pause") : t("play");
-    els.play.setAttribute("aria-label", state.playing ? t("pauseAria") : t("playAria"));
   }
 
   function updateTransport() {
@@ -769,10 +912,8 @@
       });
       if (active.length) {
         var names = [];
-        active.forEach(function (model) {
-          names = names.concat(model.names || []);
-        });
-        activeNames = t("nowPlaying") + " · " + Array.from(new Set(names)).join(" ");
+        active.forEach(function (model) { names = names.concat(model.names || []); });
+        activeNames = t("nowPlaying") + "  " + Array.from(new Set(names)).join("  ");
       }
       var currentMeasure = active.length ? active[0].measureIndex : -1;
       if (currentMeasure >= 0 && currentMeasure !== state.lastAutoMeasure) {
@@ -780,9 +921,10 @@
         var target = active[0].el;
         if (target) {
           var rect = target.getBoundingClientRect();
-          var frame = els.sheetScroll.getBoundingClientRect();
-          var top = els.sheetScroll.scrollTop + (rect.top - frame.top) - frame.height * 0.42;
-          els.sheetScroll.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+          if (rect.top < 118 || rect.bottom > window.innerHeight - 130) {
+            var top = window.scrollY + rect.top - Math.min(window.innerHeight * 0.28, 230);
+            window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
+          }
         }
       }
     } else if (Object.keys(state.litIds).length) {
@@ -794,79 +936,17 @@
     setText(els.nowNotes, activeNames);
   }
 
-  function scoreLoop() {
-    if (!state.scoreOpen) return;
-    updateTransport();
-    state.rafId = requestAnimationFrame(scoreLoop);
-  }
-
-  function openScore(track) {
-    if (state.scoreOpen) return;
-    state.selected = track;
-    state.scoreOpen = true;
-    state.trackInfo = state.parsed[track.id] || null;
-    state.playing = false;
-    els.scoreView.hidden = false;
-    document.documentElement.classList.add("ml-score-open");
-    root.classList.add("ml-score-active");
-    els.sheetLoading.hidden = false;
-    els.sheet.innerHTML = "";
-    state.lastAutoMeasure = -1;
-    state.sheetRendered = false;
-    if (!state.trackInfo) {
-      AlistMidi.load(track.midi).then(function (parsed) {
-        state.parsed[track.id] = parsed;
-        state.trackInfo = parsed;
-        applyScoreHeader(track);
-        recreateController();
-        renderSheet(parsed);
-      }).catch(function () {
-        els.sheetLoading.hidden = true;
-        els.nowNotes.textContent = t("loadError");
-      });
-    } else {
-      applyScoreHeader(track);
-      recreateController();
-    }
-    ensureVexFlow().then(function () {
-      if (state.scoreOpen && state.selected === track) {
-        applyScoreHeader(track);
-        renderSheet(state.trackInfo);
+  function startScoreLoop() {
+    if (state.rafId) return;
+    function frame() {
+      if (state.routeName !== "song") {
+        state.rafId = 0;
+        return;
       }
-    }).catch(function () {
-      els.sheetLoading.hidden = true;
-      els.nowNotes.textContent = t("sheetFailed");
-    });
-    if (!state.samplesPromise) startPreload();
-    updatePlayLabel();
-    updateTransport();
-    els.back.focus({ preventScroll: true });
-    if (!state.rafId) scoreLoop();
-    els.sheetScroll.scrollTop = 0;
-  }
-
-  function closeScore() {
-    if (!state.scoreOpen) return;
-    if (state.controller) {
-      state.controller.stop();
-      state.controller.destroy();
-      state.controller = null;
+      updateTransport();
+      state.rafId = requestAnimationFrame(frame);
     }
-    state.playing = false;
-    state.scoreOpen = false;
-    cancelAnimationFrame(state.rafId);
-    state.rafId = 0;
-    els.scoreView.hidden = true;
-    document.documentElement.classList.remove("ml-score-open");
-    root.classList.remove("ml-score-active");
-    state.noteModels.forEach(function (model) {
-      if (model.el) model.el.classList.remove("is-lit");
-    });
-    state.litIds = {};
-    els.sheet.scrollTop = 0;
-    var selectedId = state.selected && state.selected.id;
-    var previousCard = selectedId && state.cards[selectedId] ? state.cards[selectedId].button : null;
-    if (previousCard) previousCard.focus({ preventScroll: true });
+    state.rafId = requestAnimationFrame(frame);
   }
 
   function togglePlay() {
@@ -882,7 +962,7 @@
       if (state.samplesFailed || !state.samplesPromise) startPreload();
       updateSampleStatus();
     }
-    AlistMusicPause();
+    pauseGlobalMusic();
     state.controller.play().then(function () {
       state.samplesReady = true;
       state.samplesFailed = false;
@@ -897,7 +977,7 @@
     });
   }
 
-  function AlistMusicPause() {
+  function pauseGlobalMusic() {
     try {
       if (window.AlistMusic && window.AlistMusic.isPlaying && window.AlistMusic.isPlaying()) {
         if (window.AlistMusic.pause) window.AlistMusic.pause();
@@ -905,14 +985,82 @@
     } catch (error) {}
   }
 
+  function parseRoute() {
+    var raw = (window.location.hash || "").replace(/^#\/?/, "");
+    if (!raw) return { name: "home" };
+    var parts;
+    try { parts = raw.split("/").map(decodeURIComponent); } catch (error) { return { name: "home" }; }
+    if (parts[0] === "category" && parts[1]) {
+      var category = state.categories.find(function (item) { return item.id === parts[1]; });
+      if (category) return { name: "category", category: category };
+    }
+    if (parts[0] === "song" && parts[1]) {
+      var track = state.tracksById[parts[1]];
+      if (track) return { name: "song", track: track, category: track._category || null };
+    }
+    return { name: "home" };
+  }
+
+  function handleRoute() {
+    stopCurrentSong();
+    var route = parseRoute();
+    state.routeName = route.name;
+    state.routeCategory = route.category || null;
+    state.routeTrack = route.track || null;
+    els.home.hidden = route.name !== "home";
+    els.category.hidden = route.name !== "category";
+    els.song.hidden = route.name !== "song";
+    if (route.name === "home") {
+      renderHomeView();
+      document.title = t("pageTitle") + " · ALIST";
+      scrollPageToTop();
+      return;
+    }
+    if (route.name === "category") {
+      renderCategoryView(route.category);
+      document.title = getCategoryTitle(route.category) + " · " + t("pageTitle") + " · ALIST";
+      scrollPageToTop();
+      return;
+    }
+    state.track = route.track;
+    renderSongView(route.track);
+    document.title = getTitle(route.track) + " · " + t("pageTitle") + " · ALIST";
+    scrollPageToTop();
+    var token = state.routeToken;
+    loadTrack(route.track).then(function (info) {
+      if (token !== state.routeToken || state.routeName !== "song") return;
+      state.trackInfo = info;
+      fillSongMeta(info);
+      recreateController();
+      updateSampleStatus();
+      updatePlayLabel();
+      updateTransport();
+      renderSheet(info);
+      startScoreLoop();
+    }).catch(function () {
+      if (token !== state.routeToken) return;
+      els.sheetLoading.hidden = false;
+      els.sheetLoadingText.textContent = t("loadError");
+      els.songMeta.innerHTML = "";
+      els.play.disabled = true;
+    });
+  }
+
+  function refreshLanguage() {
+    state.lang = initialLang();
+    applyStaticLanguage();
+    if (!state.catalog) return;
+    handleRoute();
+  }
+
   function bindEvents() {
-    els.back.addEventListener("click", closeScore);
     els.play.addEventListener("click", togglePlay);
     els.restart.addEventListener("click", function () {
       if (!state.controller) return;
       state.playing = false;
       state.controller.stop();
       state.controller.seek(0);
+      state.lastAutoMeasure = -1;
       updatePlayLabel();
       updateTransport();
     });
@@ -923,27 +1071,19 @@
       state.lastAutoMeasure = -1;
       updateTransport();
     });
-    window.addEventListener("alist:lang", function () {
-      state.lang = initialLang();
-      applyStaticLanguage();
-      if (state.catalog) renderCards();
-      if (state.scoreOpen) renderSheet(state.trackInfo);
-    });
+    window.addEventListener("hashchange", handleRoute);
+    window.addEventListener("alist:lang", refreshLanguage);
     window.addEventListener("resize", function () {
-      if (!state.scoreOpen) return;
+      if (state.routeName !== "song" || !state.trackInfo) return;
       clearTimeout(state.resizeTimer);
       state.resizeTimer = setTimeout(function () {
-        if (!state.scoreOpen || !state.trackInfo) return;
-        var width = Math.max(320, Math.floor(els.sheetScroll.clientWidth) - 2);
+        if (state.routeName !== "song" || !state.trackInfo) return;
+        var width = Math.max(300, Math.floor(els.sheet.clientWidth));
         if (Math.abs(width - state.sheetWidth) > 12) renderSheet(state.trackInfo);
-      }, 260);
+      }, 240);
     });
     document.addEventListener("keydown", function (event) {
-      if (!state.scoreOpen) return;
-      if (event.key === "Escape") {
-        closeScore();
-        return;
-      }
+      if (state.routeName !== "song") return;
       if (event.key === " " && !/^(INPUT|TEXTAREA|BUTTON|A)$/i.test((event.target && event.target.tagName) || "")) {
         event.preventDefault();
         togglePlay();
@@ -959,19 +1099,22 @@
       })
       .then(function (data) {
         state.catalog = data;
-        renderCards();
-        parseAllTracks();
+        state.categories = (data.categories || []).filter(function (category) { return category && category.id; });
+        state.categories.forEach(function (category) {
+          (category.tracks || []).forEach(function (track) { track._category = category; });
+          (category.tracks || []).forEach(function (track) { state.tracksById[track.id] = track; });
+        });
+        applyCredit();
+        handleRoute();
       })
       .catch(function () {
-        els.tracks.appendChild(el("p", "ml-empty", t("loadError")));
+        els.home.hidden = false;
+        els.home.innerHTML = "";
+        els.home.appendChild(el("p", "ml-empty", t("loadError")));
       });
   }
 
   skeleton();
-  cacheEls();
-  document.body.appendChild(els.scoreView);
-  applyStaticLanguage();
   bindEvents();
   loadCatalog();
-  startPreload();
 })();

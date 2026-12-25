@@ -150,22 +150,66 @@
   }
 
   function drawMountains(buffer) {
-    var back = { color: hex("#334d66"), light: hex("#c4d9e8"), peaks: [[92, 62, 74], [245, 80, 48], [468, 72, 82], [578, 45, 36]], base: 350, seed: 41 };
-    var front = { color: hex("#28445a"), light: hex("#d3e4ef"), peaks: [[22, 52, 40], [166, 54, 34], [380, 68, 52], [532, 55, 48]], base: 387, seed: 77 };
+    var back = {
+      rock: hex("#314b66"),
+      rockDark: hex("#263e58"),
+      snowLight: hex("#f3fbff"),
+      snowMid: hex("#d3e8f6"),
+      snowShade: hex("#a9cae1"),
+      peaks: [[92, 62, 74], [245, 80, 48], [468, 72, 82], [578, 45, 36]],
+      base: 350,
+      seed: 41,
+      snowCover: 0.64
+    };
+    var front = {
+      rock: hex("#244057"),
+      rockDark: hex("#1b334a"),
+      snowLight: hex("#e3f3fc"),
+      snowMid: hex("#bfdbed"),
+      snowShade: hex("#94b9d2"),
+      peaks: [[22, 52, 40], [166, 54, 34], [380, 68, 52], [532, 55, 48]],
+      base: 387,
+      seed: 77,
+      snowCover: 0.56
+    };
     [back, front].forEach(function (range) {
       for (var x = 0; x < W; x += 2) {
         var ridge = ridgeHeight(x, range.peaks, range.base);
         ridge = Math.round(ridge / 2) * 2;
+        var faceHeight = Math.max(12, 432 - ridge);
+        var snowDepth = faceHeight * range.snowCover
+          + 11 * Math.sin(x * 0.075 + range.seed * 1.7)
+          + 13 * (hash(x >> 3, range.seed, 14) - 0.5);
         for (var y = ridge; y < 432; y += 1) {
           var depth = y - ridge;
-          var color = range.color;
-          if (y < 340 && depth < 4 + hash(x, y, range.seed) * 5 && range.peaks.some(function (p) { return Math.abs(x - p[0]) < p[1] * 0.64; })) {
-            color = range.light;
-          } else if (depth > 45) {
-            color = range.seed === 41 ? hex("#2b435a") : hex("#1d3549");
+          var color;
+          var edgeFade = Math.max(0, Math.min(1, (snowDepth - depth) / 9));
+          var grain = hash(x >> 1, y >> 1, range.seed + 3);
+          var snowGrain = hash(x, y, range.seed + 17);
+          var onSnow = depth < snowDepth - 1;
+          if (depth >= snowDepth - 7 && depth <= snowDepth + 5) {
+            onSnow = snowGrain < edgeFade;
+          }
+          if (onSnow) {
+            var slopeShade = hash(x >> 2, y >> 2, range.seed + 21);
+            var lowerShade = Math.max(0, Math.min(1, (depth / snowDepth - 0.58) * 1.7));
+            if (slopeShade < lowerShade * 0.55 + (1 - edgeFade) * 0.38) {
+              color = snowGrain > 0.46 ? range.snowShade : range.snowMid;
+            } else {
+              color = snowGrain > 0.42 ? range.snowLight : range.snowMid;
+            }
+            // A few exposed rock ribs cut through the snowfield.
+            if (hash(x >> 3, y >> 3, range.seed + 27) > 0.955 && depth > snowDepth * 0.36) {
+              color = range.rockDark;
+            }
+          } else {
+            color = depth > faceHeight * 0.58 ? range.rockDark : range.rock;
+            if (hash(x >> 1, y >> 2, range.seed + 29) > 0.88) {
+              color = [Math.min(255, range.rock[0] + 12), Math.min(255, range.rock[1] + 12), Math.min(255, range.rock[2] + 12)];
+            }
           }
           if (hash(x >> 1, y >> 1, range.seed + 3) > 0.87) {
-            var d = range.seed === 41 ? 13 : 9;
+            var d = range.seed === 41 ? 12 : 8;
             color = [Math.min(255, color[0] + d), Math.min(255, color[1] + d), Math.min(255, color[2] + d)];
           }
           put(buffer, x, y, color);
@@ -308,8 +352,53 @@
     }
   }
 
+  var TREE_TIERS = [
+    { top: 102, bottom: 214, startW: 18, endW: 118, base: ["#0b3d2c", "#104c36", "#155940"], seed: 12 },
+    { top: 188, bottom: 306, startW: 58, endW: 216, base: ["#0a3a2a", "#0f4a34", "#15573f"], seed: 22 },
+    { top: 278, bottom: 404, startW: 98, endW: 302, base: ["#0a3929", "#0e4832", "#14563d"], seed: 32 },
+    { top: 366, bottom: 492, startW: 142, endW: 366, base: ["#083425", "#0d4430", "#12513a"], seed: 42 }
+  ];
+
+  function treeWidthAt(tier, y) {
+    var p = Math.max(0, Math.min(1, (y - tier.top) / (tier.bottom - tier.top)));
+    return tier.startW + (tier.endW - tier.startW) * Math.pow(p, 0.92);
+  }
+
+  function buildOrnamentSlots() {
+    var slots = [];
+    var counts = [4, 12, 16, 18];
+    TREE_TIERS.forEach(function (tier, tierIndex) {
+      var count = counts[tierIndex] || 0;
+      var order = [-0.55, 0.48, -0.18, 0.65, 0.15, -0.68, 0.32, 0.0];
+      for (var i = 0; i < count; i++) {
+        var y = tier.top + (tier.bottom - tier.top) * (0.23 + 0.62 * ((i + 0.5) / count));
+        var half = treeWidthAt(tier, y) / 2;
+        var safeHalf = Math.max(2, half - 19);
+        var fraction = order[i % order.length] + (hash(i + tierIndex * 17, tier.seed, 83) - 0.5) * 0.12;
+        fraction = Math.max(-0.78, Math.min(0.78, fraction));
+        slots.push([Math.round(300 + fraction * safeHalf), Math.round(y)]);
+      }
+    });
+    return slots;
+  }
+
   function drawTree(buffer) {
-    // trunk with roots
+    function snowValue(x, y, seed) {
+      var cellX = 16;
+      var cellY = 7;
+      var xi = Math.floor(x / cellX);
+      var yi = Math.floor(y / cellY);
+      var fx = x / cellX - xi;
+      var fy = y / cellY - yi;
+      var ux = fx * fx * (3 - 2 * fx);
+      var uy = fy * fy * (3 - 2 * fy);
+      var a = hash(xi, yi, seed);
+      var b = hash(xi + 1, yi, seed);
+      var c = hash(xi, yi + 1, seed);
+      var d = hash(xi + 1, yi + 1, seed);
+      return (a * (1 - ux) + b * ux) * (1 - uy) + (c * (1 - ux) + d * ux) * uy;
+    }
+
     var trunk = hex("#573525");
     var trunkDark = hex("#3f281e");
     var trunkLight = hex("#76503a");
@@ -319,19 +408,16 @@
     rect(buffer, 280, 498, 40, 7, trunkDark);
     rect(buffer, 276, 504, 20, 4, trunkDark, 0.9);
     rect(buffer, 308, 504, 22, 4, trunkDark, 0.9);
-    var tiers = [
-      { top: 108, bottom: 214, startW: 18, endW: 118, base: ["#0b3d2c", "#104c36", "#155940"], seed: 12 },
-      { top: 188, bottom: 306, startW: 58, endW: 214, base: ["#0a3a2a", "#0f4a34", "#15573f"], seed: 22 },
-      { top: 278, bottom: 404, startW: 98, endW: 300, base: ["#0a3929", "#0e4832", "#14563d"], seed: 32 },
-      { top: 366, bottom: 492, startW: 142, endW: 366, base: ["#083425", "#0d4430", "#12513a"], seed: 42 }
-    ];
-    tiers.forEach(function (tier) {
+
+    TREE_TIERS.forEach(function (tier) {
       var rows = tier.bottom - tier.top;
       for (var row = 0; row < rows; row += 2) {
         var y = tier.top + row;
         var p = (row + 0.4) / rows;
-        var w = Math.round((tier.startW + (tier.endW - tier.startW) * Math.pow(p, 0.92)) / 2) * 2;
-        var x0 = Math.round(300 - w / 2);
+        var w = tier.startW + (tier.endW - tier.startW) * Math.pow(p, 0.92);
+        var edgeJitter = (hash(row >> 1, tier.seed + 5, 3) - 0.5) * 7;
+        w = Math.max(10, Math.round((w + edgeJitter) / 2) * 2);
+        var x0 = Math.round(300 - w / 2 + (hash(row >> 1, tier.seed + 8, 11) - 0.5) * 2);
         for (var x = x0; x < x0 + w; x++) {
           var rel = (x - x0) / Math.max(1, w - 1);
           var palette = rel < 0.18 ? tier.base[2] : rel < 0.58 ? tier.base[1] : rel < 0.84 ? tier.base[0] : "#072b20";
@@ -339,29 +425,29 @@
           var c = hex(palette);
           if (seedHash > 0.84) c = hex(rel < 0.3 ? "#227550" : rel < 0.62 ? "#186044" : "#0c3a2c");
           if (seedHash < 0.08) c = hex("#0a3326");
-          // snow sitting on the upper edges of each tier
-          if (row < 6 && rel > 0.12 && rel < 0.88) {
-            c = seedHash > 0.28 ? hex("#eaf5fd") : hex("#c8e1f1");
-          } else if (row >= 6 && row % 12 === 0) {
-            var snowChance = hash(x, y, tier.seed + 4);
-            var edgeDistance = Math.min(rel, 1 - rel);
-            if (snowChance > 0.62 && edgeDistance < 0.3) c = hex("#dbeef9");
-          } else if (row >= 6 && row < 12 && rel > 0.25 && rel < 0.72 && hash(x, y, tier.seed + 9) > 0.6) {
-            c = hex("#bfdbea");
+
+          // Snow grows as horizontal clusters across the whole crown. No row
+          // condition spans the tier, so the boundary between tiers never
+          // becomes a straight white belt.
+          var snowField = snowValue(x, y, tier.seed + 41);
+          var snowThreshold = 0.66 - (1 - p) * 0.06;
+          var snowy = snowField > snowThreshold;
+          if (Math.abs(snowField - snowThreshold) < 0.035) snowy = hash(x, y, tier.seed + 57) > 0.48;
+          if (row >= rows - 6) snowy = false;
+          if (snowy) {
+            var snowLightField = snowValue(x, y, tier.seed + 61);
+            c = snowLightField > 0.57 ? hex("#f5fcff") : snowLightField > 0.39 ? hex("#deeffa") : hex("#c1dcee");
           }
           put(buffer, x, y, c);
           put(buffer, x, y + 1, c);
         }
-        // little dark branch shadow at the bottom edge
-        if (row === rows - 2) {
-          for (var xs = x0 + 2; xs < x0 + w - 2; xs += 2) put(buffer, xs, y + 1, hex("#061f17"), 0.45);
-        }
       }
     });
-    // trunk visible below branches
+
+    // Trunk visible below the branches.
     rect(buffer, 288, 486, 24, 18, trunk);
     rect(buffer, 300, 486, 12, 18, trunkDark);
-    // warm fairy lights nested in the branches
+
     var lights = [
       [300, 128, "#fff0bb"], [276, 164, "#ffe08a"], [324, 178, "#ffd16f"], [300, 206, "#ffe9ad"],
       [254, 236, "#ffd06e"], [286, 250, "#ffe8a9"], [332, 258, "#ffe08a"], [362, 282, "#ffcf70"],
@@ -378,7 +464,7 @@
       put(buffer, light[0] - 1, light[1], [255, 236, 166], 0.3);
       put(buffer, light[0] + 2, light[1] + 1, [255, 220, 130], 0.25);
     });
-    // pixel star
+
     var gold = hex("#ffd36b");
     var goldLight = hex("#fff0b4");
     var goldDark = hex("#e7a72f");
@@ -431,21 +517,72 @@
   }
 
   function drawCreeper(buffer) {
-    var green = hex("#5ca746");
-    var greenDark = hex("#3c7d37");
-    var face = hex("#10251d");
-    rect(buffer, 454, 445, 29, 28, green);
-    rect(buffer, 470, 445, 13, 28, greenDark);
-    for (var i = 0; i < 26; i++) {
-      var x = 455 + Math.floor(hash(i, 9, 14) * 26);
-      var y = 447 + Math.floor(hash(i, 3, 19) * 23);
-      put(buffer, x, y, hash(i, 5, 4) > 0.5 ? hex("#6cb957") : hex("#4a923d"));
+    var green = hex("#5ea842");
+    var greenLight = hex("#72bb59");
+    var greenMid = hex("#4b963d");
+    var greenDark = hex("#377d36");
+    var greenDeep = hex("#28652e");
+    var face = hex("#0d2118");
+    var facePattern = [
+      "........",
+      "........",
+      ".##..##.",
+      ".##..##.",
+      "...##...",
+      "..####..",
+      "..####..",
+      "..#..#.."
+    ];
+    // Soft cast shadow.
+    for (var i = 0; i < 64; i++) {
+      put(buffer, 466 + i, 505 + Math.round(Math.sin(i / 7) * 2), hex("#80a9c6"), 0.35);
     }
-    rect(buffer, 460, 452, 5, 5, face);
-    rect(buffer, 471, 452, 5, 5, face);
-    rect(buffer, 466, 458, 4, 7, face);
-    rect(buffer, 461, 464, 4, 4, face);
-    rect(buffer, 471, 464, 4, 4, face);
+    // Torso and the feet that disappear into the drift.
+    rect(buffer, 477, 475, 34, 31, greenMid);
+    rect(buffer, 477, 475, 12, 31, green);
+    rect(buffer, 474, 497, 12, 13, greenDark);
+    rect(buffer, 500, 497, 12, 13, greenDark);
+    rect(buffer, 474, 495, 12, 4, greenMid);
+    rect(buffer, 500, 495, 12, 4, greenMid);
+    for (var t = 0; t < 74; t++) {
+      var tx = 470 + Math.floor(hash(t, 8, 41) * 44);
+      var ty = 478 + Math.floor(hash(t, 3, 51) * 29);
+      put(buffer, tx, ty, hash(t, 5, 7) > 0.55 ? greenLight : hash(t, 7, 8) > 0.5 ? greenDark : green);
+    }
+    // Head: 44x44 pixels, face is the canonical 8x8 Creeper grid at 4 px per cell.
+    rect(buffer, 468, 438, 44, 44, green);
+    rect(buffer, 468, 438, 44, 4, greenLight, 0.85);
+    rect(buffer, 502, 438, 10, 44, greenMid, 0.55);
+    for (var i2 = 0; i2 < 108; i2++) {
+      var hx = 469 + Math.floor(hash(i2, 7, 53) * 42);
+      var hy = 440 + Math.floor(hash(i2, 5, 61) * 41);
+      put(buffer, hx, hy, hash(i2, 9, 11) > 0.55 ? greenLight : hash(i2, 9, 12) > 0.5 ? greenDark : greenMid);
+    }
+    var ox = 474;
+    var oy = 444;
+    for (var fy = 0; fy < 8; fy++) {
+      for (var fx = 0; fx < 8; fx++) {
+        if (facePattern[fy].charAt(fx) === "#") {
+          rect(buffer, ox + fx * 4, oy + fy * 4, 4, 4, face);
+        }
+      }
+    }
+    // Snow settles irregularly on top of the head.
+    for (var sx = 468; sx < 512; sx++) {
+      var cap = 2 + Math.floor(hash(sx >> 2, 438, 71) * 7);
+      for (var sy = 0; sy < cap; sy++) {
+        put(buffer, sx, 437 + sy, hash(sx, sy, 73) > 0.35 ? hex("#f2fbff") : hex("#c6e0f0"));
+      }
+    }
+    // The front snow drift tucks the creeper into the scene.
+    for (var d = 0; d < 70; d++) {
+      var dx = 452 + d;
+      var top = 500 + Math.round(3 * Math.sin(d / 12)) + Math.floor(hash(d >> 2, 500, 81) * 4);
+      for (var dyi = top; dyi < 522; dyi++) {
+        var cc = hash(d, dyi, 87) > 0.55 ? hex("#e9f4fd") : hex("#bcd9eb");
+        put(buffer, dx, dyi, cc);
+      }
+    }
   }
 
   function drawPostLights(buffer) {
@@ -529,7 +666,6 @@
     drawSnowGround(buffer);
     drawVillage(buffer);
     drawPine(buffer, 172, 388, 92, 44, 71, true);
-    drawPine(buffer, 498, 386, 96, 50, 72, true);
     drawTree(buffer);
     drawSnowman(buffer);
     drawCreeper(buffer);
@@ -546,5 +682,6 @@
     return true;
   }
 
-  root.AlistChristmasScene = { draw: draw, width: W, height: H };
+  var ornamentSlots = buildOrnamentSlots();
+  root.AlistChristmasScene = { draw: draw, width: W, height: H, ornamentSlots: ornamentSlots };
 })(window);

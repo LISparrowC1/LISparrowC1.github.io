@@ -4,13 +4,6 @@ export const MAX_STORED_IMAGE_BYTES = 700 * 1024;
 export const WISH_KINDS = ["ornament", "gift"];
 export const WISH_COLORS = ["red", "gold", "cyan", "pink", "green", "ice"];
 
-const AD_LINK =
-  /(?:https?:\/\/|www\.|(?:[a-z0-9-]+\.)+(?:com|cn|net|org|top|xyz|shop|vip|cc|io|me|app|link|info|club|site|online)(?:\/|\b))/i;
-const AD_WORDS =
-  /(?:加微|加v|vx|wechat|微信|qq号|扣扣|扫码|二维码|代购|刷单|返利|兼职|招聘|优惠券|领红包|点击链接|关注公众号|私信|广告位|推广|引流|低价|客服|出售|代发|博彩|赌博|下注|贷款|办证|发票|色情|裸聊|迷药|枪支)/i;
-const PROFANITY =
-  /(?:操你|傻逼|煞笔|他妈|妈的|去死|狗日|fuck|shit|bitch|asshole|nigger|slut|whore|约炮)/i;
-
 function baseNormalize(value) {
   return value
     .normalize("NFKC")
@@ -20,23 +13,11 @@ function baseNormalize(value) {
     .trim();
 }
 
-export function moderateWishText(value) {
-  const normalized = baseNormalize(String(value || ""));
-  const lower = normalized.toLowerCase();
-  const compact = lower.replace(/[\s._\-·•,，。!！?？:：;；|/\\]+/g, "");
-  if (AD_LINK.test(lower)) return "ad_link";
-  if (AD_WORDS.test(compact)) return "ad";
-  if (PROFANITY.test(lower)) return "profanity";
-  return "";
-}
-
 export function validateWishText(value) {
   if (typeof value !== "string") return { ok: false, error: "empty" };
   const text = baseNormalize(value);
   if (!text) return { ok: false, error: "empty" };
   if (Array.from(text).length > WISH_MAX_CHARS) return { ok: false, error: "too_long" };
-  const moderation = moderateWishText(text);
-  if (moderation) return { ok: false, error: "moderation", reason: moderation };
   return { ok: true, text };
 }
 

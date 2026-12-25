@@ -7,7 +7,7 @@ og_img: /img/music-library-og.webp
 ---
 
 <div id="music-library" class="ml-page">
-  <div class="ml-empty" style="padding:120px 24px;text-align:center">♫ 正在整理唱片架…</div>
+  <div class="ml-empty" style="padding:120px 24px;text-align:center">正在打开曲辑…</div>
 </div>
 <noscript>
   <div class="ml-empty" style="padding:120px 24px;text-align:center">音乐专栏需要启用 JavaScript。</div>

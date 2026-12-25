@@ -6,7 +6,7 @@ description: ALIST 2026 圣诞许愿存档：在像素雪景球里写下一句�
 og_img: /img/christmas-2026-og.webp
 ---
 
-<div id="cw-loader" class="cw-loader" role="status" aria-live="polite">
+<div id="cw-loader" class="cw-loader" role="status" aria-live="polite" hidden>
   <div class="cw-loader-art" aria-hidden="true">
     <div class="cw-loader-globe"><span>✦</span><i></i><i></i><i></i></div>
     <div class="cw-loader-stand"></div>

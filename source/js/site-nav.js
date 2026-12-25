@@ -8,9 +8,7 @@
   var FESTIVAL_ENTRIES = {
     christmas: {
       href: "/christmas/2026/",
-      labels: { zh: "圣诞节快乐", en: "Merry Christmas" },
-      routeTitles: { zh: "Merry Christmas", en: "Merry Christmas" },
-      routeSubs: { zh: "正在走进 2026 年的雪景球…", en: "Stepping into the 2026 snow globe…" }
+      labels: { zh: "圣诞节快乐", en: "Merry Christmas" }
     }
   };
 
@@ -28,8 +26,6 @@
   var desktopLibraryLink = null;
   var mobileLibrary = null;
   var mobileLibraryLabel = null;
-  var overlay = null;
-  var leaving = false;
 
   function lang() {
     var saved = localStorage.getItem("alist-lang");
@@ -44,7 +40,7 @@
   function isActive(href) {
     var path = window.location.pathname;
     if (href === "/library/") return path.indexOf("/library") === 0;
-    return path.indexOf("/christmas/2026") === 0 || path.indexOf("/christmas-2026") === 0;
+    return path.indexOf("/christmas/2026") === 0;
   }
 
   function setCurrent(link, active) {
@@ -56,7 +52,9 @@
     var icon = document.createElement("span");
     icon.className = className;
     icon.setAttribute("aria-hidden", "true");
-    icon.textContent = "♫";
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
     return icon;
   }
 
@@ -192,44 +190,6 @@
     }
   }
 
-  function ensureOverlay() {
-    if (overlay) return overlay;
-    overlay = document.createElement("div");
-    overlay.className = "alist-route-overlay";
-    overlay.setAttribute("aria-hidden", "true");
-    overlay.innerHTML =
-      '<div class="alist-route-card">' +
-        '<div class="alist-route-mark" aria-hidden="true">✦</div>' +
-        '<p class="alist-route-title"></p>' +
-        '<p class="alist-route-sub"></p>' +
-        '<div class="alist-route-bar"><i></i></div>' +
-      "</div>";
-    document.body.appendChild(overlay);
-    return overlay;
-  }
-
-  function leaveForChristmas(event) {
-    if (leaving || event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-    var entry = FESTIVAL_ENTRIES[festival()];
-    if (!entry) return;
-    event.preventDefault();
-    leaving = true;
-    var layer = ensureOverlay();
-    var language = lang();
-    layer.querySelector(".alist-route-title").textContent = entry.routeTitles[language];
-    layer.querySelector(".alist-route-sub").textContent = entry.routeSubs[language];
-    var bar = layer.querySelector(".alist-route-bar i");
-    bar.style.width = "0%";
-    layer.classList.add("is-on");
-    layer.setAttribute("aria-hidden", "false");
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () { bar.style.width = "100%"; });
-    });
-    setTimeout(function () {
-      window.location.href = entry.href;
-    }, 420);
-  }
-
   function prefetchEntry() {
     var entry = FESTIVAL_ENTRIES[festival()];
     if (!entry) return;
@@ -250,10 +210,6 @@
     prefetchEntry();
     window.addEventListener("alist:festival", render);
     window.addEventListener("alist:lang", render);
-    document.addEventListener("click", function (event) {
-      var target = event.target && event.target.closest ? event.target.closest("[data-alist-festival-link]") : null;
-      if (target) leaveForChristmas(event);
-    });
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);

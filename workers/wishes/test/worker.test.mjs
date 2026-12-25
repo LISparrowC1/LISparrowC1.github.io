@@ -251,14 +251,14 @@ test("OAuth rejects forged state, legacy path and off-site returns", async () =>
   assert.equal(badState.status, 400);
 });
 
-test("moderation rejects ads, links and profanity but preserves replacement syntax text", async () => {
+test("word and link blocking is off; text is stored with only whitespace/control normalization", async () => {
   const env = makeEnv();
   const { token } = await login(env);
   for (const text of ["加微信领红包", "https://spam.example", "www.spam.com", "fuck this"]) {
+    shiftWishes(env, 10000);
     const res = await call(env, "/api/wishes", jsonInit("POST", { text, anonymous: false }, token));
-    assert.equal(res.status, 400);
-    const body = await res.json();
-    assert.equal(body.error, "moderation");
+    assert.equal(res.status, 201);
+    assert.equal((await res.json()).wish.text, text);
   }
   shiftWishes(env, 10000);
   const literal = "$& $1 $' 圣诞快乐";

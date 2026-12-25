@@ -32,7 +32,9 @@
         play: "播放音乐",
         pause: "暂停音乐",
         prev: "上一首",
-        next: "下一首"
+        next: "下一首",
+        expand: "打开播放器",
+        collapse: "收起播放器"
       },
       en: {
         none: "None",
@@ -41,7 +43,9 @@
         play: "Play music",
         pause: "Pause music",
         prev: "Previous track",
-        next: "Next track"
+        next: "Next track",
+        expand: "Open player",
+        collapse: "Collapse player"
       }
     };
     return table[lang][key] || table.zh[key] || key;
@@ -50,6 +54,30 @@
   var root = document.createElement("div");
   root.id = "alist-music";
   root.hidden = true;
+
+  function noteIconMarkup() {
+    return (
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<path d="M9 18V5l10-2v4"/><path d="M9 7c4 0 7 1.5 10 4"/><circle cx="6" cy="18" r="3"/></svg>'
+    );
+  }
+
+  var bubble = document.createElement("button");
+  bubble.id = "alist-music-bubble";
+  bubble.className = "alist-music-bubble";
+  bubble.type = "button";
+  bubble.setAttribute("aria-expanded", "false");
+  bubble.setAttribute("aria-label", tr("expand"));
+  bubble.title = tr("expand");
+  var bubbleIcon = document.createElement("span");
+  bubbleIcon.className = "alist-music-bubble-icon";
+  bubbleIcon.setAttribute("aria-hidden", "true");
+  bubbleIcon.innerHTML = noteIconMarkup();
+  var bubbleDot = document.createElement("span");
+  bubbleDot.className = "alist-music-bubble-dot";
+  bubbleDot.setAttribute("aria-hidden", "true");
+  bubble.appendChild(bubbleIcon);
+  bubble.appendChild(bubbleDot);
 
   var prevButton = document.createElement("button");
   prevButton.className = "alist-music-skip";
@@ -100,12 +128,28 @@
   volume.value = "50";
   volume.setAttribute("aria-label", "Volume");
 
-  root.appendChild(prevButton);
-  root.appendChild(playButton);
-  root.appendChild(nextButton);
-  root.appendChild(info);
-  root.appendChild(eq);
-  root.appendChild(volume);
+  var collapseButton = document.createElement("button");
+  collapseButton.id = "alist-music-collapse";
+  collapseButton.className = "alist-music-collapse";
+  collapseButton.type = "button";
+  collapseButton.setAttribute("aria-label", tr("collapse"));
+  collapseButton.title = tr("collapse");
+  collapseButton.textContent = "×";
+
+  var panel = document.createElement("div");
+  panel.id = "alist-music-panel";
+  panel.className = "alist-music-panel";
+  panel.hidden = true;
+  panel.appendChild(prevButton);
+  panel.appendChild(playButton);
+  panel.appendChild(nextButton);
+  panel.appendChild(info);
+  panel.appendChild(eq);
+  panel.appendChild(volume);
+  panel.appendChild(collapseButton);
+
+  root.appendChild(bubble);
+  root.appendChild(panel);
   document.body.appendChild(root);
 
   var switchEl = null;
@@ -122,7 +166,8 @@
     link.setAttribute("aria-pressed", "false");
     var switchIcon = document.createElement("span");
     switchIcon.className = "alist-music-switch-icon";
-    switchIcon.textContent = "♪";
+    switchIcon.setAttribute("aria-hidden", "true");
+    switchIcon.innerHTML = noteIconMarkup();
     link.appendChild(switchIcon);
     item.appendChild(link);
     var searchItem = nav.querySelector("#search-btn");
@@ -138,7 +183,8 @@
   mobileItem.className = "mobile-grid-item";
   var mobileIcon = document.createElement("span");
   mobileIcon.className = "alist-music-switch-icon";
-  mobileIcon.textContent = "♪";
+  mobileIcon.setAttribute("aria-hidden", "true");
+  mobileIcon.innerHTML = noteIconMarkup();
   var mobileLabel = document.createElement("span");
   mobileLabel.className = "alist-music-switch-label";
   mobileLabel.textContent = tr("music");
@@ -170,6 +216,35 @@
     prevButton.disabled = !value;
     nextButton.disabled = !value;
   }
+
+  var expanded = false;
+  function setExpanded(value, focusTarget) {
+    expanded = Boolean(value);
+    root.classList.toggle("is-expanded", expanded);
+    panel.hidden = !expanded;
+    bubble.setAttribute("aria-expanded", expanded ? "true" : "false");
+    bubble.setAttribute("aria-label", tr(expanded ? "collapse" : "expand"));
+    bubble.title = tr(expanded ? "collapse" : "expand");
+    collapseButton.setAttribute("aria-label", tr("collapse"));
+    collapseButton.title = tr("collapse");
+    if (focusTarget && typeof focusTarget.focus === "function") focusTarget.focus({ preventScroll: true });
+  }
+
+  bubble.addEventListener("click", function () {
+    var next = !expanded;
+    setExpanded(next, next ? playButton : bubble);
+  });
+  collapseButton.addEventListener("click", function () {
+    setExpanded(false, bubble);
+  });
+  document.addEventListener("pointerdown", function (event) {
+    if (expanded && !root.contains(event.target)) setExpanded(false);
+  });
+  document.addEventListener("keydown", function (event) {
+    if (event.key === "Escape" && expanded) {
+      setExpanded(false, bubble);
+    }
+  });
 
   function setPlayingState(value) {
     root.classList.toggle("is-playing", value);
@@ -391,6 +466,7 @@
       audio.pause();
       blocked = false;
       pendingPlay = false;
+      setExpanded(false);
       setPlayingState(false);
       clearLyrics();
     } else if (!current) {
@@ -455,6 +531,7 @@
   window.addEventListener("alist:lang", function (event) {
     lang = event.detail === "en" ? "en" : "zh";
     setSwitchState();
+    setExpanded(expanded);
     if (!current) {
       titleEl.textContent = tr("none");
       artistEl.textContent = "-";

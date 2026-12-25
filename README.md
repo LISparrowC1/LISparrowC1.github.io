@@ -45,16 +45,17 @@ npx hexo generate
 - 歌曲名和作者优先读取音频文件里的标签（ID3、FLAC 等）；没有标签时，中文文件名按 `歌手 - 歌名` 自动拆，英文按 `歌名 - 作者` 自动拆；再没有就用整名，没有作者显示 `-`。
 - 歌词：把同名的 `.lrc` 放在音频旁边即可，例如 `song.mp3` + `song.lrc`，构建时自动关联，不用改清单。格式是 `[mm:ss.xx]歌词`。
 - 文件名不要以 `_` 或 `.` 开头（Hexo 默认不拷贝这类文件），建议使用简单的英文名。
-- 顶部 `♪` 是音乐总开关，普通页面默认关闭；在圣诞页等设置了 `data-alist-music-auto` 的页面会自动开启并播放。打开后左下角出现播放器，显示歌曲名和作者，可上一首/下一首。
+- 顶部 `♪` 是音乐总开关，普通页面默认关闭；在圣诞页等设置了 `data-alist-music-auto` 的页面会自动开启并播放。打开后左下角默认是一个圆形音乐气泡，点它展开歌曲名、播放/暂停、上一首/下一首和音量；点外部或按 Esc 收起，不会常驻挡住页面内容。
 - 没有歌曲、清单读取失败或音频加载失败时显示“无 / -”，不会显示假歌名。
-- 当前圣诞曲目是《We Wish You a Merry Christmas》钢琴版：用用户指定的 Tuneonmusic 高级版 MIDI 和同一组钢琴采样离线渲染成 MP3，旧 MaestroALF 八音盒版已移除。`/christmas/2026/` 的页脚与音乐专栏保留 Tuneonmusic 来源署名。
+- 当前圣诞曲目是《We Wish You a Merry Christmas (Music Box)》：用同一份 Tuneonmusic MIDI 离线渲染 Music Box 音色，速度取原速的 70%（降低 30%）；`/christmas/2026/` 的页脚与音乐专栏保留 Tuneonmusic 来源署名。
 
 ## 音乐专栏
 
-- 页面：`/library/`。它不参与全站音乐清单扫描，而是读取 `source/data/music-library.json` 的曲目目录；六首曲子的 MIDI 和 PDF 原谱放在 `source/music/library/`，每首带 Tuneonmusic 原页面链接。
-- `source/js/midi-engine.js` 解析 MIDI 并负责 Web Audio 钢琴播放；`source/js/music-library.js` 负责唱片架、VexFlow 五线谱和逐音符高亮。VexFlow 以 `source/vendor/music/vexflow-bravura.js` 本地自托管（MIT，许可见同目录）。
+- 页面：`/library/`。它不参与全站音乐清单扫描，而是读取 `source/data/music-library.json` 的曲目目录；目前保留圣诞曲辑的三首 MIDI 和 PDF 原谱，放在 `source/music/library/`，每首带 Tuneonmusic 原页面链接。
+- `source/js/midi-engine.js` 解析 MIDI 并负责 Web Audio 钢琴播放；`source/js/music-library.js` 负责「音乐专栏 → 曲辑 → 歌曲」分层视图、VexFlow 五线谱和逐音符高亮。页面跟随本站的风光/星野背景与玻璃主题，不使用圣诞页的固定酒红背景；VexFlow 以 `source/vendor/music/vexflow-bravura.js` 本地自托管（MIT，许可见同目录）。
 - 钢琴采样位于 `source/music/samples/piano/`：26 个音高采样来自 `nbrosowsky/tonejs-instruments` 的 piano，VSO2 / VSCO 2 Community Edition，CC BY 3.0；来源与许可见该目录的 README 和 LICENSE。
-- 曲目卡片显示难度、时长、BPM 和音符数。点开任意曲目，谱面由代码排版成 SVG，播放时当前音符组亮起并自动滚动到当前小节。窄屏自动改成两小节一行。
+- 圣诞曲辑只保留《祝你圣诞快乐》《铃儿响叮当》《钟声颂歌》，不再显示难度或等级。曲目一行一个，聚焦或指针经过时放大；点进歌曲后，页面依次是歌曲信息、播放控制器和整页五线谱，顶部站点导航始终保留。
+- 谱面直接透明地铺在站点背景上，没有白纸或内部滚动条；线、谱号和未播放的音符是浅色，播放中的音符按音高变成彩色并带光晕，当前小节离开视野时页面自动滚动。谱宽占满可用空间，桌面每行更多小节，窄屏自动减到更少小节并向下延长。
 - MIDI 播放与全站播放器互斥：在音乐专栏开始播放时会先暂停全站音乐播放器。
 
 ## 访问计数
@@ -117,11 +118,12 @@ GitHub Pages 对 HTML 返回 `Cache-Control: max-age=600`，浏览器和 CDN 可
 
 ## 2026 圣诞许愿存档
 
-- 页面：`/christmas/2026/`，旧 `/christmas-2026/` 会自动跳到新地址。入口由 `source/js/site-nav.js` 注册：桌面端在「首页」左边，移动端常显在汉堡按钮左边。点击入口会先显示雪夜进度遮罩并预取页面；页面自己的加载器分步显示进度，不等后台请求完成才出现界面。
+- 页面：`/christmas/2026/`。旧 `/christmas-2026/` 已彻底删除，不再保留跳转页。入口由 `source/js/site-nav.js` 注册：桌面端在「首页」左边，移动端常显在汉堡按钮左边。点击入口直接进入页面；先显示站点默认的二进制加载动画，它结束后再显示圣诞页自己的分步加载器（球体进度条），不再先是圣诞遮罩。
+- 全站顶部导航恢复横向铺到两侧，不再被居中容器限宽；每个导航入口（包括节日按钮、音乐专栏和音乐开关）共用 36px 高度与中心线，图标换成同一套内联 SVG，移动端九宫格里的两个音乐图标也改成和主题其他图标相同的 1.6rem。导航按钮是液态玻璃胶囊；除节日按钮外，普通入口平时不描边，鼠标移上去或按下时才浮出细边和轻微按压反馈，节日按钮保留玻璃边框并在玻璃层上叠一层半透明红色；音乐专栏入口与播放器图标不再使用大小不一的手写 ♪/♫。
 - 节日总览：`/christmas/`，由 `source/data/festival-archives.json` 驱动，按节日和年份放卡片；目前有 2026 圣诞节，春节与万圣节标着筹备中。关于页链接到总览，不单独链到某一年。页面壳在 `source/christmas/index.md`，逻辑在 `source/js/archive-hub.js`。
 - 页面壳在 `source/christmas/2026/index.md`；场景由 `source/js/christmas-scene.js` 在 600×600 Canvas 上逐像素绘制；交互、数据与弹窗在 `source/js/christmas-archive.js`；样式在 `source/css/christmas-archive.css` 与共享的 `source/css/custom-pages.css`。
-- 发送祝福不需要登录：未登录时自动匿名，登录 GitHub 后可以选择署名或匿名。正文最长 120 个 Unicode 字符，服务端检查违禁词、广告和链接；可选图片的原图上限 3MB，浏览器压缩到 700KB 内且长边不超过 1280，服务端验证 PNG/JPEG/WebP 文件头和真实宽高（≤6000）以及字节上限后存入 D1 BLOB，通过 `/api/wishes/:id/image` 读取。
-- 每条祝福可选择彩球或礼盒，以及同一套六种颜色：red、gold、cyan、pink、green、ice。彩球槽位 48 个，礼盒槽位 24 个，超出容量的祝福进入「全部祝福」清单。点开任意一条会显示正文、作者、时间、附图和操作按钮；`?wish=<id>` 可以直接打开某一条详情。分享优先用 Web Share API 连同图片文件发送，系统不支持时复制文字与链接。
+- 发送祝福不需要登录：未登录时自动匿名，登录 GitHub 后可以选择署名或匿名。正文只做 NFKC 归一化、控制字符清理、空白压缩和 120 个 Unicode 字符上限；不再做违禁词、广告或链接关键词拦截，避免正常文字被误判，不合适的祝福由博主或作者删除。可选图片的原图上限 3MB，浏览器压缩到 700KB 内且长边不超过 1280，服务端仍验证 PNG/JPEG/WebP 文件头、真实宽高（≤6000）和字节上限后存入 D1 BLOB，通过 `/api/wishes/:id/image` 读取。
+- 每条祝福可选择彩球或礼盒，以及同一套六种颜色：red、gold、cyan、pink、green、ice。彩球颜色默认随机，用户点选后会固定；未手动选色时，提交成功后重新抽一种颜色。树上的彩球槽位由树形轮廓生成 50 个合法内部位置，并按愿望列表稳定随机分配，整颗彩球都不会落到树外；礼盒仍用 24 个固定雪地位置。超出容量的祝福进入「全部祝福」清单。点开任意一条会显示正文、作者、时间、附图和操作按钮；`?wish=<id>` 可以直接打开某一条详情。分享优先用 Web Share API 连同图片文件发送，系统不支持时复制文字与链接。
 - 删除：博主（`OWNER_LOGIN`）可删任意祝福，登录用户可删自己的，匿名访客用创建时返回的 delete token 删除。token 只存在当前浏览器的 `localStorage`（`alist-wish-delete-tokens-2026`）；清理站点数据后匿名访客会失去自助删除能力。
 - 开放时间：2026-12-20 00:00:00 至 2026-12-31 23:59:59（Asia/Shanghai）；窗口之外页面只读。后台代码在 `workers/wishes/`：`src/index.js` 是路由、GitHub OAuth 与祝福接口，`src/validate.js` 做文字和图片校验，`src/store.js` 访问 D1；`schema.sql` 是新装库结构，`migrate-v2.sql` 是给第一版数据库加 `kind`、`color`、`actor_key`、图片列与 delete token 哈希的迁移，并保留已有 5 条祝福的配色。测试命令：`node --test workers/wishes/test/worker.test.mjs`（10 个用例）。
 - 后台实际部署是 Cloudflare Pages 项目 `alist-wishes-pages`（`workers/wishes/pages/`），因为 `*.workers.dev` 在中国大陆网络经常无法解析或连接；不要让访客直接依赖 `workers.dev`。构建时 `scripts/wish-config.js` 把后台地址写入 `<meta name="alist-wish-api">`，默认取 `_config.yml` 的 `wish_archive.api_base`，本地或分支构建可用环境变量 `ALIST_WISH_API` 覆盖。

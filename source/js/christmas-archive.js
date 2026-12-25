@@ -15,16 +15,9 @@
   var MAX_STORED_IMAGE = 690 * 1024;
   var MAX_IMAGE_SIDE = 1280;
 
-  var ORNAMENT_SLOTS = [
-    [300, 132], [286, 154], [316, 160], [278, 181], [322, 184], [300, 198],
-    [256, 208], [286, 214], [322, 218], [356, 226], [238, 244], [268, 248],
-    [300, 252], [336, 254], [368, 258], [222, 276], [262, 280], [300, 286],
-    [348, 288], [380, 296], [208, 304], [242, 310], [276, 316], [314, 312],
-    [346, 318], [386, 330], [198, 340], [232, 346], [270, 350], [306, 352],
-    [346, 350], [388, 354], [414, 368], [180, 376], [216, 380], [254, 384],
-    [294, 388], [334, 390], [372, 392], [442, 394], [162, 414], [200, 418],
-    [240, 424], [282, 428], [326, 430], [368, 432], [412, 436], [450, 442]
-  ];
+  var ORNAMENT_SLOTS = window.AlistChristmasScene && Array.isArray(window.AlistChristmasScene.ornamentSlots)
+    ? window.AlistChristmasScene.ornamentSlots
+    : [];
   var GIFT_SLOTS = [
     [166, 488], [205, 488], [246, 488], [354, 488], [394, 488], [434, 488],
     [147, 510], [188, 510], [230, 510], [370, 510], [412, 510], [452, 510],
@@ -126,7 +119,7 @@
       colorGreen: "绿",
       colorIce: "冰",
       livePreview: "将发送为：{kind} · {color}",
-      warning: "禁止违禁词、广告和链接。每条文字与图片都会经过检查。",
+      warning: "请保持友善，不合适的祝福会被删除。",
       writerFoot: "每条祝福会变成树上的彩球，或树下的礼盒；带图的祝福会在点开时一起出现。",
       fieldLabel: "我的祝福",
       placeholder: "写一句送给冬天的话…",
@@ -170,7 +163,6 @@
       errorNetwork: "网络没有接通，再试一次。",
       errorUnknown: "发送失败，请稍后再试。",
       errorAuth: "GitHub 登录没有完成，请再试一次。",
-      errorModeration: "这句话里有不适合出现在雪景球里的内容，换一句试试。",
       errorImageType: "只支持 PNG、JPG 或 WebP 图片。",
       errorImageSourceLarge: "原图不能超过 3MB。",
       errorImageDecode: "这张图片打不开，换一张试试。",
@@ -264,7 +256,7 @@
       colorGreen: "Green",
       colorIce: "Ice",
       livePreview: "Will be sent as: {kind} · {color}",
-      warning: "No prohibited words, advertising or links. Every wish and image is checked.",
+      warning: "Please be kind. Inappropriate wishes may be removed.",
       writerFoot: "Each wish becomes a bauble or a gift beneath the tree; wishes with an image show it when opened.",
       fieldLabel: "My wish",
       placeholder: "Leave a line for the winter…",
@@ -308,7 +300,6 @@
       errorNetwork: "Network issue. Please try again.",
       errorUnknown: "Could not send. Please try again.",
       errorAuth: "GitHub sign-in did not finish. Please try again.",
-      errorModeration: "This wording isn't right for the snow globe. Try another sentence.",
       errorImageType: "Only PNG, JPG or WebP images are supported.",
       errorImageSourceLarge: "The original image must be 3MB or smaller.",
       errorImageDecode: "This image could not be opened. Try another one.",
@@ -386,7 +377,8 @@
     authBusy: false,
     user: null,
     kind: "ornament",
-    color: "red",
+    color: WISH_COLORS[Math.floor(Math.random() * WISH_COLORS.length)],
+    colorTouched: false,
     anonymous: false,
     imageData: null,
     imageBusy: false,
@@ -613,6 +605,62 @@
     );
   }
 
+  function baseSvg() {
+    var body = "M18 24 C18 51 126 56 260 56 C394 56 502 51 502 24 C500 78 492 116 478 135 C450 157 382 170 260 170 C138 170 70 157 42 135 C28 116 20 78 18 24 Z";
+    return (
+      '<svg class="cw-base-art" viewBox="0 0 520 170" aria-hidden="true" focusable="false">' +
+      '<defs>' +
+        '<linearGradient id="cwbase-side" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#a36a3d"/><stop offset=".22" stop-color="#8c562f"/>' +
+          '<stop offset=".58" stop-color="#693c20"/><stop offset=".84" stop-color="#472717"/>' +
+          '<stop offset="1" stop-color="#28140c"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="cwbase-rim" x1="0" y1="0" x2="0" y2="1">' +
+          '<stop offset="0" stop-color="#ffedc0"/><stop offset=".45" stop-color="#d19a59"/>' +
+          '<stop offset="1" stop-color="#6c3e21"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="cwbase-left" x1="0" y1="0" x2="1" y2="0">' +
+          '<stop offset="0" stop-color="#ffdc9e" stop-opacity=".32"/><stop offset="1" stop-color="#ffdc9e" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '<linearGradient id="cwbase-right" x1="1" y1="0" x2="0" y2="0">' +
+          '<stop offset="0" stop-color="#170a05" stop-opacity=".45"/><stop offset="1" stop-color="#170a05" stop-opacity="0"/>' +
+        '</linearGradient>' +
+        '<radialGradient id="cwbase-topglow" cx="50%" cy="0%" r="72%">' +
+          '<stop offset="0" stop-color="#ffd79e" stop-opacity=".2"/><stop offset=".72" stop-color="#ffd79e" stop-opacity="0"/>' +
+        '</radialGradient>' +
+        '<clipPath id="cwbase-clip"><path d="' + body + '"/></clipPath>' +
+        '<filter id="cwbase-blur" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>' +
+      '</defs>' +
+      '<ellipse cx="260" cy="164" rx="220" ry="11" fill="#050302" opacity=".55" filter="url(#cwbase-blur)"/>' +
+      '<path d="' + body + '" fill="url(#cwbase-side)"/>' +
+      '<g clip-path="url(#cwbase-clip)">' +
+        '<rect x="18" y="24" width="484" height="148" fill="url(#cwbase-topglow)"/>' +
+        '<rect x="18" y="24" width="200" height="148" fill="url(#cwbase-left)"/>' +
+        '<rect x="330" y="24" width="172" height="148" fill="url(#cwbase-right)"/>' +
+        '<g fill="none" stroke-linecap="round">' +
+          '<path d="M28 74 C120 90 191 94 302 92 C390 90 455 83 495 65" stroke="#ffda9e" stroke-width="1.6" opacity=".17"/>' +
+          '<path d="M24 87 C119 104 194 109 298 108 C386 107 455 98 497 81" stroke="#2a140a" stroke-width="2.2" opacity=".32"/>' +
+          '<path d="M29 103 C122 121 217 127 327 123 C407 121 463 112 493 99" stroke="#e8ad69" stroke-width="1.5" opacity=".2"/>' +
+          '<path d="M35 122 C122 139 219 146 323 143 C406 141 459 133 489 119" stroke="#2b150b" stroke-width="2" opacity=".28"/>' +
+          '<path d="M50 141 C131 155 211 160 293 160 C377 159 441 153 477 141" stroke="#d99a58" stroke-width="1.4" opacity=".16"/>' +
+          '<path d="M107 74 C112 95 113 117 108 144" stroke="#3c1e0e" stroke-width="2.4" opacity=".18"/>' +
+          '<path d="M388 73 C383 100 384 126 392 151" stroke="#ffd699" stroke-width="1.5" opacity=".16"/>' +
+        '</g>' +
+        '<g fill="none" stroke="#3a1c0d" opacity=".22">' +
+          '<ellipse cx="164" cy="110" rx="20" ry="8"/><ellipse cx="164" cy="110" rx="9" ry="3.5"/>' +
+          '<ellipse cx="362" cy="128" rx="25" ry="9"/><ellipse cx="362" cy="128" rx="11" ry="4"/>' +
+        '</g>' +
+        '<path d="M20 25 C22 50 127 56 260 56 C393 56 498 50 500 25" fill="none" stroke="#1d0d07" stroke-width="7" opacity=".55" filter="url(#cwbase-blur)"/>' +
+      '</g>' +
+      '<path d="' + body + '" fill="none" stroke="#231109" stroke-width="2" opacity=".48"/>' +
+      '<path d="M18 24 C18 51 126 56 260 56 C394 56 502 51 502 24" fill="none" stroke="url(#cwbase-rim)" stroke-width="5.5" stroke-linecap="round"/>' +
+      '<path d="M26 28 C27 46 130 51 260 51 C390 51 493 46 494 28" fill="none" stroke="rgba(255,244,214,.38)" stroke-width="1.5" stroke-linecap="round"/>' +
+      '<path d="M42 135 C84 156 164 166 260 166 C356 166 436 156 478 135" fill="none" stroke="rgba(255,215,155,.2)" stroke-width="2.4" stroke-linecap="round"/>' +
+      '<path d="M75 57 C92 86 83 117 100 145" fill="none" stroke="rgba(255,232,188,.14)" stroke-width="7" stroke-linecap="round" filter="url(#cwbase-blur)"/>' +
+      '</svg>'
+    );
+  }
+
   function shellHtml() {
     return (
       '<div class="cw-shell">' +
@@ -629,12 +677,11 @@
               '<div id="cw-snowflakes" class="cw-snowflakes" aria-hidden="true"></div>' +
               '<div id="cw-ornaments" class="cw-ornaments"></div>' +
               '<div id="cw-gifts" class="cw-gifts"></div>' +
-              '<div class="cw-glass" aria-hidden="true"><i class="cw-glass-shine"></i><i class="cw-glass-arc"></i><i class="cw-glass-edge"></i></div>' +
+              '<div class="cw-glass" aria-hidden="true"><i class="cw-glass-keylight"></i><i class="cw-glass-softbox"></i><i class="cw-glass-rim"></i><i class="cw-glass-bounce"></i><i class="cw-glass-edge"></i></div>' +
             '</div>' +
             '<div class="cw-base">' +
-              '<div class="cw-base-top" aria-hidden="true"></div>' +
-              '<div class="cw-base-body" aria-hidden="true"><span class="cw-base-engraving">ALIST · 2026 圣诞许愿存档</span></div>' +
-              '<div class="cw-base-foot" aria-hidden="true"></div>' +
+              baseSvg() +
+              '<div class="cw-base-engraving" aria-hidden="true"><span>ALIST · 2026 圣诞许愿存档</span></div>' +
             '</div>' +
             '<div class="cw-snow-ledge" aria-hidden="true"></div>' +
           '</div>' +
@@ -819,6 +866,59 @@
     }, 720);
   }
 
+  function waitForDefaultLoader() {
+    return new Promise(function (resolve) {
+      var globalLoader = document.getElementById("alist-loader");
+      if (!globalLoader || !document.body.contains(globalLoader) || globalLoader.classList.contains("is-hidden")) {
+        setTimeout(resolve, 120);
+        return;
+      }
+      var settled = false;
+      var observer = null;
+      var failsafe = 0;
+      function finish(delay) {
+        if (settled) return;
+        var complete = function () {
+          if (settled) return;
+          settled = true;
+          if (observer) observer.disconnect();
+          clearTimeout(failsafe);
+          resolve();
+        };
+        if (delay) setTimeout(complete, delay);
+        else complete();
+      }
+      observer = new MutationObserver(function () {
+        if (!document.body.contains(globalLoader)) finish(0);
+        else if (globalLoader.classList.contains("is-hidden")) finish(480);
+      });
+      observer.observe(document.body, { childList: true });
+      observer.observe(globalLoader, { attributes: true, attributeFilter: ["class", "hidden", "style"] });
+      failsafe = setTimeout(function () { finish(0); }, 5000);
+      if (globalLoader.classList.contains("is-hidden")) finish(480);
+    });
+  }
+
+  function runSpecialLoader() {
+    if (!loader) return Promise.resolve();
+    loader.hidden = false;
+    loader.classList.remove("is-done");
+    loader.setAttribute("aria-hidden", "false");
+    setLoader(8, "loaderScene");
+    requestAnimationFrame(function () { setLoader(44, "loaderTree"); });
+    return new Promise(function (resolve) {
+      setTimeout(function () { setLoader(76, "loaderWishes"); }, 220);
+      setTimeout(function () { setLoader(96, "loaderReady"); }, 430);
+      setTimeout(function () {
+        setLoader(100, "loaderReady");
+        setTimeout(function () {
+          hideLoader();
+          resolve();
+        }, 220);
+      }, 620);
+    });
+  }
+
   function readDraft() {
     try {
       var draft = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null");
@@ -834,6 +934,7 @@
         text: (els.textarea.value || "").slice(0, 240),
         kind: state.kind,
         color: state.color,
+        colorTouched: Boolean(state.colorTouched),
         anonymous: Boolean(state.anonymous)
       }));
     } catch (error) {}
@@ -1190,8 +1291,7 @@
     updateArchiveStatus();
   }
 
-  function addWishButton(wish, slotIndex, gift) {
-    var slot = (gift ? GIFT_SLOTS : ORNAMENT_SLOTS)[slotIndex];
+  function addWishButton(wish, slot, gift, orderIndex) {
     if (!slot) return;
     var color = validColor(wish.color);
     var button = el("button", "cw-wish " + (gift ? "cw-wish--gift" : "cw-wish--ornament") + " cw-tone cw-tone--" + color);
@@ -1200,7 +1300,7 @@
     button.style.left = ((slot[0] / 600) * 100).toFixed(2) + "%";
     button.style.top = ((slot[1] / 600) * 100).toFixed(2) + "%";
     button.style.setProperty("--cw-wish-color", "var(--cw-color-" + color + ")");
-    button.style.setProperty("--cw-delay", ((slotIndex % 7) * -0.55).toFixed(1) + "s");
+    button.style.setProperty("--cw-delay", ((orderIndex % 7) * -0.55).toFixed(1) + "s");
     button.setAttribute("aria-label", t("previewLabel", {
       kind: t(gift ? "gift" : "ornament"),
       text: wish.text,
@@ -1220,12 +1320,35 @@
     els.ornaments.innerHTML = "";
     els.gifts.innerHTML = "";
     if (state.loading) return;
+    function hashString(value) {
+      var hash = 2166136261;
+      for (var i = 0; i < value.length; i++) {
+        hash ^= value.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return hash >>> 0;
+    }
+    function shuffledSlots(pool, seedText) {
+      var list = pool.slice();
+      var seed = hashString(seedText) || 1;
+      for (var i = list.length - 1; i > 0; i--) {
+        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+        var j = seed % (i + 1);
+        var swap = list[i];
+        list[i] = list[j];
+        list[j] = swap;
+      }
+      return list;
+    }
+    var sorted = sortedWishes();
+    var ornamentIds = sorted.filter(function (wish) { return !isGift(wish); }).map(function (wish) { return wish.id; }).join("|");
+    var ornamentPositions = shuffledSlots(ORNAMENT_SLOTS, ornamentIds || "empty-orbit");
     var counts = { ornament: 0, gift: 0 };
-    sortedWishes().forEach(function (wish) {
+    sorted.forEach(function (wish) {
       var gift = isGift(wish);
-      var index = counts[gift ? "gift" : "ornament"];
-      counts[gift ? "gift" : "ornament"]++;
-      addWishButton(wish, index, gift);
+      var index = counts[gift ? "gift" : "ornament"]++;
+      if (gift) addWishButton(wish, GIFT_SLOTS[index], true, index);
+      else addWishButton(wish, ornamentPositions[index], false, index);
     });
     if (state.previewId) {
       var current = state.wishes.find(function (wish) { return wish.id === state.previewId; });
@@ -1235,6 +1358,12 @@
     }
   }
 
+  function wishMapped(wish) {
+    var sameKind = sortedWishes().filter(function (item) { return isGift(item) === isGift(wish); });
+    var index = sameKind.findIndex(function (item) { return item.id === wish.id; });
+    return index >= 0 && index < (isGift(wish) ? GIFT_SLOTS.length : ORNAMENT_SLOTS.length);
+  }
+
   function makeSnowflakes() {
     els.snowflakes.innerHTML = "";
     var seed = 20261225;
@@ -1242,16 +1371,25 @@
       seed = (seed * 1664525 + 1013904223) >>> 0;
       return seed / 4294967296;
     }
-    for (var i = 0; i < 26; i++) {
-      var flake = el("i", "cw-flake");
-      flake.style.left = (rnd() * 96 + 2).toFixed(2) + "%";
-      flake.style.top = (rnd() * 95 + 1).toFixed(2) + "%";
-      flake.style.setProperty("--cw-flake-size", (rnd() * 2.2 + 1.4).toFixed(2) + "px");
-      flake.style.setProperty("--cw-flake-opacity", (rnd() * 0.45 + 0.25).toFixed(2));
-      flake.style.animationDuration = (rnd() * 8 + 7).toFixed(1) + "s";
-      flake.style.animationDelay = (-rnd() * 10).toFixed(1) + "s";
+    for (var i = 0; i < 72; i++) {
+      var flake = el("i", "cw-flake" + (rnd() < 0.32 ? " cw-flake--far" : ""));
+      flake.style.setProperty("--cw-flake-x", (rnd() * 98 + 1).toFixed(2) + "%");
+      flake.style.setProperty("--cw-flake-size", (rnd() * 3.3 + 2).toFixed(2) + "px");
+      flake.style.setProperty("--cw-flake-opacity", (rnd() * 0.4 + 0.52).toFixed(2));
+      flake.style.setProperty("--cw-flake-duration", (rnd() * 6 + 5).toFixed(2) + "s");
+      flake.style.setProperty("--cw-flake-delay", (-rnd() * 12).toFixed(2) + "s");
+      flake.style.setProperty("--cw-flake-drift", (rnd() * 74 - 37).toFixed(1) + "px");
       els.snowflakes.appendChild(flake);
     }
+    updateSnowflakeFall();
+  }
+
+  function updateSnowflakeFall() {
+    var dome = document.getElementById("cw-dome");
+    if (!dome || !els.snowflakes) return;
+    var fall = Math.max(200, dome.clientHeight + 34);
+    var flakes = els.snowflakes.querySelectorAll(".cw-flake");
+    for (var i = 0; i < flakes.length; i++) flakes[i].style.setProperty("--cw-flake-fall", fall + "px");
   }
 
   function apiFetch(path, options) {
@@ -1423,7 +1561,6 @@
     if (res.status === 409) { setError(t("errorDuplicate")); return; }
     if (res.status === 429 && code === "daily_limit") { setError(t("errorDaily")); return; }
     if (res.status === 429) { setError(t("errorRate", { seconds: res.retryAfter || 8 })); return; }
-    if (code === "moderation") { setError(t("errorModeration")); return; }
     if (code === "image_too_large" || code === "payload_too_large" || res.status === 413) {
       setError(t(code === "payload_too_large" ? "errorPayload" : "errorImageLarge"));
       return;
@@ -1432,16 +1569,6 @@
     if (code === "empty") { setError(t("errorEmpty")); return; }
     if (code === "too_long") { setError(t("errorTooLong")); return; }
     setError(t("errorUnknown"));
-  }
-
-  function slotIndexFor(wish) {
-    var sorted = sortedWishes();
-    var position = sorted.findIndex(function (item) { return item.id === wish.id; });
-    if (position < 0) return -1;
-    var gift = isGift(wish);
-    var count = 0;
-    for (var i = 0; i < position; i++) if (isGift(sorted[i]) === gift) count++;
-    return count;
   }
 
   function scrollToStage() {
@@ -1510,13 +1637,16 @@
         state.imageBusy = false;
         uploadToken++;
         clearDraft();
+        if (!state.colorTouched) {
+          state.color = WISH_COLORS[Math.floor(Math.random() * WISH_COLORS.length)];
+        }
         updateCharCount();
+        updatePicker();
         renderFormState();
         renderMetadata();
         renderScene();
         setPreview(wish);
-        var slot = slotIndexFor(wish);
-        var mapped = slot >= 0 && slot < (isGift(wish) ? GIFT_SLOTS.length : ORNAMENT_SLOTS.length);
+        var mapped = wishMapped(wish);
         if (!mapped) showToast(t("toastSavedOverflow"));
         else if (isGift(wish)) showToast(t("toastSavedGift"));
         else showToast(t("toastSaved"));
@@ -1930,6 +2060,7 @@
       var color = button.getAttribute("data-cw-color");
       if (WISH_COLORS.indexOf(color) === -1) return;
       state.color = color;
+      state.colorTouched = true;
       updatePicker();
       renderFormState();
       saveDraft();
@@ -1976,6 +2107,7 @@
     els.share.addEventListener("click", shareCurrentWish);
     els.delete.addEventListener("click", deleteCurrentWish);
     window.addEventListener("alist:lang", applyLanguage);
+    window.addEventListener("resize", updateSnowflakeFall);
   }
 
   function drawScene() {
@@ -1992,13 +2124,16 @@
     state.token = localStorage.getItem(SESSION_KEY) || "";
     readDeleteTokens();
     var draft = readDraft();
-    setLoader(7, "loaderScene");
+    var loaderSequence = waitForDefaultLoader();
     root.innerHTML = shellHtml();
     cacheEls();
     if (draft) {
       if (typeof draft.text === "string") els.textarea.value = Array.from(draft.text).slice(0, MAX_CHARS).join("");
       if (draft.kind === "gift" || draft.kind === "ornament") state.kind = draft.kind;
-      if (WISH_COLORS.indexOf(draft.color) !== -1) state.color = draft.color;
+      if (WISH_COLORS.indexOf(draft.color) !== -1) {
+        state.color = draft.color;
+        state.colorTouched = Boolean(draft.colorTouched);
+      }
       if (typeof draft.anonymous === "boolean") state.anonymous = draft.anonymous;
     }
     bindEvents();
@@ -2007,10 +2142,7 @@
     drawScene();
     applyStaticText();
     renderAll();
-    setLoader(58, "loaderTree");
-    requestAnimationFrame(function () { setLoader(84, "loaderWishes"); });
-    setTimeout(function () { setLoader(97, "loaderReady"); }, 330);
-    setTimeout(hideLoader, 820);
+    loaderSequence.then(runSpecialLoader);
     if (!state.apiReady) {
       state.loading = false;
       renderAll();
