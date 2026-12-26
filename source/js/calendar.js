@@ -404,9 +404,9 @@
       top.appendChild(el("span", "cal-day-num", String(day)));
       if (info.rest) top.appendChild(el("span", "cal-rest", "休"));
       button.appendChild(top);
-      button.appendChild(el("span", "cal-lunar" + (lunar.lDay === 1 ? " is-first" : ""), lunar.monthCn + lunar.dayCn));
+      button.appendChild(el("span", "cal-lunar", lunar.dayCn));
 
-      if (info.term) button.appendChild(el("span", "cal-day-term cal-term", "节气·" + info.term));
+      if (info.term) button.appendChild(el("span", "cal-day-term cal-term", info.term));
       if (info.events.length) {
         var events = el("span", "cal-events");
         for (var e = 0; e < info.events.length; e++) appendEvent(events, info.events[e], "cal-event");
@@ -447,7 +447,7 @@
     var row = el("div", "cal-detail-events");
     for (var i = 0; i < info.events.length; i++) appendEvent(row, info.events[i], "cal-detail-event");
     if (info.rest) row.appendChild(el("span", "cal-detail-rest", "休"));
-    if (info.term) row.appendChild(el("span", "cal-detail-term", "节气：" + info.term));
+    if (info.term) row.appendChild(el("span", "cal-detail-term", info.term));
     if (!row.childNodes.length) row.appendChild(el("span", "cal-detail-empty", "这一天没有收录节日。"));
     els.detail.appendChild(row);
   }
