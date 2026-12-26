@@ -43,6 +43,7 @@
   var desktopFestivalHub = null;
   var desktopFestivalHubLink = null;
   var mobileFestivalHub = null;
+  var mobileFestivalHubLabel = null;
   var quickFestival = null;
   var quickFestivalLabel = null;
   var desktopLibrary = null;
@@ -99,7 +100,7 @@
     icon.className = className;
     icon.setAttribute("aria-hidden", "true");
     icon.innerHTML =
-      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<svg viewBox="2.2 3.85 19.6 19.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
       '<rect x="4" y="9" width="16" height="4" rx="1"/>' +
       '<path d="M5 13v6.5c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5V13"/>' +
       '<path d="M12 9v12"/>' +
@@ -235,6 +236,8 @@
     var item = document.createElement("div");
     item.className = "mobile-grid-item";
     item.appendChild(festivalHubIcon("alist-festival-hub-icon"));
+    mobileFestivalHubLabel = document.createElement("span");
+    item.appendChild(mobileFestivalHubLabel);
     mobileFestivalHub.appendChild(item);
     cell.appendChild(mobileFestivalHub);
     var library = row.querySelector(".alist-library-mobile");
@@ -292,6 +295,7 @@
       setCurrent(desktopFestivalHubLink, hubActive);
     }
     if (mobileFestivalHub) {
+      mobileFestivalHubLabel.textContent = FESTIVAL_HUB.labels[language];
       mobileFestivalHub.setAttribute("aria-label", FESTIVAL_HUB.labels[language]);
       mobileFestivalHub.classList.toggle("is-current", hubActive);
       setCurrent(mobileFestivalHub, hubActive);
