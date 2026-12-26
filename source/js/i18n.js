@@ -10,7 +10,7 @@
       "nav.home": "首页",
       "nav.archives": "归档",
       "nav.calendar": "日历",
-      "nav.festivals": "节日专栏",
+      "nav.festivals": "节日",
       "nav.categories": "分类",
       "nav.tags": "标签",
       "nav.about": "关于",

@@ -903,20 +903,50 @@
     });
   }
 
+  var loaderHeld = false;
+  var loaderReleased = false;
+
+  function releaseLoader() {
+    if (!loaderHeld || loaderReleased) return;
+    loaderReleased = true;
+    function release() {
+      if (window.AlistLoader && typeof window.AlistLoader.release === "function") {
+        window.AlistLoader.release();
+      }
+    }
+    function afterPaint() {
+      if (window.requestAnimationFrame) {
+        window.requestAnimationFrame(function () {
+          window.requestAnimationFrame(release);
+        });
+      } else {
+        setTimeout(release, 0);
+      }
+    }
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(afterPaint).catch(release);
+    } else {
+      afterPaint();
+    }
+  }
+
   function start() {
     readDraft();
     document.documentElement.lang = state.lang === "en" ? "en" : "zh-CN";
     render();
+    loaderHeld = Boolean(window.AlistLoader);
     consumeAuthReturn().then(function () {
       return Promise.all([loadAccess(), loadMe()]);
     }).then(function () {
       state.loading = false;
       render();
+      releaseLoader();
     }).catch(function () {
       state.loading = false;
       state.access = null;
       state.accessError = "offline";
       render();
+      releaseLoader();
     });
   }
 

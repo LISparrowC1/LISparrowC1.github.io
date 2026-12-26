@@ -8,6 +8,9 @@ description: ALIST 节日快速通道：按当前节日和年份快速写一条�
 <script>
 (function () {
   document.documentElement.classList.add("quick-mode");
+  if (window.AlistLoader && typeof window.AlistLoader.hold === "function") {
+    window.AlistLoader.hold(20000);
+  }
 })();
 </script>
 

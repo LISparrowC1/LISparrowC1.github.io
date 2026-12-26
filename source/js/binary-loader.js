@@ -17,6 +17,8 @@
   var drops = [];
   var raf = 0;
   var done = false;
+  var holds = 0;
+  var holdRequested = false;
   var started = performance.now();
   var dpr = Math.min(window.devicePixelRatio || 1, 2);
 
@@ -67,6 +69,10 @@
 
   function hide() {
     if (done) return;
+    if (holds > 0) {
+      holdRequested = true;
+      return;
+    }
     done = true;
     if (raf) cancelAnimationFrame(raf);
     overlay.classList.add("is-hidden");
@@ -79,6 +85,23 @@
     var elapsed = performance.now() - started;
     setTimeout(hide, Math.max(0, 900 - elapsed));
   }
+
+  function releaseHold() {
+    if (holds > 0) holds--;
+    if (holds === 0 && holdRequested) {
+      holdRequested = false;
+      scheduleHide();
+    }
+  }
+
+  window.AlistLoader = {
+    hold: function (maxMs) {
+      holds++;
+      var limit = Number(maxMs);
+      if (Number.isFinite(limit) && limit > 0) setTimeout(releaseHold, limit);
+    },
+    release: releaseHold
+  };
 
   resize();
   window.addEventListener("resize", resize);
