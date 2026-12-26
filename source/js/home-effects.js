@@ -56,6 +56,12 @@
         "新年好，愿你所求皆如愿。",
         "岁序更新，喜乐安宁。"
       ],
+      midAutumnGreetings: [
+        "月满人团圆，中秋快乐。",
+        "愿今晚的月亮，照亮每一份想念。",
+        "桂花开了，月光正好。",
+        "吃一块月饼，留一个好梦。"
+      ],
       halloweenGreetings: [
         "万圣节快乐，今晚小心蝙蝠。",
         "糖果还是捣蛋？",
@@ -84,6 +90,12 @@
         "Wishing you a joyful and prosperous new year.",
         "May the new year bring you peace and happiness.",
         "Good luck and good fortune in the new year."
+      ],
+      midAutumnGreetings: [
+        "Happy Mid-Autumn Festival!",
+        "May the full moon bring you closer to the people you miss.",
+        "Osmanthus in bloom, moonlight on the table.",
+        "One mooncake, one good dream."
       ],
       halloweenGreetings: [
         "Happy Halloween!",
@@ -168,7 +180,7 @@
 
   function pickPhrase() {
     if (currentFestival !== "none") {
-      var festivalPool = content[currentFestival + "Greetings"];
+      var festivalPool = content[(currentFestival === "mid-autumn" ? "midAutumn" : currentFestival) + "Greetings"];
       if (festivalPool && festivalPool.length) {
         var festivalNext = festivalPool[Math.floor(Math.random() * festivalPool.length)];
         if (festivalNext === current) {

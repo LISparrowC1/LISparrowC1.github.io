@@ -19,7 +19,7 @@ date: 2026-12-25 18:30:00
 
 Hexo + Fluid，部署在 GitHub Pages。深色底、蓝紫强调色，首页头图是《星际穿越》的黑洞。雪花、光标、点击爱心、鼠标拖尾和标题彩蛋都是手写的小脚本。
 
-站里还长出了两个自己的角落：**音乐专栏**把 MIDI 乐谱用代码刻成五线谱，播放时逐个点亮音符；**节日存档**按节日和年份收好每一个特别做过的页面。
+站里还长出了几个自己的角落：**音乐专栏**把 MIDI 乐谱用代码刻成五线谱，播放时逐个点亮音符；**节日存档**按节日和年份收好每一个特别做过的页面；**日历**把公历、农历和节日一起摊在月历上。
 
 ## 彩蛋
 
@@ -27,7 +27,7 @@ Hexo + Fluid，部署在 GitHub Pages。深色底、蓝紫强调色，首页头�
 
 ## 节日存档
 
-去[节日存档总览](/festivals/)看看。每种节日都有自己的位置，每个年份留一张卡片。现在开放着 2026 年的像素圣诞雪景球，春节和万圣节也已经留好了位置。
+去[节日存档总览](/festivals/)看看。每种节日都有自己的位置，每个年份留一张卡片。现在开放着 2026 年的像素圣诞雪景球，春节、中秋节和万圣节也已经留好了位置。想看看公历和农历怎么对上，可以去[日历](/calendar/)翻一翻。
 
 ## 友链
 
@@ -54,7 +54,7 @@ I'm LI_SparrowC1. I build small tools and fun things. This site is where I keep 
 
 Built with Hexo + Fluid and deployed on GitHub Pages. Dark background, blue-violet accents and an Interstellar black-hole banner. Snow, the custom cursor, click hearts, the mouse trail and the title easter egg are all hand-written scripts.
 
-Two places of its own have grown here too: the **Music Room** engraves MIDI files into staff notation in code and lights up the notes as they play; the **Festival Archives** keep every made-for-the-occasion page by festival and year.
+A few corners of its own have grown here too: the **Music Room** engraves MIDI files into staff notation in code and lights up the notes as they play; the **Festival Archives** keep every made-for-the-occasion page by festival and year; and the **Calendar** lays out Gregorian dates, lunar dates and festivals in a monthly view.
 
 ## Easter egg
 
@@ -62,7 +62,7 @@ Type `alist` to summon a snake that crawls over the page. Use the arrow keys or 
 
 ## Festival archives
 
-Visit the [festival archive overview](/festivals/). Every festival has a shelf, and every year leaves a card. Right now the 2026 pixel Christmas snow globe is open, with spaces already left for Lunar New Year and Halloween.
+Visit the [festival archive overview](/festivals/). Every festival has a shelf, and every year leaves a card. Right now the 2026 pixel Christmas snow globe is open, with spaces already left for Lunar New Year, Mid-Autumn Festival and Halloween. To see how the solar and lunar dates line up, open the [Calendar](/calendar/).
 
 ## Friends
 

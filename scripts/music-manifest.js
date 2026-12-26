@@ -37,6 +37,9 @@ const FESTIVAL_FOLDERS = {
   cny: "cny",
   "chinese-new-year": "cny",
   spring: "cny",
+  "mid-autumn": "mid-autumn",
+  midautumn: "mid-autumn",
+  zhongqiu: "mid-autumn",
   halloween: "halloween",
   christmas: "christmas",
   xmas: "christmas"
@@ -152,6 +155,7 @@ async function buildManifest(hexo) {
   const result = {
     normal: [],
     cny: [],
+    "mid-autumn": [],
     halloween: [],
     christmas: []
   };

@@ -37,6 +37,7 @@ npx hexo generate
 
 - `source/music/normal/`：日常歌曲
 - `source/music/cny/`：春节歌曲
+- `source/music/mid-autumn/`：中秋节歌曲（当前为空，占位保留）
 - `source/music/halloween/`：万圣节歌曲
 - `source/music/christmas/`：圣诞歌曲
 
@@ -83,7 +84,7 @@ GitHub Pages 对 HTML 返回 `Cache-Control: max-age=600`，浏览器和 CDN 可
 
 ## 首页文案
 
-编辑 `source/data/phrases.json` 里的 `zh.quotes`、`zh.greetings`、`en.quotes`、`en.greetings`；节日问候分别在 `cnyGreetings`、`halloweenGreetings`、`christmasGreetings`（中英各一份）；两种语言的初始句分别在 `zh.initial` / `en.initial`。打字机只在点击时切换下一句，不会自动轮播。
+编辑 `source/data/phrases.json` 里的 `zh.quotes`、`zh.greetings`、`en.quotes`、`en.greetings`；节日问候分别在 `cnyGreetings`、`midAutumnGreetings`、`halloweenGreetings`、`christmasGreetings`（中英各一份）；两种语言的初始句分别在 `zh.initial` / `en.initial`。打字机只在点击时切换下一句，不会自动轮播。
 
 ## 中英文切换
 
@@ -103,7 +104,7 @@ GitHub Pages 对 HTML 返回 `Cache-Control: max-age=600`，浏览器和 CDN 可
 
 首页主标题 `ALIST`、加载动画标题和导航栏品牌字使用 Orbitron 900，加载副标题用 Orbitron 700；字体**本地自托管**在 `source/fonts/`，不依赖 Google Fonts；OFL 许可见 `source/fonts/OFL-Orbitron.txt`。
 
-圣诞页标题使用自托管的 Great Vibes，音乐专栏与节日存档的中文标题使用按需子集化的 Ma Shan Zheng；两者 OFL 许可分别放在 `source/fonts/OFL-GreatVibes.txt` 与 `source/fonts/OFL-MaShanZheng.txt`。VexFlow 自带的 Bravura 谱字通过 `source/vendor/music/vexflow-bravura.js` 加载，许可见同目录。
+圣诞页标题使用自托管的 Great Vibes，音乐专栏与春季节日存档的中文标题使用按需子集化的 Ma Shan Zheng，中秋节页面标题使用按需子集化的 ZCOOL XiaoWei（`zcool-xiaowei-midautumn.woff2`）；OFL 许可分别在 `source/fonts/OFL-GreatVibes.txt`、`OFL-MaShanZheng.txt` 与 `OFL-ZCOOLXiaoWei.txt`。VexFlow 自带的 Bravura 谱字通过 `source/vendor/music/vexflow-bravura.js` 加载，许可见同目录。
 
 NProgress、Fancybox、GitHub Markdown CSS、hint.css、Anchor.js、tocbot、clipboard.js 和两套 iconfont 图标字体都放在 `source/vendor/`；库文件由 `_config.fluid.yml` 的 `static_prefix` 指向本地文件，Fluid 主题硬编码的那套 iconfont 链接由 `scripts/loader-inject.js` 替换为本地路径。版本、用途与许可证见 [source/vendor/README.md](source/vendor/README.md)。页面加载时不再请求 jsDelivr、Baomitu 或 Alibaba iconfont 的字体、样式和脚本。访问计数仍由 Busuanzi / VisitorBadge 的外部服务提供，前端代码在 `source/js/visitors.js`；静态托管只能保存这些外部依赖，不能代替它们的统计后端。
 
@@ -114,20 +115,28 @@ NProgress、Fancybox、GitHub Markdown CSS、hint.css、Anchor.js、tocbot、cli
 - `cny`：左侧两盏灯笼，烟花直接在灯笼旁引爆，首页打字机显示春节问候
 - `halloween`：第一次向下滚动时，左右两侧各 12 只蝙蝠斜向上飞、快速拍翅，约 3 秒后消失，只触发一次；首页显示万圣节问候
 - `christmas`：圣诞雪花；首页显示圣诞问候
-- `festival`：依次循环三种节日
+- `midautumn`：右上角一盏暖色满月，金色桂花缓缓飘落；首页显示中秋问候
+- `festival`：依次循环春节、中秋、万圣、圣诞
 - `festivaloff`：关闭节日效果
 
 圣诞效果自动生效的日期是每年 12 月 20 日至 12 月 31 日，到年底结束；`?festival=christmas` 仍可随时预览。
 
-春节问候语在 `source/data/phrases.json` 的 `cnyGreetings` 里维护。也可以直接用 `?festival=cny`、`?festival=halloween`、`?festival=christmas` 打开。
+中秋效果使用 2025–2035 年农历八月十五的日期表，在节前 3 天到节后 2 天生效；`?festival=mid-autumn`（也接受 `midautumn`）可随时预览。春节、中秋、万圣、圣诞各有一组问候语，分别在 `source/data/phrases.json` 的 `cnyGreetings`、`midAutumnGreetings`、`halloweenGreetings`、`christmasGreetings` 里维护。`?festival=cny`、`?festival=mid-autumn`、`?festival=halloween`、`?festival=christmas` 都可以直接打开；节日效果生效时，顶部导航会给出对应的节日入口。
+
+## 日历
+
+- 页面：`/calendar/`，桌面和移动端导航里都有「日历」入口；使用博客平时的星夜/玻璃主题。`source/js/calendar.js` 读取 `window.solarLunar`，当前页的 `source/calendar/index.md` 只在该页加载本地 `source/vendor/solarlunar/3.1.0/solarlunar.min.js`（ISC，许可见同目录 `LICENSE`）。
+- 日期范围按**北京时间（UTC+8）**从昨天算到三年后的同一天；月份导航限制在这个范围内，范围外的位只保留公历数字（显示为 `—`），不推算农历和节日。月份视图包含公历、农历（含闰月）、节日标签，点击任意日期在下方显示完整农历与当天节日。
+- 内置常见公历节日（元旦、情人节、妇女节、植树节、消费者权益日、愚人节、劳动节、青年节、儿童节、建党节、建军节、教师节、国庆节、万圣节、平安夜、圣诞节）、农历节日（春节、元宵节、龙抬头、端午节、七夕节、中秋节、重阳节、腊八节、小年、除夕）、浮动节日（母亲节、父亲节、感恩节）和清明节。节气只在日期详情里显示，不当作节日标签；不包含法定放假/调休安排，也不收录全部国际纪念日。
+- 页面壳在 `source/calendar/index.md`，样式在 `source/css/calendar.css`，库文件在 `source/vendor/solarlunar/3.1.0/`；重新构建会重新生成月份页。
 
 ## 2026 圣诞许愿存档
 
 - 页面：`/festivals/christmas/2026/`。旧 `/christmas-2026/` 已彻底删除，不再保留跳转页。入口由 `source/js/site-nav.js` 注册：桌面端在「首页」左边，移动端常显在汉堡按钮左边。点击入口直接进入页面；默认加载器开始淡出时，只有字体和初始愿望数据尚未就绪，圣诞页进度层才会铺在它下面并按实际任务显示进度；若此时已经就绪就直接跳过第二层加载器。加载完成立刻退场，不靠固定延时。
 - 全站二进制加载动画由 `scripts/loader-inject.js` 在构建时把 `source/js/binary-loader.js` 直接内联进页面，不再单独请求外部脚本；这样 QQ 内置浏览器或旧缓存里缺少脚本时不会出现加载动画失效。`binary-loader.js` 仍是源码，改动后重新构建即可。`scripts/zz-cache-bust.js` 发现新版本后的 `?v=` 重载会保留原 query/hash，并在重载后清掉版本参数。
 - 全站顶部导航恢复横向铺到两侧，不再被居中容器限宽；每个导航入口（包括节日按钮、音乐专栏和音乐开关）共用 36px 高度与中心线，图标换成同一套内联 SVG，移动端九宫格里的两个音乐图标也改成和主题其他图标相同的 1.6rem。除节日按钮外，普通入口在静息状态只用文字/图标，不带背景、边框或毛玻璃；鼠标移上去、键盘聚焦或按下时才浮出液态玻璃背景和细边。音乐专栏处于当前页、或音乐开关启用时，对应图标在没有按钮底的状态下仍保留蓝紫色光晕。节日按钮始终保留玻璃边框并在玻璃层上叠一层半透明红色。
-- 节日存档入口：`/festivals/` 是沿用普通博客主题的列表页，按春节、万圣节、圣诞节列出三个入口（静态 HTML + `data-i18n-zh/en`，不需要 JS 渲染）。节日页面分别是 `/festivals/spring/`、`/festivals/halloween/`、`/festivals/christmas/`，共用 `source/js/archive-hub.js`、`source/data/festival-archives.json` 和 `source/css/archive.css`，主题覆盖在 `source/css/festivals.css`；标签是普通链接，点击直接进入对应路径，不再使用 `?festival=` 查询参数。春节用朱砂纸色和 `Ma Shan Zheng` 毛笔字，万圣节用紫黑夜色、月亮/蝙蝠和 `ALIST Pixel` 像素字，圣诞节用常青红金、雪景与 `Great Vibes` 手写英文配文楷。春节和万圣节目前没有年份卡，显示“筹备中”；关于页链接到 `/festivals/`。
-- 年份页面也在各自节日目录下，2026 年圣诞页面是 `/festivals/christmas/2026/`，本地壳是 `source/festivals/christmas/2026/index.md`。以后春节和万圣节有年度内容时，可以分别使用 `/festivals/spring/<year>/`、`/festivals/halloween/<year>/`，再在对应节日的 `years` 里补上 `href`、封面、开放时间和文章。
+- 节日存档入口：`/festivals/` 是沿用普通博客主题的列表页，按春节、中秋节、万圣节、圣诞节列出四个入口（静态 HTML + `data-i18n-zh/en`，不需要 JS 渲染）。节日页面分别是 `/festivals/spring/`、`/festivals/mid-autumn/`、`/festivals/halloween/`、`/festivals/christmas/`，共用 `source/js/archive-hub.js`、`source/data/festival-archives.json` 和 `source/css/archive.css`，主题覆盖在 `source/css/festivals.css`；标签是普通链接，点击直接进入对应路径，不再使用 `?festival=` 查询参数。春节用朱砂纸色和 `Ma Shan Zheng` 毛笔字，中秋节用深蓝月夜、满月/玉兔/桂花和 `ZCOOL XiaoWei` 宋体，万圣节用紫黑夜色、月亮/蝙蝠和 `ALIST Pixel` 像素字，圣诞节用常青红金、雪景与 `Great Vibes` 手写英文配文楷。标签在桌面为四列、900px 以下为两列，手机端保持两列；春节、中秋节和万圣节目前没有年份卡，显示“筹备中”；关于页链接到 `/festivals/`。
+- 年份页面也在各自节日目录下，2026 年圣诞页面是 `/festivals/christmas/2026/`，本地壳是 `source/festivals/christmas/2026/index.md`。以后春节、中秋节和万圣节有年度内容时，可以分别使用 `/festivals/spring/<year>/`、`/festivals/mid-autumn/<year>/`、`/festivals/halloween/<year>/`，再在对应节日的 `years` 里补上 `href`、封面、开放时间和文章。
 - 封存封面：`scripts/capture-archive-cover.mjs` 在归档关闭后用 Playwright 打开对应年份页面，等 `cwLoading=false`、`cwApiReady=true` 且加载器隐藏，再暂停动画、隐藏导航和播放器，截取居中 1200×1000 WebP 替换 `source/img/christmas-<year>-cover.webp`。`.github/workflows/seal-archive-cover.yml` 每年 12 月 31 日 16:05 UTC（北京时间次年 00:05）运行，提交新封面后主动触发 Pages 部署；也可以在 Actions 手动运行并指定年份，未到封存时间测试要勾选 force。
 - 页面壳在 `source/festivals/christmas/2026/index.md`；场景由 `source/js/christmas-scene.js` 在 600×600 Canvas 上逐像素绘制，雪傀儡和苦力怕是单独透明精灵层并带呼吸/探头动画。交互、数据与弹窗在 `source/js/christmas-archive.js`；样式在 `source/css/christmas-archive.css` 与共享的 `source/css/custom-pages.css`。雪景球的木座由圆筒形木体和宽木底盘组成，球体嵌入顶部托槽；树轮廓有深色描边，紧挨圣诞树的松树已经移走；雪山从山坡到雪线连续覆盖，不再随机露出岩石孔。
 - 发送祝福不需要登录：未登录时自动匿名，登录 GitHub 后可以选择署名或匿名。正文只做 NFKC 归一化、控制字符清理、空白压缩和 120 个 Unicode 字符上限；不再做违禁词、广告或链接关键词拦截，避免正常文字被误判，不合适的祝福由博主或作者删除。可选图片的原图上限 3MB，浏览器压缩到 700KB 内且长边不超过 1280，服务端仍验证 PNG/JPEG/WebP 文件头、真实宽高（≤6000）和字节上限后存入 D1 BLOB，通过 `/api/wishes/:id/image` 读取。

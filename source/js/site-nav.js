@@ -6,6 +6,18 @@
 
   // A festival only gets an entry after its archive page exists.
   var FESTIVAL_ENTRIES = {
+    cny: {
+      href: "/festivals/spring/",
+      labels: { zh: "春节快乐", en: "Lunar New Year" }
+    },
+    "mid-autumn": {
+      href: "/festivals/mid-autumn/",
+      labels: { zh: "中秋节快乐", en: "Mid-Autumn" }
+    },
+    halloween: {
+      href: "/festivals/halloween/",
+      labels: { zh: "万圣节快乐", en: "Halloween" }
+    },
     christmas: {
       href: "/festivals/christmas/2026/",
       labels: { zh: "圣诞节快乐", en: "Merry Christmas" }
@@ -39,8 +51,9 @@
 
   function isActive(href) {
     var path = window.location.pathname;
-    if (href === "/library/") return path.indexOf("/library") === 0;
-    return path.indexOf("/festivals/christmas") === 0;
+    if (href === "/festivals/christmas/2026/") return path.indexOf("/festivals/christmas") === 0;
+    var base = href.replace(/\/$/, "");
+    return path === base || path.indexOf(base + "/") === 0;
   }
 
   function setCurrent(link, active) {

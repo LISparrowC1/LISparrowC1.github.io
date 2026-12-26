@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 280" role="img" aria-label="金色桂花枝">
+  <g fill="none" stroke="#b98d53" stroke-linecap="round">
+    <path d="M4 261 C 62 235 91 202 117 155 C 137 118 151 81 172 35" stroke-width="7"/>
+    <path d="M93 190 C 126 178 153 158 201 133" stroke-width="4"/>
+    <path d="M123 151 C 101 127 87 103 69 68" stroke-width="4"/>
+    <path d="M150 88 C 180 77 201 58 226 36" stroke-width="3"/>
+  </g>
+  <g fill="#47766e">
+    <path d="M128 143 C 151 116 170 103 202 97 C 186 124 166 143 134 153 Z"/>
+    <path d="M105 120 C 82 111 59 109 28 118 C 52 137 78 143 104 136 Z"/>
+    <path d="M171 67 C 192 49 212 42 242 42 C 228 62 208 74 181 78 Z"/>
+    <path d="M79 84 C 57 67 36 60 9 63 C 25 83 45 96 72 97 Z"/>
+    <path d="M187 127 C 205 111 222 105 246 106 C 232 123 214 134 192 136 Z"/>
+  </g>
+  <g fill="#f2cc7b">
+    <circle cx="82" cy="171" r="6"/><circle cx="95" cy="156" r="5"/><circle cx="70" cy="155" r="4"/>
+    <circle cx="110" cy="163" r="4"/><circle cx="98" cy="143" r="5"/>
+    <circle cx="142" cy="124" r="5"/><circle cx="154" cy="112" r="6"/><circle cx="161" cy="129" r="4"/>
+    <circle cx="133" cy="111" r="4"/><circle cx="170" cy="101" r="5"/>
+    <circle cx="187" cy="58" r="5"/><circle cx="202" cy="48" r="4"/><circle cx="200" cy="66" r="5"/>
+    <circle cx="176" cy="46" r="4"/><circle cx="215" cy="40" r="4"/>
+    <circle cx="63" cy="112" r="4"/><circle cx="50" cy="126" r="5"/><circle cx="79" cy="125" r="4"/>
+    <circle cx="88" cy="105" r="4"/><circle cx="69" cy="99" r="3.5"/>
+  </g>
+  <g fill="#fff0b8">
+    <circle cx="82" cy="171" r="2"/><circle cx="95" cy="156" r="2"/><circle cx="70" cy="155" r="1.5"/>
+    <circle cx="110" cy="163" r="1.5"/><circle cx="98" cy="143" r="2"/>
+    <circle cx="142" cy="124" r="2"/><circle cx="154" cy="112" r="2.2"/><circle cx="161" cy="129" r="1.5"/>
+    <circle cx="133" cy="111" r="1.5"/><circle cx="170" cy="101" r="2"/>
+    <circle cx="187" cy="58" r="2"/><circle cx="202" cy="48" r="1.5"/><circle cx="200" cy="66" r="2"/>
+    <circle cx="176" cy="46" r="1.5"/><circle cx="215" cy="40" r="1.5"/>
+    <circle cx="63" cy="112" r="1.5"/><circle cx="50" cy="126" r="2"/><circle cx="79" cy="125" r="1.5"/>
+    <circle cx="88" cy="105" r="1.5"/><circle cx="69" cy="99" r="1.5"/>
+  </g>
+</svg>

@@ -103,6 +103,7 @@ navbar:
   menu:
     - { key: "home", link: "/", icon: "iconfont icon-home-fill" }
     - { key: "archive", link: "/archives/", icon: "iconfont icon-archive-fill" }
+    - { key: "calendar", name: "日历", link: "/calendar/", icon: "iconfont icon-date-fill" }
     - { key: "category", link: "/categories/", icon: "iconfont icon-category-fill" }
     - { key: "tag", link: "/tags/", icon: "iconfont icon-tags-fill" }
     - { key: "about", link: "/about/", icon: "iconfont icon-user-fill" }
@@ -223,6 +224,7 @@ custom_css:
   - /css/music-library.css
   - /css/archive.css
   - /css/festivals.css
+  - /css/calendar.css
 
 custom_js:
   - /js/background-effect.js
@@ -236,6 +238,7 @@ custom_js:
   - /js/christmas-archive.js
   - /js/music-library.js
   - /js/archive-hub.js
+  - /js/calendar.js
   - /js/visitors.js
   - /js/mouse-trail.js
   - /js/click-hearts.js

@@ -29,10 +29,24 @@ banner_img_height: 40
       </a>
     </li>
     <li>
+      <a class="fg-item fg-item--mid-autumn" href="/festivals/mid-autumn/">
+        <span class="fg-mark" aria-hidden="true">月</span>
+        <span class="fg-copy">
+          <span class="fg-en" lang="en">MID-AUTUMN FESTIVAL · 02</span>
+          <strong class="fg-name" data-i18n-zh="中秋节" data-i18n-en="Mid-Autumn Festival">中秋节</strong>
+          <span class="fg-tagline" data-i18n-zh="月正圆，桂花香，人长久" data-i18n-en="A full moon, osmanthus in the air, and everyone home">月正圆，桂花香，人长久</span>
+        </span>
+        <span class="fg-meta">
+          <span class="fg-status" data-i18n-zh="筹备中" data-i18n-en="In the works">筹备中</span>
+          <span class="fg-go" aria-hidden="true">↗</span>
+        </span>
+      </a>
+    </li>
+    <li>
       <a class="fg-item fg-item--halloween" href="/festivals/halloween/">
         <span class="fg-mark" aria-hidden="true">☾</span>
         <span class="fg-copy">
-          <span class="fg-en" lang="en">HALLOWEEN · 02</span>
+          <span class="fg-en" lang="en">HALLOWEEN · 03</span>
           <strong class="fg-name" data-i18n-zh="万圣节" data-i18n-en="Halloween">万圣节</strong>
           <span class="fg-tagline" data-i18n-zh="南瓜灯亮起以后的故事" data-i18n-en="Stories after the jack-o'-lanterns are lit">南瓜灯亮起以后的故事</span>
         </span>
@@ -46,7 +60,7 @@ banner_img_height: 40
       <a class="fg-item fg-item--christmas" href="/festivals/christmas/">
         <span class="fg-mark" aria-hidden="true">✦</span>
         <span class="fg-copy">
-          <span class="fg-en" lang="en">CHRISTMAS · 03</span>
+          <span class="fg-en" lang="en">CHRISTMAS · 04</span>
           <strong class="fg-name" data-i18n-zh="圣诞节" data-i18n-en="Christmas">圣诞节</strong>
           <span class="fg-tagline" data-i18n-zh="把雪夜和愿望留在玻璃球里" data-i18n-en="Keep a snowy night and its wishes in a glass globe">把雪夜和愿望留在玻璃球里</span>
         </span>

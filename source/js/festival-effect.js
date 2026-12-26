@@ -17,12 +17,27 @@
     [2034, 2, 19],
     [2035, 2, 8]
   ];
+  var midAutumnDates = [
+    [2025, 10, 6],
+    [2026, 9, 25],
+    [2027, 9, 15],
+    [2028, 10, 3],
+    [2029, 9, 22],
+    [2030, 9, 12],
+    [2031, 10, 1],
+    [2032, 9, 19],
+    [2033, 9, 8],
+    [2034, 9, 27],
+    [2035, 9, 16]
+  ];
   var layer = null;
   var current = "none";
   var snowRaf = 0;
   var snowResize = null;
   var fireworksRaf = 0;
   var fireworksResize = null;
+  var petalsRaf = 0;
+  var petalsResize = null;
   var batsTimer = 0;
   var halloweenTrigger = null;
   var halloweenArmed = false;
@@ -44,6 +59,11 @@
       var c = cnyDates[i];
       var delta = diffDays(today, new Date(c[0], c[1] - 1, c[2]));
       if (delta >= -7 && delta <= 15) return "cny";
+    }
+    for (var m = 0; m < midAutumnDates.length; m++) {
+      var mid = midAutumnDates[m];
+      var midDelta = diffDays(today, new Date(mid[0], mid[1] - 1, mid[2]));
+      if (midDelta >= -3 && midDelta <= 2) return "mid-autumn";
     }
     if ((month === 10 && day >= 25) || (month === 11 && day === 1)) return "halloween";
     if (month === 12 && day >= 20 && day <= 31) return "christmas";
@@ -72,6 +92,12 @@
     if (fireworksResize) {
       window.removeEventListener("resize", fireworksResize);
       fireworksResize = null;
+    }
+    if (petalsRaf) cancelAnimationFrame(petalsRaf);
+    petalsRaf = 0;
+    if (petalsResize) {
+      window.removeEventListener("resize", petalsResize);
+      petalsResize = null;
     }
     if (batsTimer) clearTimeout(batsTimer);
     batsTimer = 0;
@@ -322,6 +348,96 @@
     halloweenTrigger = removeTrigger;
   }
 
+  function createMidAutumn() {
+    var moon = document.createElement("span");
+    moon.className = "festival-mid-autumn-moon";
+    moon.setAttribute("aria-hidden", "true");
+    layer.appendChild(moon);
+
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    var canvas = document.createElement("canvas");
+    canvas.id = "festival-osmanthus";
+    layer.appendChild(canvas);
+    var ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    var petals = [];
+    var pw = 0;
+    var ph = 0;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var colors = ["#f7d489", "#ffe2a1", "#e9bc70", "#fff0c0"];
+
+    petalsResize = function () {
+      pw = window.innerWidth;
+      ph = window.innerHeight;
+      canvas.width = Math.floor(pw * dpr);
+      canvas.height = Math.floor(ph * dpr);
+      canvas.style.width = pw + "px";
+      canvas.style.height = ph + "px";
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      petals = [];
+      var count = Math.max(18, Math.min(46, Math.floor(pw / 34)));
+      for (var i = 0; i < count; i++) {
+        petals.push({
+          x: Math.random() * pw,
+          y: Math.random() * ph,
+          r: 1.5 + Math.random() * 2.3,
+          vy: 0.16 + Math.random() * 0.34,
+          vx: -0.16 + Math.random() * 0.32,
+          rot: Math.random() * Math.PI * 2,
+          vr: (Math.random() - 0.5) * 0.012,
+          phase: Math.random() * Math.PI * 2,
+          alpha: 0.34 + Math.random() * 0.46,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    };
+
+    function drawPetal(p) {
+      ctx.save();
+      ctx.translate(p.x, p.y);
+      ctx.rotate(p.rot);
+      ctx.globalAlpha = p.alpha;
+      ctx.fillStyle = p.color;
+      for (var k = 0; k < 4; k++) {
+        var a = (k * Math.PI) / 2;
+        ctx.beginPath();
+        ctx.ellipse(Math.cos(a) * p.r * 0.74, Math.sin(a) * p.r * 0.74, p.r * 0.58, p.r * 0.34, a, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.fillStyle = "#fff4c7";
+      ctx.beginPath();
+      ctx.arc(0, 0, p.r * 0.25, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
+    function frame() {
+      if (!ctx || !layer) return;
+      ctx.clearRect(0, 0, pw, ph);
+      for (var i = 0; i < petals.length; i++) {
+        var p = petals[i];
+        p.x += p.vx + Math.sin((p.y + p.phase) / 80) * 0.18;
+        p.y += p.vy;
+        p.rot += p.vr;
+        if (p.y > ph + 10) {
+          p.y = -10;
+          p.x = Math.random() * pw;
+        }
+        if (p.x < -12) p.x = pw + 8;
+        else if (p.x > pw + 12) p.x = -8;
+        drawPetal(p);
+      }
+      ctx.globalAlpha = 1;
+      petalsRaf = requestAnimationFrame(frame);
+    }
+
+    petalsResize();
+    window.addEventListener("resize", petalsResize);
+    frame();
+  }
+
   function createSnow() {
     var snow = document.createElement("canvas");
     snow.id = "festival-snow";
@@ -377,7 +493,7 @@
   }
 
   function showFestival(type) {
-    if (type !== "cny" && type !== "halloween" && type !== "christmas") {
+    if (type !== "cny" && type !== "mid-autumn" && type !== "halloween" && type !== "christmas") {
       hideFestival();
       return;
     }
@@ -397,6 +513,9 @@
     }
     if (type === "halloween") {
       armHalloweenBats();
+    }
+    if (type === "mid-autumn") {
+      createMidAutumn();
     }
     if (type === "christmas") {
       if (!reduced) createSnow();
@@ -422,6 +541,11 @@
       showFestival("halloween");
       return;
     }
+    if (seq.indexOf("midautumn") !== -1 || seq.indexOf("mid-autumn") !== -1 || seq.indexOf("zhongqiu") !== -1) {
+      seq = "";
+      showFestival("mid-autumn");
+      return;
+    }
     if (seq.indexOf("christmas") !== -1) {
       seq = "";
       showFestival("christmas");
@@ -434,14 +558,16 @@
     }
     if (seq.indexOf("festival") !== -1) {
       seq = "";
-      if (current === "cny") showFestival("halloween");
+      if (current === "cny") showFestival("mid-autumn");
+      else if (current === "mid-autumn") showFestival("halloween");
       else if (current === "halloween") showFestival("christmas");
       else showFestival("cny");
     }
   });
 
   var query = new URLSearchParams(window.location.search).get("festival");
-  if (query === "cny" || query === "halloween" || query === "christmas") {
+  if (query === "midautumn") query = "mid-autumn";
+  if (query === "cny" || query === "mid-autumn" || query === "halloween" || query === "christmas") {
     showFestival(query);
   } else {
     var initial = dateFestival();

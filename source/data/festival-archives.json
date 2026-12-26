@@ -17,6 +17,22 @@
       "years": []
     },
     {
+      "id": "mid-autumn",
+      "href": "/festivals/mid-autumn/",
+      "names": {
+        "zh": "中秋节",
+        "en": "Mid-Autumn Festival"
+      },
+      "taglines": {
+        "zh": "月正圆，桂花香，人长久",
+        "en": "A full moon, osmanthus in the air, and everyone home"
+      },
+      "symbol": "月",
+      "accent": "#c49a55",
+      "planned": true,
+      "years": []
+    },
+    {
       "id": "halloween",
       "href": "/festivals/halloween/",
       "names": {

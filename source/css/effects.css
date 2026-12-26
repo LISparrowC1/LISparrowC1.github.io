@@ -821,6 +821,41 @@ html.alist-home #subtitle.is-lyrics::after {
   pointer-events: none;
 }
 
+#festival-osmanthus {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.festival-mid-autumn-moon {
+  position: absolute;
+  top: clamp(72px, 11vh, 128px);
+  right: clamp(14px, 6vw, 104px);
+  width: clamp(78px, 11vw, 166px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 31%, rgba(255, 255, 238, 0.95) 0 4%, transparent 10%),
+    radial-gradient(circle at 64% 38%, rgba(182, 147, 92, 0.35) 0 5%, transparent 10%),
+    radial-gradient(circle at 48% 68%, rgba(157, 118, 63, 0.28) 0 6%, transparent 11%),
+    radial-gradient(circle at 46% 44%, #fff5cf 0, #f1d692 42%, #d5ab64 78%, #aa7c43 100%);
+  box-shadow: 0 0 55px rgba(255, 226, 147, 0.38), 0 0 120px rgba(244, 197, 106, 0.15), inset -12px -9px 24px rgba(118, 79, 33, 0.23);
+  opacity: 0.93;
+  pointer-events: none;
+}
+
+.festival-mid-autumn-moon::before {
+  content: "";
+  position: absolute;
+  inset: -30px;
+  border: 1px solid rgba(250, 225, 165, 0.2);
+  border-radius: 50%;
+  box-shadow: 0 0 0 22px rgba(248, 215, 147, 0.045);
+}
+
 .alist-about-en[hidden],
 .about-content .markdown-body > [hidden] {
   display: none !important;

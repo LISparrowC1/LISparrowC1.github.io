@@ -111,7 +111,8 @@
       path = href;
     }
     if (path === "/" || path === "" || path.indexOf("/page/") === 0) return "nav.home";
-    if (path.indexOf("/archives") === 0) return "nav.archives";
+  if (path.indexOf("/archives") === 0) return "nav.archives";
+  if (path.indexOf("/calendar") === 0) return "nav.calendar";
     if (path.indexOf("/categories") === 0) return "nav.categories";
     if (path.indexOf("/tags") === 0) return "nav.tags";
     if (path.indexOf("/about") === 0) return "nav.about";
@@ -153,6 +154,7 @@
     if (path.indexOf("/archives") === 0) pageKey = "page.archives";
     else if (path.indexOf("/categories") === 0) pageKey = "page.categories";
     else if (path.indexOf("/tags") === 0) pageKey = "page.tags";
+    else if (path.indexOf("/calendar") === 0) pageKey = "page.calendar";
     else if (path.indexOf("/about") === 0) pageKey = "page.about";
     else if (path.indexOf("/404") !== -1) pageKey = "page.404";
     else if (path === "/festivals/" || path === "/festivals" || path === "/festivals/index.html") pageKey = "page.festivals";
