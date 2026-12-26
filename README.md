@@ -115,20 +115,21 @@ NProgress、Fancybox、GitHub Markdown CSS、hint.css、Anchor.js、tocbot、cli
 - `cny`：左侧两盏灯笼，烟花直接在灯笼旁引爆，首页打字机显示春节问候
 - `halloween`：第一次向下滚动时，左右两侧各 12 只蝙蝠斜向上飞、快速拍翅，约 3 秒后消失，只触发一次；首页显示万圣节问候
 - `christmas`：圣诞雪花；首页显示圣诞问候
-- `midautumn`：右上角一盏暖色满月，金色桂花缓缓飘落；首页显示中秋问候
+- `midautumn`（也可输入 `mid-autumn`、`mid autumn`、`zhongqiu`、`moon`）：右上角一盏暖色满月，金色桂花缓缓飘落；首页显示中秋问候
 - `festival`：依次循环春节、中秋、万圣、圣诞
 - `festivaloff`：关闭节日效果
 
 圣诞效果自动生效的日期是每年 12 月 20 日至 12 月 31 日，到年底结束；`?festival=christmas` 仍可随时预览。
 
-中秋效果使用 2025–2035 年农历八月十五的日期表，在节前 3 天到节后 2 天生效；`?festival=mid-autumn`（也接受 `midautumn`）可随时预览。春节、中秋、万圣、圣诞各有一组问候语，分别在 `source/data/phrases.json` 的 `cnyGreetings`、`midAutumnGreetings`、`halloweenGreetings`、`christmasGreetings` 里维护。`?festival=cny`、`?festival=mid-autumn`、`?festival=halloween`、`?festival=christmas` 都可以直接打开；节日效果生效时，顶部导航会给出对应的节日入口。
+中秋效果按农历八月十五用 solarlunar 实时推算日期（不写死年份），在节前 3 天到节后 2 天生效；春节同样按农历正月初一实时推算（节前 7 天到节后 15 天）。`?festival=mid-autumn`（也接受 `midautumn`）可随时预览。春节、中秋、万圣、圣诞各有一组问候语，分别在 `source/data/phrases.json` 的 `cnyGreetings`、`midAutumnGreetings`、`halloweenGreetings`、`christmasGreetings` 里维护。`?festival=cny`、`?festival=mid-autumn`、`?festival=halloween`、`?festival=christmas` 都可以直接打开；节日效果生效时，顶部导航会给出对应的节日入口。
 
 ## 日历
 
-- 页面：`/calendar/`，桌面和移动端导航里都有「日历」入口；使用博客平时的星夜/玻璃主题。`source/js/calendar.js` 读取 `window.solarLunar`，当前页的 `source/calendar/index.md` 只在该页加载本地 `source/vendor/solarlunar/3.1.0/solarlunar.min.js`（ISC，许可见同目录 `LICENSE`）。
-- 日期范围按**北京时间（UTC+8）**从昨天算到三年后的同一天；月份导航限制在这个范围内，范围外的位只保留公历数字（显示为 `—`），不推算农历和节日。月份视图包含公历、农历（含闰月）、节日标签，点击任意日期在下方显示完整农历与当天节日。
-- 内置常见公历节日（元旦、情人节、妇女节、植树节、消费者权益日、愚人节、劳动节、青年节、儿童节、建党节、建军节、教师节、国庆节、万圣节、平安夜、圣诞节）、农历节日（春节、元宵节、龙抬头、端午节、七夕节、中秋节、重阳节、腊八节、小年、除夕）、浮动节日（母亲节、父亲节、感恩节）和清明节。节气只在日期详情里显示，不当作节日标签；不包含法定放假/调休安排，也不收录全部国际纪念日。
-- 页面壳在 `source/calendar/index.md`，样式在 `source/css/calendar.css`，库文件在 `source/vendor/solarlunar/3.1.0/`；重新构建会重新生成月份页。
+- 页面：`/calendar/`，桌面和移动端导航里都有「日历」入口；使用博客平时的星夜/玻璃主题。`source/js/calendar.js` 读取 `window.solarLunar` 和日历页的 `source/js/calendar-data.js`；`solarlunar 3.1.0`（ISC，许可在 `source/vendor/solarlunar/3.1.0/LICENSE`）由 `_config.fluid.yml` 的 `custom_js` 在所有页面加载，供中秋/春节节日窗口和日历共用，`calendar-data.js` 只在日历页加载。
+- 不再限制到“昨天到三年后”：月份导航、年份输入和日期跳转可在农历数据支持的 **1900–2100 年**范围内任意切换；所有日期都可点击，过去和未来都显示农历。默认不选中任何日期，点击日期后才出现液态玻璃遮罩和下方详情；月份居中，两侧是 ‹ / 今日（「今」）/ ›，点击月份打开年、月、日跳转表单。周末和法定休息日、普通节日各有颜色。
+- 月历展示公历、农历（含闰月）、节气与当天全部节日；星期从星期日开始。农历详情的格式例如 `冬月廿四 丙午年 【马】 庚子月 庚辰日`，月标题下方显示 `丙午年 【马】 庚子月`。今天只把数字变成流动金色并发光，不再画金色圆环；鼠标悬停/日期选中时才出现液态玻璃效果，日期和节日标签在静止状态都没有边框。页面同时覆盖 `data-user-color-scheme` 的亮/暗两套配色。
+- 节日数据在 `source/js/calendar-data.js`，覆盖主节日和“其他节日”：包含公历/农历主要节日、全球与国内纪念日、按周计算的节日（母亲节、父亲节、全国助残日、全民国防教育日等）、清明、寒食、除夕、二十四节气（节气只出现在详情里）和法定休息日 `休`。休息日按国务院办公厅 2025–2027 年放假安排标注，不包含调休上班日；2027 年之后及法定调休安排需要等官方通知发布后再补数据。
+- 页面壳在 `source/calendar/index.md`，样式在 `source/css/calendar.css`；`source/js/calendar-data.js` 的节日名与按周规则参考 `lunar-javascript 1.7.9`（MIT），休息日范围来自国务院办公厅 2025–2027 年通知。
 
 ## 2026 圣诞许愿存档
 

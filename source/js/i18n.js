@@ -9,14 +9,17 @@
     zh: {
       "nav.home": "首页",
       "nav.archives": "归档",
+      "nav.calendar": "日历",
       "nav.categories": "分类",
       "nav.tags": "标签",
       "nav.about": "关于",
       "page.archives": "归档",
+      "page.calendar": "日历",
       "page.categories": "分类",
       "page.tags": "标签",
       "page.about": "关于",
       "page.404": "页面不存在",
+      "page.festivals": "节日存档",
       "footer.visitors": "访客",
       "footer.views": "访问",
       "search.placeholder": "关键词",
@@ -47,14 +50,17 @@
     en: {
       "nav.home": "Home",
       "nav.archives": "Archives",
+      "nav.calendar": "Calendar",
       "nav.categories": "Categories",
       "nav.tags": "Tags",
       "nav.about": "About",
       "page.archives": "Archives",
+      "page.calendar": "Calendar",
       "page.categories": "Categories",
       "page.tags": "Tags",
       "page.about": "About",
       "page.404": "Page not found",
+      "page.festivals": "Festival Archives",
       "footer.visitors": "Visitors",
       "footer.views": "Views",
       "search.placeholder": "Search",
@@ -111,8 +117,8 @@
       path = href;
     }
     if (path === "/" || path === "" || path.indexOf("/page/") === 0) return "nav.home";
-  if (path.indexOf("/archives") === 0) return "nav.archives";
-  if (path.indexOf("/calendar") === 0) return "nav.calendar";
+    if (path.indexOf("/archives") === 0) return "nav.archives";
+    if (path.indexOf("/calendar") === 0) return "nav.calendar";
     if (path.indexOf("/categories") === 0) return "nav.categories";
     if (path.indexOf("/tags") === 0) return "nav.tags";
     if (path.indexOf("/about") === 0) return "nav.about";

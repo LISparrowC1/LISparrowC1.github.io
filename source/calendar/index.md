@@ -2,7 +2,7 @@
 title: 日历
 layout: page
 date: 2026-12-26 18:00:00
-description: ALIST 博客日历：公历、农历与节日并排，只推算昨天到三年后的日期。
+description: ALIST 博客日历：公历、农历、干支、节气与节日并排，可查看 1900–2100 年。
 banner_img_height: 24
 ---
 
@@ -12,4 +12,4 @@ banner_img_height: 24
 <noscript>
   <div class="cal-loading">日历需要启用 JavaScript。</div>
 </noscript>
-<script src="/vendor/solarlunar/3.1.0/solarlunar.min.js"></script>
+<script src="/js/calendar-data.js"></script>

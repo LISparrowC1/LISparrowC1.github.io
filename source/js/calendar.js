@@ -8,47 +8,31 @@
   if (!root) return;
 
   var lib = window.solarLunar && window.solarLunar.default ? window.solarLunar.default : window.solarLunar;
-  if (!lib || typeof lib.solar2lunar !== "function") {
+  var data = window.ALIST_CALENDAR_DATA;
+  if (!lib || typeof lib.solar2lunar !== "function" || !data) {
     root.innerHTML = '<div class="cal-loading">日历暂时没有加载出来，请刷新后再试。</div>';
     return;
   }
 
-  var SOLAR_FESTIVALS = {
-    "1-1": "元旦",
-    "2-14": "情人节",
-    "3-8": "妇女节",
-    "3-12": "植树节",
-    "3-15": "消费者权益日",
-    "4-1": "愚人节",
-    "5-1": "劳动节",
-    "5-4": "青年节",
-    "6-1": "儿童节",
-    "7-1": "建党节",
-    "8-1": "建军节",
-    "9-10": "教师节",
-    "10-1": "国庆节",
-    "10-31": "万圣节",
-    "12-24": "平安夜",
-    "12-25": "圣诞节"
-  };
+  var SOLAR_FESTIVALS = data.solar || {};
+  var SOLAR_OTHER_FESTIVALS = data.solarOther || {};
+  var WEEK_FESTIVALS = data.week || {};
+  var LUNAR_FESTIVALS = data.lunar || {};
+  var LUNAR_OTHER_FESTIVALS = data.lunarOther || {};
 
-  var LUNAR_FESTIVALS = {
-    "1-1": "春节",
-    "1-15": "元宵节",
-    "2-2": "龙抬头",
-    "5-5": "端午节",
-    "7-7": "七夕节",
-    "8-15": "中秋节",
-    "9-9": "重阳节",
-    "12-8": "腊八节",
-    "12-23": "小年"
-  };
-
-  var WEEKDAYS = ["一", "二", "三", "四", "五", "六", "日"];
-  var WEEKDAY_NAMES = ["星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "星期日"];
+  var WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
+  var WEEKDAY_NAMES = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
+  var EVENT_HUES = [265, 200, 330, 168, 238, 300, 352, 22, 102, 184, 282, 315];
+  var MIN_DATE = { y: 1900, m: 1, d: 31 };
+  var MAX_DATE = { y: 2100, m: 12, d: 31 };
   var cache = Object.create(null);
+  var restDays = Object.create(null);
   var state = {};
   var els = {};
+
+  function has(map, key) {
+    return Object.prototype.hasOwnProperty.call(map, key);
+  }
 
   function pad(n) {
     return n < 10 ? "0" + n : String(n);
@@ -75,22 +59,20 @@
     return new Date(Date.UTC(y, m, 0)).getUTCDate();
   }
 
-  function weekdayMon0(y, m, d) {
-    return (new Date(Date.UTC(y, m - 1, d)).getUTCDay() + 6) % 7;
+  function weekdaySun0(y, m, d) {
+    return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
   }
 
   function addDays(date, days) {
     return new Date(date.getTime() + days * 86400000);
   }
 
-  function addYearsClamped(date, years) {
-    var parts = partsOf(date);
-    var y = parts.y + years;
-    return new Date(Date.UTC(y, parts.m - 1, Math.min(parts.d, daysInMonth(y, parts.m))));
-  }
-
   function monthIndex(parts) {
     return parts.y * 12 + parts.m - 1;
+  }
+
+  function compare(a, b) {
+    return (a.y - b.y) || (a.m - b.m) || (a.d - b.d);
   }
 
   function todayParts() {
@@ -99,49 +81,96 @@
     return { y: shifted.getUTCFullYear(), m: shifted.getUTCMonth() + 1, d: shifted.getUTCDate() };
   }
 
-  function floatingSolarFestivals(y, m, d, weekDay) {
-    var names = [];
-    if (m === 5 && weekDay === 6 && d >= 8 && d <= 14) names.push("母亲节");
-    if (m === 6 && weekDay === 6 && d >= 15 && d <= 21) names.push("父亲节");
-    if (m === 11 && weekDay === 3 && d >= 22 && d <= 28) names.push("感恩节");
-    return names;
+  function expandRestRanges() {
+    var ranges = data.restRanges || [];
+    for (var i = 0; i < ranges.length; i++) {
+      var current = parseKey(ranges[i][0]);
+      var end = parseKey(ranges[i][1]);
+      while (compare(current, end) <= 0) {
+        restDays[dateKey(current)] = true;
+        current = partsOf(addDays(utcDate(current), 1));
+      }
+    }
+  }
+
+  function appendNames(value, add) {
+    if (!value) return;
+    if (Array.isArray(value)) {
+      for (var i = 0; i < value.length; i++) add(value[i]);
+    } else {
+      add(value);
+    }
+  }
+
+  function addWeekFestivals(y, m, d, weekDay, add) {
+    var weeks = Math.ceil(d / 7);
+    var key = m + "-" + weeks + "-" + weekDay;
+    if (has(WEEK_FESTIVALS, key)) appendNames(WEEK_FESTIVALS[key], add);
+    if (d + 7 > daysInMonth(y, m)) {
+      key = m + "-0-" + weekDay;
+      if (has(WEEK_FESTIVALS, key)) appendNames(WEEK_FESTIVALS[key], add);
+    }
   }
 
   function getInfo(y, m, d) {
     var key = y + "-" + pad(m) + "-" + pad(d);
-    if (cache[key]) return cache[key];
+    if (has(cache, key)) return cache[key];
     var lunar = lib.solar2lunar(y, m, d);
-    if (!lunar || lunar === -1) return null;
+    if (!lunar || lunar === -1) {
+      cache[key] = null;
+      return null;
+    }
 
     var events = [];
+    function add(name) {
+      if (name && events.indexOf(name) === -1) events.push(name);
+    }
+
     var solarKey = m + "-" + d;
-    if (SOLAR_FESTIVALS[solarKey]) events.push(SOLAR_FESTIVALS[solarKey]);
-    events = events.concat(floatingSolarFestivals(y, m, d, weekdayMon0(y, m, d)));
+    if (has(SOLAR_FESTIVALS, solarKey)) appendNames(SOLAR_FESTIVALS[solarKey], add);
+    if (has(SOLAR_OTHER_FESTIVALS, solarKey)) appendNames(SOLAR_OTHER_FESTIVALS[solarKey], add);
+    addWeekFestivals(y, m, d, weekdaySun0(y, m, d), add);
 
     if (!lunar.isLeap) {
       var lunarKey = lunar.lMonth + "-" + lunar.lDay;
-      if (LUNAR_FESTIVALS[lunarKey]) events.push(LUNAR_FESTIVALS[lunarKey]);
-    }
-    if (lunar.isTerm && lunar.term === "清明") events.push("清明节");
-
-    if (!lunar.isLeap) {
-      var next = addDays(utcDate({ y: y, m: m, d: d }), 1);
-      var nextLunar = lib.solar2lunar(next.getUTCFullYear(), next.getUTCMonth() + 1, next.getUTCDate());
-      if (nextLunar && !nextLunar.isLeap && nextLunar.lMonth === 1 && nextLunar.lDay === 1) events.push("除夕");
+      if (has(LUNAR_FESTIVALS, lunarKey)) appendNames(LUNAR_FESTIVALS[lunarKey], add);
+      if (has(LUNAR_OTHER_FESTIVALS, lunarKey)) appendNames(LUNAR_OTHER_FESTIVALS[lunarKey], add);
     }
 
-    var unique = [];
-    for (var i = 0; i < events.length; i++) {
-      if (unique.indexOf(events[i]) === -1) unique.push(events[i]);
+    if (lunar.isTerm && lunar.term === "清明") add("清明节");
+
+    var next = partsOf(addDays(utcDate({ y: y, m: m, d: d }), 1));
+    var nextLunar = lib.solar2lunar(next.y, next.m, next.d);
+    if (nextLunar && nextLunar !== -1) {
+      if (!lunar.isLeap && !nextLunar.isLeap && nextLunar.lMonth === 1 && nextLunar.lDay === 1) add("除夕");
+      if (nextLunar.isTerm && nextLunar.term === "清明") add("寒食节");
     }
 
     var info = {
       lunar: lunar,
-      events: unique,
-      term: lunar.isTerm ? lunar.term : ""
+      events: events,
+      term: lunar.isTerm ? lunar.term : "",
+      rest: Boolean(restDays[key])
     };
     cache[key] = info;
     return info;
+  }
+
+  function firstValidDateInMonth(y, m) {
+    var first = utcDate({ y: y, m: m, d: 1 });
+    var last = utcDate({ y: y, m: m, d: daysInMonth(y, m) });
+    var min = utcDate(MIN_DATE);
+    var max = utcDate(MAX_DATE);
+    var start = first < min ? min : first;
+    var end = last > max ? max : last;
+    if (start > end) return null;
+    return partsOf(start);
+  }
+
+  function eventHue(name) {
+    var hash = 0;
+    for (var i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) % 9973;
+    return EVENT_HUES[hash % EVENT_HUES.length];
   }
 
   function el(tag, className, text) {
@@ -151,36 +180,53 @@
     return node;
   }
 
-  function firstValidInMonth(y, m) {
-    var first = new Date(Date.UTC(y, m - 1, 1));
-    var last = new Date(Date.UTC(y, m, 0));
-    var candidate = first < startDate ? startDate : first;
-    var finalDate = candidate > endDate ? endDate : candidate;
-    return partsOf(finalDate > last ? last : finalDate);
+  function lunarDateText(lunar) {
+    return lunar.monthCn + lunar.dayCn + " " + lunar.gzYear + "年 【" + lunar.animal + "】 " + lunar.gzMonth + "月 " + lunar.gzDay + "日";
+  }
+
+  function lunarMonthText(lunar) {
+    return lunar.gzYear + "年 【" + lunar.animal + "】 " + lunar.gzMonth + "月";
+  }
+
+  function appendEvent(parent, name, className) {
+    var event = el("span", className, name);
+    event.style.setProperty("--hue", String(eventHue(name)));
+    parent.appendChild(event);
+    return event;
   }
 
   function setup() {
     var weekHtml = "";
     for (var i = 0; i < WEEKDAYS.length; i++) {
-      weekHtml += '<span class="cal-weekday' + (i >= 5 ? " is-weekend" : "") + '">' + WEEKDAYS[i] + "</span>";
+      weekHtml += '<span class="cal-weekday' + (i === 0 || i === 6 ? " is-weekend" : "") + '">' + WEEKDAYS[i] + "</span>";
     }
+    var monthHtml = "";
+    for (var m = 1; m <= 12; m++) monthHtml += '<option value="' + m + '">' + m + "月</option>";
+
     root.innerHTML =
-      '<div class="cal-head">' +
-        '<p class="cal-kicker">ALIST · CALENDAR</p>' +
-        '<p class="cal-lead">公历与农历并排，把节日标在它们真正落在的那一天。只推算昨天到三年后的日期。</p>' +
-      "</div>" +
       '<section class="cal-board" aria-label="月历">' +
         '<div class="cal-toolbar">' +
           '<button class="cal-nav" type="button" id="cal-prev" aria-label="上个月">‹</button>' +
-          '<div class="cal-heading"><h2 id="cal-month-label"></h2><p id="cal-lunar-label"></p></div>' +
-          '<button class="cal-nav" type="button" id="cal-next" aria-label="下个月">›</button>' +
-          '<button class="cal-today" type="button" id="cal-today">回到今天</button>' +
+          '<div class="cal-heading">' +
+            '<button class="cal-month-trigger" type="button" id="cal-month-trigger" aria-expanded="false" aria-controls="cal-jump" title="点击设置年月日"><span id="cal-month-label"></span><span class="cal-caret" aria-hidden="true">▾</span></button>' +
+            '<p class="cal-lunar-label" id="cal-lunar-label"></p>' +
+          "</div>" +
+          '<div class="cal-actions">' +
+            '<button class="cal-today" type="button" id="cal-today" aria-label="回到今天" title="回到今天">今</button>' +
+            '<button class="cal-nav" type="button" id="cal-next" aria-label="下个月">›</button>' +
+          "</div>" +
         "</div>" +
+        '<form class="cal-jump" id="cal-jump" hidden>' +
+          '<label class="cal-jump-field"><span>年</span><input id="cal-jump-year" type="number" min="1900" max="2100" step="1" inputmode="numeric" aria-label="年份"></label>' +
+          '<label class="cal-jump-field"><span>月</span><select id="cal-jump-month" aria-label="月份">' + monthHtml + "</select></label>" +
+          '<label class="cal-jump-field"><span>日</span><select id="cal-jump-day" aria-label="日期"></select></label>' +
+          '<button class="cal-jump-go" type="submit">跳转</button>' +
+        "</form>" +
         '<div class="cal-weekdays" aria-hidden="true">' + weekHtml + "</div>" +
-        '<div id="cal-grid" class="cal-grid"></div>' +
+        '<div class="cal-grid" id="cal-grid" role="group" aria-label="日期"></div>' +
       "</section>" +
-      '<section id="cal-detail" class="cal-detail" aria-live="polite"></section>' +
-      '<p class="cal-foot" id="cal-range-note"></p>';
+      '<section class="cal-detail" id="cal-detail" aria-live="polite" hidden></section>' +
+      '<p class="cal-foot">农历换算支持 1900–2100 年；休 为国务院办公厅 2025–2027 年放假安排的休息日。点击月份可跳转年月日。</p>';
 
     els.monthLabel = document.getElementById("cal-month-label");
     els.lunarLabel = document.getElementById("cal-lunar-label");
@@ -189,54 +235,136 @@
     els.today = document.getElementById("cal-today");
     els.grid = document.getElementById("cal-grid");
     els.detail = document.getElementById("cal-detail");
-    els.rangeNote = document.getElementById("cal-range-note");
+    els.trigger = document.getElementById("cal-month-trigger");
+    els.jump = document.getElementById("cal-jump");
+    els.jumpYear = document.getElementById("cal-jump-year");
+    els.jumpMonth = document.getElementById("cal-jump-month");
+    els.jumpDay = document.getElementById("cal-jump-day");
 
     els.prev.addEventListener("click", function () {
-      if (els.prev.disabled) return;
-      var target = { y: state.y, m: state.m - 1 };
-      if (target.m < 1) {
-        target.m = 12;
-        target.y--;
-      }
-      state.y = target.y;
-      state.m = target.m;
-      state.selected = dateKey(firstValidInMonth(state.y, state.m));
-      render();
+      moveMonth(-1);
     });
-
     els.next.addEventListener("click", function () {
-      if (els.next.disabled) return;
-      var target = { y: state.y, m: state.m + 1 };
-      if (target.m > 12) {
-        target.m = 1;
-        target.y++;
-      }
-      state.y = target.y;
-      state.m = target.m;
-      state.selected = dateKey(firstValidInMonth(state.y, state.m));
-      render();
+      moveMonth(1);
     });
-
     els.today.addEventListener("click", function () {
       state.y = today.y;
       state.m = today.m;
       state.selected = dateKey(today);
+      closeJump();
       render();
     });
-
+    els.trigger.addEventListener("click", function () {
+      if (els.jump.hidden) openJump();
+      else closeJump();
+    });
+    els.jumpYear.addEventListener("input", function () {
+      els.jumpYear.setCustomValidity("");
+      refreshJumpDays();
+    });
+    els.jumpYear.addEventListener("change", refreshJumpDays);
+    els.jumpMonth.addEventListener("change", refreshJumpDays);
+    els.jump.addEventListener("submit", function (event) {
+      event.preventDefault();
+      var y = Number(els.jumpYear.value);
+      var m = Number(els.jumpMonth.value);
+      var d = Number(els.jumpDay.value);
+      if (!Number.isInteger(y) || y < 1900 || y > 2100) {
+        els.jumpYear.setCustomValidity("请输入 1900 到 2100 之间的年份");
+        els.jumpYear.reportValidity();
+        return;
+      }
+      els.jumpYear.setCustomValidity("");
+      var target = { y: y, m: m, d: d };
+      if (!getInfo(y, m, d)) {
+        var first = firstValidDateInMonth(y, m);
+        if (!first) return;
+        target = first;
+      }
+      state.y = target.y;
+      state.m = target.m;
+      state.selected = dateKey(target);
+      closeJump();
+      render();
+    });
     els.grid.addEventListener("click", function (event) {
       var button = event.target.closest ? event.target.closest("button[data-date]") : null;
       if (!button) return;
       state.selected = button.getAttribute("data-date");
+      closeJump();
       render();
       var selected = els.grid.querySelector('button[data-date="' + state.selected + '"]');
       if (selected) selected.focus({ preventScroll: true });
     });
+    root.addEventListener("keydown", function (event) {
+      if (event.key === "Escape" && !els.jump.hidden) closeJump();
+    });
+  }
+
+  function refreshJumpDays() {
+    var y = Number(els.jumpYear.value);
+    var m = Number(els.jumpMonth.value);
+    if (!Number.isInteger(y) || y < 1900 || y > 2100 || !m) return;
+    var total = daysInMonth(y, m);
+    var keep = Number(els.jumpDay.value) || 1;
+    els.jumpDay.innerHTML = "";
+    for (var d = 1; d <= total; d++) {
+      var option = document.createElement("option");
+      option.value = String(d);
+      option.textContent = d + "日";
+      if (!getInfo(y, m, d)) option.disabled = true;
+      els.jumpDay.appendChild(option);
+    }
+    els.jumpDay.value = String(Math.min(keep, total));
+    if (els.jumpDay.options[els.jumpDay.selectedIndex] && els.jumpDay.options[els.jumpDay.selectedIndex].disabled) {
+      var firstEnabled = Array.prototype.find.call(els.jumpDay.options, function (option) { return !option.disabled; });
+      if (firstEnabled) els.jumpDay.value = firstEnabled.value;
+    }
+  }
+
+  function openJump() {
+    var selected = state.selected ? parseKey(state.selected) : null;
+    els.jumpYear.value = String(state.y);
+    els.jumpMonth.value = String(state.m);
+    els.jumpDay.innerHTML = "";
+    var total = daysInMonth(state.y, state.m);
+    for (var d = 1; d <= total; d++) {
+      var option = document.createElement("option");
+      option.value = String(d);
+      option.textContent = d + "日";
+      if (!getInfo(state.y, state.m, d)) option.disabled = true;
+      els.jumpDay.appendChild(option);
+    }
+    var fallbackDay = state.y === today.y && state.m === today.m ? today.d : 1;
+    els.jumpDay.value = String(selected && selected.y === state.y && selected.m === state.m ? selected.d : fallbackDay);
+    els.jump.hidden = false;
+    els.trigger.setAttribute("aria-expanded", "true");
+    els.jumpYear.focus();
+  }
+
+  function closeJump() {
+    if (!els.jump || els.jump.hidden) return;
+    els.jump.hidden = true;
+    els.trigger.setAttribute("aria-expanded", "false");
+  }
+
+  function moveMonth(delta) {
+    var target = monthIndex({ y: state.y, m: state.m }) + delta;
+    if (target < monthIndex(MIN_DATE) || target > monthIndex(MAX_DATE)) return;
+    var y = Math.floor(target / 12);
+    var m = (target % 12) + 1;
+    var first = firstValidDateInMonth(y, m);
+    if (!first) return;
+    state.y = y;
+    state.m = m;
+    state.selected = "";
+    closeJump();
+    render();
   }
 
   function renderGrid() {
     var fragment = document.createDocumentFragment();
-    var offset = weekdayMon0(state.y, state.m, 1);
+    var offset = weekdaySun0(state.y, state.m, 1);
     var total = daysInMonth(state.y, state.m);
     var selectedParts = parseKey(state.selected);
     var selectedHere = selectedParts.y === state.y && selectedParts.m === state.m;
@@ -249,48 +377,45 @@
 
     for (var day = 1; day <= total; day++) {
       var parts = { y: state.y, m: state.m, d: day };
-      var date = utcDate(parts);
-      var inRange = date >= startDate && date <= endDate;
-      var weekDay = weekdayMon0(state.y, state.m, day);
-
-      if (!inRange) {
+      var info = getInfo(state.y, state.m, day);
+      if (!info) {
         var outside = el("span", "cal-day cal-day--outside");
         outside.setAttribute("aria-hidden", "true");
         outside.appendChild(el("span", "cal-day-num", String(day)));
-        outside.appendChild(el("span", "cal-lunar", "—"));
         fragment.appendChild(outside);
         continue;
       }
 
-      var info = getInfo(state.y, state.m, day);
-      if (!info) continue;
       var lunar = info.lunar;
+      var weekDay = weekdaySun0(state.y, state.m, day);
       var button = el("button", "cal-day");
       button.type = "button";
       button.setAttribute("data-date", dateKey(parts));
       button.setAttribute("aria-pressed", selectedHere && day === selectedParts.d ? "true" : "false");
-      if (date.getTime() === todayDate.getTime()) {
+      if (parts.y === today.y && parts.m === today.m && parts.d === today.d) {
         button.classList.add("is-today");
         button.setAttribute("aria-current", "date");
       }
       if (selectedHere && day === selectedParts.d) button.classList.add("is-selected");
-      if (weekDay >= 5) button.classList.add("is-weekend");
-      if (info.events.length || info.term) button.classList.add("has-festival");
+      if (weekDay === 0 || weekDay === 6) button.classList.add("is-weekend");
+      if (info.rest) button.classList.add("is-rest");
 
       var label = state.y + "年" + state.m + "月" + day + "日，" + WEEKDAY_NAMES[weekDay] +
-        "，农历" + lunar.gzYear + "年" + lunar.monthCn + lunar.dayCn;
+        "，" + lunarDateText(lunar);
       if (info.events.length) label += "，节日：" + info.events.join("、");
+      if (info.rest) label += "，法定休假日";
       if (info.term) label += "，节气：" + info.term;
       button.setAttribute("aria-label", label);
 
-      button.appendChild(el("span", "cal-day-num", String(day)));
-      button.appendChild(el("span", "cal-lunar" + (lunar.lDay === 1 ? " is-first" : ""), lunar.lDay === 1 ? lunar.monthCn : lunar.dayCn));
+      var top = el("span", "cal-day-top");
+      top.appendChild(el("span", "cal-day-num", String(day)));
+      if (info.rest) top.appendChild(el("span", "cal-rest", "休"));
+      button.appendChild(top);
+      button.appendChild(el("span", "cal-lunar" + (lunar.lDay === 1 ? " is-first" : ""), lunar.monthCn + lunar.dayCn));
 
       if (info.events.length) {
         var events = el("span", "cal-events");
-        var visible = Math.min(2, info.events.length);
-        for (var e = 0; e < visible; e++) events.appendChild(el("span", "cal-event", info.events[e]));
-        if (info.events.length > visible) events.appendChild(el("span", "cal-more", "+" + (info.events.length - visible)));
+        for (var e = 0; e < info.events.length; e++) appendEvent(events, info.events[e], "cal-event");
         button.appendChild(events);
       }
       fragment.appendChild(button);
@@ -308,48 +433,48 @@
   }
 
   function renderDetail() {
+    if (!state.selected) {
+      els.detail.hidden = true;
+      els.detail.innerHTML = "";
+      return;
+    }
+    els.detail.hidden = false;
     var parts = parseKey(state.selected);
     var info = getInfo(parts.y, parts.m, parts.d);
+    var weekDay = weekdaySun0(parts.y, parts.m, parts.d);
     els.detail.innerHTML = "";
-    if (!info) return;
-    var weekDay = weekdayMon0(parts.y, parts.m, parts.d);
-    var dateLine = el("p", "cal-detail-date", parts.y + "年" + parts.m + "月" + parts.d + "日 · " + WEEKDAY_NAMES[weekDay]);
-    var lunarLine = el("p", "cal-detail-lunar", "农历" + info.lunar.gzYear + "年" + info.lunar.monthCn + info.lunar.dayCn);
-    els.detail.appendChild(dateLine);
-    els.detail.appendChild(lunarLine);
+    els.detail.appendChild(el("p", "cal-detail-date", parts.y + "年" + parts.m + "月" + parts.d + "日 · " + WEEKDAY_NAMES[weekDay]));
+    if (!info) {
+      els.detail.appendChild(el("p", "cal-detail-lunar", "这一天暂不在农历换算范围内。"));
+      return;
+    }
+    els.detail.appendChild(el("p", "cal-detail-lunar", lunarDateText(info.lunar)));
 
     var row = el("div", "cal-detail-events");
-    if (info.events.length) {
-      for (var i = 0; i < info.events.length; i++) row.appendChild(el("span", "cal-detail-event", info.events[i]));
-    } else {
-      row.appendChild(el("span", "cal-detail-empty", "这一天没有收录节日。"));
-    }
-    if (info.term && info.events.indexOf("清明节") === -1) {
-      row.appendChild(el("span", "cal-detail-term", "节气：" + info.term));
-    }
+    for (var i = 0; i < info.events.length; i++) appendEvent(row, info.events[i], "cal-detail-event");
+    if (info.rest) row.appendChild(el("span", "cal-detail-rest", "休"));
+    if (info.term) row.appendChild(el("span", "cal-detail-term", "节气：" + info.term));
+    if (!row.childNodes.length) row.appendChild(el("span", "cal-detail-empty", "这一天没有收录节日。"));
     els.detail.appendChild(row);
   }
 
   function render() {
     els.monthLabel.textContent = state.y + "年" + state.m + "月";
-    var midInfo = getInfo(state.y, state.m, Math.min(15, daysInMonth(state.y, state.m)));
-    els.lunarLabel.textContent = midInfo ? "农历" + midInfo.lunar.gzYear + "年" + midInfo.lunar.monthCn : "";
-    els.prev.disabled = monthIndex({ y: state.y, m: state.m }) <= monthIndex(start);
-    els.next.disabled = monthIndex({ y: state.y, m: state.m }) >= monthIndex(end);
+    var mid = getInfo(state.y, state.m, Math.min(15, daysInMonth(state.y, state.m)));
+    if (!mid) {
+      var first = firstValidDateInMonth(state.y, state.m);
+      mid = first ? getInfo(first.y, first.m, first.d) : null;
+    }
+    els.lunarLabel.textContent = mid ? lunarMonthText(mid.lunar) : "";
+    els.prev.disabled = monthIndex({ y: state.y, m: state.m }) <= monthIndex(MIN_DATE);
+    els.next.disabled = monthIndex({ y: state.y, m: state.m }) >= monthIndex(MAX_DATE);
     renderGrid();
     renderDetail();
   }
 
+  expandRestRanges();
   var today = todayParts();
-  var todayDate = utcDate(today);
-  var startDate = addDays(todayDate, -1);
-  var endDate = addYearsClamped(todayDate, 3);
-  var start = partsOf(startDate);
-  var end = partsOf(endDate);
-  state = { y: today.y, m: today.m, selected: dateKey(today) };
+  state = { y: today.y, m: today.m, selected: "" };
   setup();
-  els.rangeNote.textContent = "推算范围：" + start.y + "年" + start.m + "月" + start.d + "日 — " + end.y + "年" + end.m + "月" + end.d +
-    "日。以北京时间（UTC+8）为准；农历闰月会自动处理，不包含法定节假日与调休安排。";
-
   render();
 })();

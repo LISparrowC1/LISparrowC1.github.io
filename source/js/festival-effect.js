@@ -4,32 +4,6 @@
   if (window.__alistFestivalLoaded) return;
   window.__alistFestivalLoaded = true;
 
-  var cnyDates = [
-    [2025, 1, 29],
-    [2026, 2, 17],
-    [2027, 2, 6],
-    [2028, 1, 26],
-    [2029, 2, 13],
-    [2030, 2, 3],
-    [2031, 1, 23],
-    [2032, 2, 11],
-    [2033, 1, 31],
-    [2034, 2, 19],
-    [2035, 2, 8]
-  ];
-  var midAutumnDates = [
-    [2025, 10, 6],
-    [2026, 9, 25],
-    [2027, 9, 15],
-    [2028, 10, 3],
-    [2029, 9, 22],
-    [2030, 9, 12],
-    [2031, 10, 1],
-    [2032, 9, 19],
-    [2033, 9, 8],
-    [2034, 9, 27],
-    [2035, 9, 16]
-  ];
   var layer = null;
   var current = "none";
   var snowRaf = 0;
@@ -44,8 +18,24 @@
   var lastScrollY = 0;
   var touchY = null;
 
-  function diffDays(a, b) {
-    return Math.round((a.getTime() - b.getTime()) / 86400000);
+  function lunarInfoAt(date) {
+    var lib = window.solarLunar && window.solarLunar.default ? window.solarLunar.default : window.solarLunar;
+    if (!lib || typeof lib.solar2lunar !== "function") return null;
+    try {
+      var info = lib.solar2lunar(date.getFullYear(), date.getMonth() + 1, date.getDate());
+      return info && info !== -1 ? info : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
+  function lunarFestivalInWindow(month, day, daysBefore, daysAfter, now) {
+    for (var offset = -daysAfter; offset <= daysBefore; offset++) {
+      var probe = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+      var info = lunarInfoAt(probe);
+      if (info && !info.isLeap && info.lMonth === month && info.lDay === day) return true;
+    }
+    return false;
   }
 
   function dateFestival() {
@@ -53,18 +43,8 @@
     var year = now.getFullYear();
     var month = now.getMonth() + 1;
     var day = now.getDate();
-    var today = new Date(year, month - 1, day);
-
-    for (var i = 0; i < cnyDates.length; i++) {
-      var c = cnyDates[i];
-      var delta = diffDays(today, new Date(c[0], c[1] - 1, c[2]));
-      if (delta >= -7 && delta <= 15) return "cny";
-    }
-    for (var m = 0; m < midAutumnDates.length; m++) {
-      var mid = midAutumnDates[m];
-      var midDelta = diffDays(today, new Date(mid[0], mid[1] - 1, mid[2]));
-      if (midDelta >= -3 && midDelta <= 2) return "mid-autumn";
-    }
+    if (lunarFestivalInWindow(1, 1, 7, 15, now)) return "cny";
+    if (lunarFestivalInWindow(8, 15, 3, 2, now)) return "mid-autumn";
     if ((month === 10 && day >= 25) || (month === 11 && day === 1)) return "halloween";
     if (month === 12 && day >= 20 && day <= 31) return "christmas";
     return "none";
@@ -530,7 +510,7 @@
     if (target && (/^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName || "") || target.isContentEditable)) return;
     if (!event.key || event.key.length !== 1) return;
 
-    seq = (seq + event.key.toLowerCase()).slice(-14);
+    seq = (seq + event.key.toLowerCase()).slice(-32);
     if (seq.indexOf("festivaloff") !== -1 || seq.indexOf("nofestival") !== -1) {
       seq = "";
       hideFestival();
@@ -541,7 +521,8 @@
       showFestival("halloween");
       return;
     }
-    if (seq.indexOf("midautumn") !== -1 || seq.indexOf("mid-autumn") !== -1 || seq.indexOf("zhongqiu") !== -1) {
+    var midAutumnWords = ["midautumn", "mid-autumn", "mid autumn", "midautumnfestival", "mid-autumn-festival", "mid autumn festival", "zhongqiu", "mooncake", "moon", "moonfestival"];
+    if (midAutumnWords.some(function (word) { return seq.indexOf(word) !== -1; })) {
       seq = "";
       showFestival("mid-autumn");
       return;
@@ -566,7 +547,7 @@
   });
 
   var query = new URLSearchParams(window.location.search).get("festival");
-  if (query === "midautumn") query = "mid-autumn";
+  if (query === "midautumn" || query === "zhongqiu" || query === "moon" || query === "mooncake") query = "mid-autumn";
   if (query === "cny" || query === "mid-autumn" || query === "halloween" || query === "christmas") {
     showFestival(query);
   } else {

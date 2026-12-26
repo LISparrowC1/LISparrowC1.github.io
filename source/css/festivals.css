@@ -483,12 +483,13 @@
 }
 
 .archive-page[data-festival="mid-autumn"] .ah-theme-art i:nth-child(3) {
-  top: 310px;
-  left: 4%;
-  width: 190px;
-  height: 234px;
+  top: 200px;
+  right: 4%;
+  left: auto;
+  width: 176px;
+  height: 211px;
   background-image: url("/img/mid-autumn-rabbit.svg");
-  opacity: 0.8;
+  opacity: 0.95;
 }
 
 /* Halloween: midnight violet, lime glow and pixel typography. */

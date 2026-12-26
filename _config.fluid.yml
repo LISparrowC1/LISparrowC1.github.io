@@ -227,6 +227,7 @@ custom_css:
   - /css/calendar.css
 
 custom_js:
+  - /vendor/solarlunar/3.1.0/solarlunar.min.js
   - /js/background-effect.js
   - /js/i18n.js
   - /js/home-effects.js
