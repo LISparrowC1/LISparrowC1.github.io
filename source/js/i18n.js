@@ -10,6 +10,7 @@
       "nav.home": "首页",
       "nav.archives": "归档",
       "nav.calendar": "日历",
+      "nav.festivals": "节日专栏",
       "nav.categories": "分类",
       "nav.tags": "标签",
       "nav.about": "关于",
@@ -51,6 +52,7 @@
       "nav.home": "Home",
       "nav.archives": "Archives",
       "nav.calendar": "Calendar",
+      "nav.festivals": "Festivals",
       "nav.categories": "Categories",
       "nav.tags": "Tags",
       "nav.about": "About",
@@ -119,6 +121,7 @@
     if (path === "/" || path === "" || path.indexOf("/page/") === 0) return "nav.home";
     if (path.indexOf("/archives") === 0) return "nav.archives";
     if (path.indexOf("/calendar") === 0) return "nav.calendar";
+    if (path.indexOf("/festivals") === 0) return "nav.festivals";
     if (path.indexOf("/categories") === 0) return "nav.categories";
     if (path.indexOf("/tags") === 0) return "nav.tags";
     if (path.indexOf("/about") === 0) return "nav.about";

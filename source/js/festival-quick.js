@@ -92,7 +92,9 @@
       errorUnknown: "发送没有成功，请稍后再试。",
       errorNetwork: "网络没有连上，请稍后再试。",
       langButton: "EN",
-      langSwitch: "Switch to English"
+      langSwitch: "Switch to English",
+      themeToggle: "切换亮暗模式",
+      brandHome: "回到 ALIST 首页"
     },
     en: {
       pageTitle: "Festival Quick Channel",
@@ -164,7 +166,9 @@
       errorUnknown: "The blessing was not sent. Please try again later.",
       errorNetwork: "The network did not answer. Please try again later.",
       langButton: "中文",
-      langSwitch: "切换到中文"
+      langSwitch: "切换到中文",
+      themeToggle: "Toggle light or dark mode",
+      brandHome: "Back to ALIST home"
     }
   };
 
@@ -376,14 +380,45 @@
     render();
   }
 
+  function currentTheme() {
+    var attr = document.documentElement.getAttribute("data-user-color-scheme");
+    if (attr === "light" || attr === "dark") return attr;
+    var fallback = document.documentElement.getAttribute("data-default-color-scheme");
+    if (fallback === "light" || fallback === "dark") return fallback;
+    if (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) return "light";
+    return "dark";
+  }
+
+  function updateThemeButton(button) {
+    if (!button) return;
+    var light = currentTheme() === "light";
+    button.textContent = light ? "☀" : "☾";
+    button.setAttribute("aria-label", t("themeToggle"));
+    button.title = t("themeToggle");
+  }
+
+  function toggleTheme() {
+    var next = currentTheme() === "light" ? "dark" : "light";
+    document.documentElement.setAttribute("data-user-color-scheme", next);
+    try { localStorage.setItem("Fluid_Color_Scheme", next); } catch (error) {}
+    updateThemeButton(document.querySelector(".fq-theme"));
+  }
+
   function makeHeader() {
     var header = el("header", "fq-head");
-    var brand = el("div", "fq-brand");
+    var brand = el("a", "fq-brand");
+    brand.href = "/";
+    brand.setAttribute("aria-label", t("brandHome"));
     brand.appendChild(el("span", "fq-brand-mark", "✦"));
     brand.appendChild(el("span", "fq-brand-name", "ALIST"));
     brand.appendChild(el("span", "fq-brand-sub", state.lang === "en" ? "QUICK CHANNEL" : "快速通道"));
     header.appendChild(brand);
     var tools = el("div", "fq-head-tools");
+    var themeButton = el("button", "fq-theme");
+    themeButton.type = "button";
+    updateThemeButton(themeButton);
+    themeButton.addEventListener("click", toggleTheme);
+    tools.appendChild(themeButton);
     var langButton = el("button", "fq-lang", t("langButton"));
     langButton.type = "button";
     langButton.setAttribute("aria-label", t("langSwitch"));
@@ -705,6 +740,7 @@
   }
 
   function render() {
+    document.documentElement.dataset.fqFestival = state.access && state.access.festival ? state.access.festival : "";
     if (state.success) return renderSuccess();
     if (state.loading) return renderLoading();
     if (!state.access) return renderUnavailable();
@@ -885,4 +921,13 @@
   }
 
   start();
+
+  if (window.MutationObserver) {
+    new MutationObserver(function () {
+      updateThemeButton(document.querySelector(".fq-theme"));
+    }).observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-user-color-scheme"]
+    });
+  }
 })();
