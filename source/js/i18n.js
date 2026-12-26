@@ -121,7 +121,7 @@
     if (path === "/" || path === "" || path.indexOf("/page/") === 0) return "nav.home";
     if (path.indexOf("/archives") === 0) return "nav.archives";
     if (path.indexOf("/calendar") === 0) return "nav.calendar";
-    if (path.indexOf("/festivals") === 0) return "nav.festivals";
+    if (path === "/festivals/" || path === "/festivals" || path === "/festivals/index.html") return "nav.festivals";
     if (path.indexOf("/categories") === 0) return "nav.categories";
     if (path.indexOf("/tags") === 0) return "nav.tags";
     if (path.indexOf("/about") === 0) return "nav.about";
