@@ -51,7 +51,8 @@
   var state = {
     lang: initialLang(),
     data: null,
-    active: root.dataset.festival || "christmas"
+    active: root.dataset.festival || "christmas",
+    now: Date.now()
   };
 
   function initialLang() {
@@ -101,7 +102,7 @@
   }
 
   function statusFor(year) {
-    var now = Date.now();
+    var now = state.now;
     var from = Date.parse(year.openFrom || "");
     var until = Date.parse(year.openUntil || "");
     if (Number.isFinite(until) && now > until) {
@@ -227,10 +228,21 @@
             : (data.festivals[0] && data.festivals[0].id);
         }
         render();
+        syncServerTime();
       })
       .catch(function () {
         root.innerHTML = '<div class="archive-loading">' + t("loadingError") + "</div>";
       });
+  }
+
+  function syncServerTime() {
+    if (!window.AlistFestivalAccess) return;
+    window.AlistFestivalAccess.current(6000).then(function (data) {
+      var now = Date.parse(data && data.now);
+      if (!Number.isFinite(now)) return;
+      state.now = now;
+      render();
+    }).catch(function () {});
   }
 
   window.addEventListener("alist:lang", function () {

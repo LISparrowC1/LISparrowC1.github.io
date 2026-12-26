@@ -484,3 +484,54 @@ test("only the owner can reply to a wish, edit it, and remove it", async () => {
   const after = await (await call(env, "/api/wishes")).json();
   assert.equal(after.wishes.find((wish) => wish.id === id).reply, null);
 });
+
+test("festival access uses the server window and exposes only the built Christmas year", async () => {
+  const env = makeEnv({
+    WISH_OPEN_FROM: "2020-01-01T00:00:00Z",
+    WISH_OPEN_UNTIL: "2099-01-01T00:00:00Z"
+  });
+  const open = await (await call(env, "/api/festival-access?festival=christmas&year=2026")).json();
+  assert.equal(open.state, "open");
+  assert.equal(open.implemented, true);
+  assert.equal(open.interfacePath, "/festivals/christmas/2026/");
+  assert.equal(open.quickPath, "/festivals/go/");
+  const current = await (await call(env, "/api/festival-access")).json();
+  assert.equal(current.current.festival, "christmas");
+  assert.equal(current.current.year, 2026);
+
+  const future = makeEnv({ WISH_OPEN_FROM: "2099-01-01T00:00:00Z" });
+  const upcoming = await (await call(future, "/api/festival-access?festival=christmas&year=2026")).json();
+  assert.equal(upcoming.state, "upcoming");
+  const past = makeEnv({ WISH_OPEN_UNTIL: "2021-01-01T00:00:00Z" });
+  const sealed = await (await call(past, "/api/festival-access?festival=christmas&year=2026")).json();
+  assert.equal(sealed.state, "sealed");
+  const noCurrent = await (await call(future, "/api/festival-access")).json();
+  assert.equal(noCurrent.current, null);
+
+  const other = await (await call(env, "/api/festival-access?festival=spring&year=2027")).json();
+  assert.equal(other.implemented, false);
+  assert.equal(other.state, "upcoming");
+  assert.equal(other.interfacePath, null);
+  assert.equal((await call(env, "/api/festival-access?festival=spring&year=2025")).status, 200);
+  assert.equal((await call(env, "/api/festival-access?festival=spring&year=2026")).status, 200);
+  assert.equal((await call(env, "/api/festival-access?festival=nope&year=2026")).status, 404);
+  assert.equal((await call(env, "/api/festival-access?festival=christmas&year=abc")).status, 400);
+});
+
+test("OAuth allows the quick comment return path", async () => {
+  const env = makeEnv();
+  const back = "http://localhost:4000/festivals/go/?from=quick";
+  const start = await call(env, "/api/auth/github?return=" + encodeURIComponent(back));
+  assert.equal(start.status, 302);
+  const state = new URL(start.headers.get("Location")).searchParams.get("state");
+  assert.ok(state);
+  const callback = await call(
+    env,
+    "/api/auth/github/callback?code=good-code&state=" + encodeURIComponent(state)
+  );
+  assert.equal(callback.status, 302);
+  const returned = new URL(callback.headers.get("Location"));
+  assert.equal(returned.pathname, "/festivals/go/");
+  assert.equal(returned.searchParams.get("from"), "quick");
+  assert.ok(returned.searchParams.get("wish_auth"));
+});

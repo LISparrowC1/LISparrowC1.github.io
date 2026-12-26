@@ -6,8 +6,13 @@
   var returnTitle = "我知道你还会回来 ٩(๑>◡<๑)۶ ";
   var restoring = false;
 
+  function isQuietPage() {
+    return document.documentElement.classList.contains("quick-mode") ||
+      document.documentElement.classList.contains("cw-gate-blocked");
+  }
+
   function restore() {
-    if (restoring) return;
+    if (restoring || isQuietPage()) return;
     restoring = true;
     document.title = returnTitle;
     setTimeout(function () {
@@ -17,6 +22,7 @@
   }
 
   function onVisibility() {
+    if (isQuietPage()) return;
     if (document.hidden) {
       document.title = leaveTitle;
     } else {
@@ -29,10 +35,12 @@
   }
 
   window.addEventListener("pagehide", function () {
+    if (isQuietPage()) return;
     document.title = leaveTitle;
   });
 
   window.addEventListener("pageshow", function () {
+    if (isQuietPage()) return;
     restore();
   });
 })();

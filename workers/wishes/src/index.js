@@ -35,6 +35,14 @@ const RATE_WINDOW_MS = 8 * 1000;
 const DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DAILY_LIMIT = 30;
 const WISH_PATH = "/festivals/christmas/2026/";
+const QUICK_PATH = "/festivals/go/";
+const FESTIVAL_IDS = ["spring", "mid-autumn", "halloween", "christmas"];
+const FESTIVAL_ALIASES = {
+  cny: "spring",
+  "lunar-new-year": "spring",
+  "midautumn": "mid-autumn",
+  "zhongqiu": "mid-autumn"
+};
 const DEFAULT_OWNER_LOGIN = "LISparrowC1";
 const MAX_REQUEST_BYTES = 2 * 1024 * 1024;
 
@@ -102,6 +110,63 @@ function openWindow(env) {
   };
 }
 
+function normalizeFestivalId(value) {
+  const raw = String(value || "").trim().toLowerCase();
+  const id = FESTIVAL_ALIASES[raw] || raw;
+  return FESTIVAL_IDS.includes(id) ? id : null;
+}
+
+function festivalAccess(env, now, festival, year) {
+  const id = normalizeFestivalId(festival);
+  if (!id || !Number.isInteger(year)) return null;
+  const implemented = id === "christmas" && year === 2026;
+  let from = null;
+  let until = null;
+  let state;
+  if (implemented) {
+    const window = openWindow(env);
+    from = window.from;
+    until = window.until;
+    state = now < from ? "upcoming" : now > until ? "sealed" : "open";
+  } else {
+    const currentYear = new Date(now + 8 * 60 * 60 * 1000).getUTCFullYear();
+    state = year > currentYear ? "upcoming" : year < currentYear ? "sealed" : "unavailable";
+  }
+  return {
+    now: new Date(now).toISOString(),
+    festival: id,
+    year,
+    implemented,
+    state,
+    opensAt: from === null ? null : new Date(from).toISOString(),
+    closesAt: until === null ? null : new Date(until).toISOString(),
+    interfacePath: implemented ? WISH_PATH : null,
+    quickPath: QUICK_PATH,
+    archivesPath: "/festivals/"
+  };
+}
+
+async function handleFestivalAccess(request, env, now) {
+  if (request.method !== "GET") return json({ error: "method_not_allowed" }, 405);
+  const url = new URL(request.url);
+  const festival = url.searchParams.get("festival");
+  const yearText = url.searchParams.get("year");
+  if (festival === null && yearText === null) {
+    const christmas = festivalAccess(env, now, "christmas", 2026);
+    return json({
+      now: new Date(now).toISOString(),
+      current: christmas && christmas.state === "open" ? christmas : null
+    });
+  }
+  const year = Number(yearText);
+  if (!festival || !/^\d{4}$/.test(yearText || "") || year < 1900 || year > 2100) {
+    return json({ error: "invalid_query" }, 400);
+  }
+  const access = festivalAccess(env, now, festival, year);
+  if (!access) return json({ error: "unknown_festival" }, 404);
+  return json(access);
+}
+
 function ownerLogin(env) {
   return String(env.OWNER_LOGIN || DEFAULT_OWNER_LOGIN);
 }
@@ -163,8 +228,11 @@ function normalizeReturnUrl(raw, env) {
   if (url.protocol !== "https:" && url.protocol !== "http:") return null;
   if (url.username || url.password) return null;
   if (!envOrigins(env).includes(url.origin)) return null;
-  if (url.pathname.replace(/\/+$/, "") !== WISH_PATH.replace(/\/+$/, "")) return null;
-  url.pathname = WISH_PATH;
+  const allowedPath = [WISH_PATH, QUICK_PATH].find(
+    (candidate) => url.pathname.replace(/\/+$/, "") === candidate.replace(/\/+$/, "")
+  );
+  if (!allowedPath) return null;
+  url.pathname = allowedPath;
   url.searchParams.delete("wish_auth");
   url.searchParams.delete("wish_auth_error");
   url.hash = "";
@@ -539,7 +607,7 @@ async function route(request, env) {
   if (url.pathname === "/" && request.method === "GET") {
     return json({
       name: "ALIST Wishes API",
-      version: 3,
+      version: 4,
       endpoints: [
         "GET /api/wishes",
         "POST /api/wishes",
@@ -551,7 +619,8 @@ async function route(request, env) {
         "GET /api/auth/github",
         "GET /api/auth/github/callback",
         "POST /api/auth/exchange",
-        "POST /api/auth/logout"
+        "POST /api/auth/logout",
+        "GET /api/festival-access"
       ]
     });
   }
@@ -591,6 +660,7 @@ async function route(request, env) {
     return json({ error: "method_not_allowed" }, 405);
   }
   if (url.pathname === "/api/me") return handleMe(request, env, now);
+  if (url.pathname === "/api/festival-access") return handleFestivalAccess(request, env, now);
   if (url.pathname === "/api/auth/github") return handleStartAuth(request, env, now);
   if (url.pathname === "/api/auth/github/callback") return handleAuthCallback(request, env, now);
   if (url.pathname === "/api/auth/exchange") return handleAuthExchange(request, env, now);

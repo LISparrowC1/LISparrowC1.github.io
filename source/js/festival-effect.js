@@ -17,6 +17,18 @@
   var halloweenArmed = false;
   var lastScrollY = 0;
   var touchY = null;
+  var FESTIVAL_ROUTE_IDS = {
+    cny: "spring",
+    "mid-autumn": "mid-autumn",
+    halloween: "halloween",
+    christmas: "christmas"
+  };
+  var FESTIVAL_SPANS = {
+    cny: { before: 7, after: 15 },
+    "mid-autumn": { before: 3, after: 2 },
+    halloween: { before: 6, after: 1 },
+    christmas: { before: 5, after: 6 }
+  };
 
   function lunarInfoAt(date) {
     var lib = window.solarLunar && window.solarLunar.default ? window.solarLunar.default : window.solarLunar;
@@ -38,6 +50,57 @@
     return false;
   }
 
+  function dateOnly(date) {
+    return new Date(date.getFullYear(), date.getMonth(), date.getDate());
+  }
+
+  function festivalDateInYear(type, year) {
+    if (type === "halloween") return new Date(year, 9, 31);
+    if (type === "christmas") return new Date(year, 11, 25);
+    var month = type === "cny" ? 1 : type === "mid-autumn" ? 8 : 0;
+    var day = type === "cny" ? 1 : type === "mid-autumn" ? 15 : 0;
+    if (!month || !day) return null;
+    var start = month === 1 ? new Date(year, 0, 15) : new Date(year, 8, 1);
+    var end = month === 1 ? new Date(year, 2, 1) : new Date(year, 9, 31);
+    for (var cursor = new Date(start); cursor <= end; cursor.setDate(cursor.getDate() + 1)) {
+      var info = lunarInfoAt(cursor);
+      if (info && !info.isLeap && info.lMonth === month && info.lDay === day) return new Date(cursor);
+    }
+    return null;
+  }
+
+  function festivalYearFor(type, date) {
+    var now = date instanceof Date ? date : new Date();
+    var year = now.getFullYear();
+    var span = FESTIVAL_SPANS[type];
+    if (!span) return year;
+    var today = dateOnly(now).getTime();
+    for (var offset = -1; offset <= 1; offset++) {
+      var active = festivalDateInYear(type, year + offset);
+      if (active && Math.round((today - dateOnly(active).getTime()) / 86400000) >= -span.before &&
+          Math.round((today - dateOnly(active).getTime()) / 86400000) <= span.after) {
+        return year + offset;
+      }
+    }
+    for (var next = 0; next <= 1; next++) {
+      var upcoming = festivalDateInYear(type, year + next);
+      if (upcoming && dateOnly(upcoming).getTime() >= today) return year + next;
+    }
+    return year;
+  }
+
+  function festivalHref(type, date) {
+    var id = FESTIVAL_ROUTE_IDS[type];
+    if (!id) return "";
+    return "/festivals/" + id + "/" + festivalYearFor(type, date) + "/";
+  }
+
+  window.AlistFestivalRoute = {
+    idFor: function (type) { return FESTIVAL_ROUTE_IDS[type] || ""; },
+    yearFor: festivalYearFor,
+    hrefFor: festivalHref
+  };
+
   function dateFestival() {
     var now = new Date();
     var year = now.getFullYear();
@@ -53,6 +116,8 @@
   function setMeta(type) {
     current = type || "none";
     document.documentElement.dataset.alistFestival = current;
+    if (current !== "none") document.documentElement.dataset.alistFestivalYear = String(festivalYearFor(current));
+    else delete document.documentElement.dataset.alistFestivalYear;
     try {
       window.dispatchEvent(new CustomEvent("alist:festival", { detail: current }));
     } catch (error) {

@@ -4,24 +4,27 @@
   if (window.__alistSiteNavLoaded) return;
   window.__alistSiteNavLoaded = true;
 
-  // A festival only gets an entry after its archive page exists.
+  // Festival entries link to the current occurrence's year page.
   var FESTIVAL_ENTRIES = {
     cny: {
-      href: "/festivals/spring/",
       labels: { zh: "春节快乐", en: "Lunar New Year" }
     },
     "mid-autumn": {
-      href: "/festivals/mid-autumn/",
       labels: { zh: "中秋节快乐", en: "Mid-Autumn" }
     },
     halloween: {
-      href: "/festivals/halloween/",
       labels: { zh: "万圣节快乐", en: "Halloween" }
     },
     christmas: {
-      href: "/festivals/christmas/2026/",
       labels: { zh: "圣诞节快乐", en: "Merry Christmas" }
     }
+  };
+
+  var FESTIVAL_ROUTE_IDS = {
+    cny: "spring",
+    "mid-autumn": "mid-autumn",
+    halloween: "halloween",
+    christmas: "christmas"
   };
 
   var LIBRARY = {
@@ -49,11 +52,23 @@
     return document.documentElement.dataset.alistFestival || "none";
   }
 
-  function isActive(href) {
+  function festivalBase(type) {
+    var id = window.AlistFestivalRoute && window.AlistFestivalRoute.idFor
+      ? window.AlistFestivalRoute.idFor(type)
+      : FESTIVAL_ROUTE_IDS[type];
+    return id ? "/festivals/" + id + "/" : "/festivals/";
+  }
+
+  function festivalHref(type) {
+    if (window.AlistFestivalRoute && window.AlistFestivalRoute.hrefFor) {
+      return window.AlistFestivalRoute.hrefFor(type);
+    }
+    return festivalBase(type);
+  }
+
+  function isActive(type) {
     var path = window.location.pathname;
-    if (href === "/festivals/christmas/2026/") return path.indexOf("/festivals/christmas") === 0;
-    var base = href.replace(/\/$/, "");
-    return path === base || path.indexOf(base + "/") === 0;
+    return path.indexOf(festivalBase(type)) === 0;
   }
 
   function setCurrent(link, active) {
@@ -171,20 +186,21 @@
     var entry = FESTIVAL_ENTRIES[festival()];
     var label = entry && entry.labels[language];
     var visible = Boolean(label);
+    var href = visible ? festivalHref(festival()) : "";
     if (desktopFestival) {
       desktopFestival.hidden = !visible;
       if (visible) {
-        desktopFestivalLink.href = entry.href;
+        desktopFestivalLink.href = href;
         desktopFestivalLink.setAttribute("aria-label", label);
         desktopFestivalLabel.textContent = label;
-        desktopFestival.classList.toggle("active", isActive(entry.href));
-        setCurrent(desktopFestivalLink, isActive(entry.href));
+        desktopFestival.classList.toggle("active", isActive(festival()));
+        setCurrent(desktopFestivalLink, isActive(festival()));
       }
     }
     if (quickFestival) {
       quickFestival.hidden = !visible;
       if (visible) {
-        quickFestival.href = entry.href;
+        quickFestival.href = href;
         quickFestival.setAttribute("aria-label", label);
         quickFestivalLabel.textContent = label;
       }
@@ -206,13 +222,15 @@
   }
 
   function prefetchEntry() {
-    var entry = FESTIVAL_ENTRIES[festival()];
+    var type = festival();
+    var entry = FESTIVAL_ENTRIES[type];
     if (!entry) return;
-    if (document.querySelector('link[data-alist-prefetch="' + entry.href + '"]')) return;
+    var href = festivalHref(type);
+    if (!href || document.querySelector('link[data-alist-prefetch="' + href + '"]')) return;
     var link = document.createElement("link");
     link.rel = "prefetch";
-    link.href = entry.href;
-    link.setAttribute("data-alist-prefetch", entry.href);
+    link.href = href;
+    link.setAttribute("data-alist-prefetch", href);
     document.head.appendChild(link);
   }
 
@@ -223,7 +241,10 @@
     buildLibraryMobile();
     render();
     prefetchEntry();
-    window.addEventListener("alist:festival", render);
+    window.addEventListener("alist:festival", function () {
+      render();
+      prefetchEntry();
+    });
     window.addEventListener("alist:lang", render);
   }
 

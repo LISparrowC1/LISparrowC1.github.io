@@ -225,18 +225,18 @@ custom_css:
   - /css/archive.css
   - /css/festivals.css
   - /css/calendar.css
+  - /css/festival-quick.css
 
 custom_js:
   - /vendor/solarlunar/3.1.0/solarlunar.min.js
   - /js/background-effect.js
   - /js/i18n.js
+  - /js/festival-access.js
   - /js/home-effects.js
   - /js/festival-effect.js
   - /js/midi-engine.js
   - /js/music-player.js
   - /js/site-nav.js
-  - /js/christmas-scene.js
-  - /js/christmas-archive.js
   - /js/music-library.js
   - /js/archive-hub.js
   - /js/calendar.js

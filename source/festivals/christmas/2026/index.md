@@ -34,7 +34,10 @@ og_img: /img/christmas-2026-og.webp
 <script>
 (function () {
   document.documentElement.classList.add("cw-mode");
+  document.documentElement.classList.add("cw-gate-pending");
   document.documentElement.dataset.alistMusicPlaylist = "christmas";
   document.documentElement.dataset.alistMusicAuto = "true";
 })();
 </script>
+<script src="/js/festival-access.js"></script>
+<script src="/js/christmas-gate.js"></script>

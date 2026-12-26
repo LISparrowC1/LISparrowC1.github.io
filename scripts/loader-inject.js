@@ -18,7 +18,7 @@ hexo.extend.filter.register("after_render:html", function (str) {
     str = str.replace(/<\/head>/i, fontLinks + "</head>");
   }
 
-  if (str.indexOf('id="alist-loader"') === -1) {
+  if (str.indexOf('id="alist-loader"') === -1 && str.indexOf('id="festival-quick"') === -1) {
     var loader =
       '<div id="alist-loader" aria-hidden="true">' +
       '<canvas id="alist-binary"></canvas>' +

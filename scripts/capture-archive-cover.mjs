@@ -50,6 +50,30 @@ try {
   });
   const page = await context.newPage();
   page.on("pageerror", (error) => console.error("page error:", error.message));
+  // The scheduled capture runs after a year is sealed. Only this local
+  // screenshot browser is allowed to open the sealed page, so it answers the
+  // access check itself. Public visitors always get the server's real state.
+  await page.route("**/api/festival-access*", async (route) => {
+    await route.fulfill({
+      status: 200,
+      headers: {
+        "Content-Type": "application/json; charset=utf-8",
+        "Access-Control-Allow-Origin": "*"
+      },
+      body: JSON.stringify({
+        now: new Date().toISOString(),
+        festival: target.festival,
+        year: target.year,
+        implemented: true,
+        state: "open",
+        opensAt: target.openFrom || null,
+        closesAt: target.openUntil || null,
+        interfacePath: target.href,
+        quickPath: "/festivals/go/",
+        archivesPath: "/festivals/"
+      })
+    });
+  });
   await page.goto(pageUrl, { waitUntil: "domcontentloaded", timeout: 60000 });
   await page.waitForFunction(
     () => {
