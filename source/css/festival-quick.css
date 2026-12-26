@@ -94,7 +94,7 @@ html.cw-gate-blocked #board {
   --fq-ink: #f5f2ff;
   --fq-muted: rgba(231, 225, 255, 0.65);
   --fq-soft: rgba(231, 225, 255, 0.45);
-  --fq-line: rgba(var(--fq-accent-rgb), 0.28);
+  --fq-line: rgba(255, 255, 255, 0.13);
   --fq-card: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.02) 22%, transparent 42%), linear-gradient(135deg, rgba(var(--fq-accent-rgb), 0.38), rgba(var(--fq-accent-rgb), 0.18) 55%, rgba(var(--fq-accent-rgb), 0.1));
   --fq-field: rgba(var(--fq-accent-rgb), 0.16);
   --fq-button: rgba(var(--fq-accent-rgb), 0.12);
@@ -119,7 +119,7 @@ html[data-user-color-scheme="light"] .fq-page {
   --fq-ink: #f0f8fa;
   --fq-muted: rgba(208, 234, 233, 0.68);
   --fq-soft: rgba(208, 234, 233, 0.47);
-  --fq-line: rgba(var(--fq-accent-rgb), 0.3);
+  --fq-line: rgba(185, 230, 224, 0.15);
   --fq-card: linear-gradient(135deg, rgba(255, 255, 255, 0.18) 0%, rgba(255, 255, 255, 0.02) 22%, transparent 42%), linear-gradient(135deg, rgba(var(--fq-accent-rgb), 0.38), rgba(var(--fq-accent-rgb), 0.18) 55%, rgba(var(--fq-accent-rgb), 0.1));
   --fq-field: rgba(var(--fq-accent-rgb), 0.16);
   --fq-button: rgba(var(--fq-accent-rgb), 0.12);

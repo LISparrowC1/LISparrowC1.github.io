@@ -104,7 +104,7 @@ navbar:
     - { key: "home", link: "/", icon: "iconfont icon-home-fill" }
     - { key: "archive", link: "/archives/", icon: "iconfont icon-archive-fill" }
     - { key: "calendar", name: "日历", link: "/calendar/", icon: "iconfont icon-date-fill" }
-    - { key: "festivals", name: "节日专栏", link: "/festivals/", icon: "alist-festivals-icon" }
+    - { key: "festivals", name: "节日", link: "/festivals/", icon: "alist-festivals-icon" }
     - { key: "category", link: "/categories/", icon: "iconfont icon-category-fill" }
     - { key: "tag", link: "/tags/", icon: "iconfont icon-tags-fill" }
     - { key: "about", link: "/about/", icon: "iconfont icon-user-fill" }
