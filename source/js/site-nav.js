@@ -35,8 +35,6 @@
   var desktopFestival = null;
   var desktopFestivalLink = null;
   var desktopFestivalLabel = null;
-  var desktopFestivalHub = null;
-  var mobileFestivalHub = [];
   var quickFestival = null;
   var quickFestivalLabel = null;
   var desktopLibrary = null;
@@ -189,7 +187,6 @@
     var label = entry && entry.labels[language];
     var visible = Boolean(label);
     var href = visible ? festivalHref(festival()) : "";
-    setFestivalHubVisible(visible);
     if (desktopFestival) {
       desktopFestival.hidden = !visible;
       if (visible) {
@@ -237,31 +234,11 @@
     document.head.appendChild(link);
   }
 
-  function findFestivalHub() {
-    desktopFestivalHub = document.querySelector('#navbar .navbar-nav > li > a.nav-link[href="/festivals/"]:not([data-alist-festival-link])');
-    mobileFestivalHub = Array.prototype.slice.call(
-      document.querySelectorAll('#mobile-grid-menu a[href="/festivals/"]:not([data-alist-festival-link])')
-    );
-  }
-
-  function setFestivalHubVisible(visible) {
-    if (desktopFestivalHub) {
-      var desktopItem = desktopFestivalHub.closest ? desktopFestivalHub.closest("li") : desktopFestivalHub.parentNode;
-      if (desktopItem) desktopItem.hidden = visible;
-    }
-    for (var i = 0; i < mobileFestivalHub.length; i++) {
-      var item = mobileFestivalHub[i];
-      var cell = item.closest ? item.closest(".mobile-grid-cell") : null;
-      (cell || item).hidden = visible;
-    }
-  }
-
   function init() {
     buildFestivalDesktop();
     buildFestivalQuick();
     buildLibraryDesktop();
     buildLibraryMobile();
-    findFestivalHub();
     render();
     prefetchEntry();
     window.addEventListener("alist:festival", function () {
