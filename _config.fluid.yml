@@ -222,6 +222,7 @@ custom_css:
   - /css/christmas-archive.css
   - /css/music-library.css
   - /css/archive.css
+  - /css/festivals.css
 
 custom_js:
   - /js/background-effect.js

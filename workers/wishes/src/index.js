@@ -19,11 +19,13 @@ import {
   deleteWish,
   findSession,
   findWishMeta,
+  getWish,
   getWishImage,
   hasRecentDuplicate,
   insertWish,
   listWishes,
-  recentWishStats
+  recentWishStats,
+  setWishReply
 } from "./store.js";
 
 const STATE_TTL_MS = 10 * 60 * 1000;
@@ -32,7 +34,7 @@ const SESSION_TTL_MS = 30 * 24 * 60 * 60 * 1000;
 const RATE_WINDOW_MS = 8 * 1000;
 const DAILY_WINDOW_MS = 24 * 60 * 60 * 1000;
 const DAILY_LIMIT = 30;
-const WISH_PATH = "/christmas/2026/";
+const WISH_PATH = "/festivals/christmas/2026/";
 const DEFAULT_OWNER_LOGIN = "LISparrowC1";
 const MAX_REQUEST_BYTES = 2 * 1024 * 1024;
 
@@ -134,6 +136,8 @@ function publicWish(row, auth, env, createdByViewer) {
           (row.provider === "github" && String(row.provider_id) === auth.session.providerId)))
   );
   const hasImage = Boolean(Number(row.has_image));
+  const replyText = typeof row.reply_text === "string" ? row.reply_text : "";
+  const replyAt = Number(row.reply_at) || 0;
   return {
     id: row.id,
     text: row.text,
@@ -144,6 +148,7 @@ function publicWish(row, auth, env, createdByViewer) {
     color: row.color || "red",
     hasImage,
     imageUrl: hasImage ? "/api/wishes/" + encodeURIComponent(row.id) + "/image" : null,
+    reply: replyText ? { text: replyText, createdAt: replyAt ? new Date(replyAt).toISOString() : null } : null,
     canDelete
   };
 }
@@ -500,6 +505,31 @@ async function handleWishImage(request, env, id) {
   });
 }
 
+async function handleWishReply(request, env, now, id) {
+  if (request.method !== "POST" && request.method !== "DELETE") {
+    return json({ error: "method_not_allowed" }, 405);
+  }
+  const auth = await requestSession(request, env, now);
+  if (!auth) return json({ error: "login_required" }, 401);
+  if (!isOwner(auth.session, env)) return json({ error: "forbidden" }, 403);
+  const existing = await getWish(env.DB, id);
+  if (!existing) return json({ error: "not_found" }, 404);
+
+  let replyText = null;
+  let replyAt = null;
+  if (request.method === "POST") {
+    const body = await readJson(request);
+    if (!body) return json({ error: "invalid_json" }, 400);
+    const valid = validateWishText(body.text);
+    if (!valid.ok) return json({ error: valid.error }, 400);
+    replyText = valid.text;
+    replyAt = now;
+  }
+  await setWishReply(env.DB, id, replyText, replyAt);
+  const row = await getWish(env.DB, id);
+  return json({ wish: publicWish(row, auth, env, false) });
+}
+
 async function route(request, env) {
   const url = new URL(request.url);
   const now = Date.now();
@@ -509,11 +539,13 @@ async function route(request, env) {
   if (url.pathname === "/" && request.method === "GET") {
     return json({
       name: "ALIST Wishes API",
-      version: 2,
+      version: 3,
       endpoints: [
         "GET /api/wishes",
         "POST /api/wishes",
         "GET /api/wishes/:id/image",
+        "POST /api/wishes/:id/reply",
+        "DELETE /api/wishes/:id/reply",
         "DELETE /api/wishes/:id",
         "GET /api/me",
         "GET /api/auth/github",
@@ -536,6 +568,16 @@ async function route(request, env) {
       return json({ error: "not_found" }, 404);
     }
     return handleWishImage(request, env, id);
+  }
+  const replyMatch = /^\/api\/wishes\/([^/]+)\/reply$/.exec(url.pathname);
+  if (replyMatch) {
+    let id;
+    try {
+      id = decodeURIComponent(replyMatch[1]);
+    } catch (error) {
+      return json({ error: "not_found" }, 404);
+    }
+    return handleWishReply(request, env, now, id);
   }
   const itemMatch = /^\/api\/wishes\/([^/]+)$/.exec(url.pathname);
   if (itemMatch) {

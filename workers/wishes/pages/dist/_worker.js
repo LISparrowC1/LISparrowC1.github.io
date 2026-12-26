@@ -8,7 +8,7 @@ export default {
       return new Response(
         JSON.stringify({
           name: "ALIST Wishes API",
-          note: "This host only serves the API used by /christmas/2026/ on lisparrowc1.github.io."
+        note: "This host only serves the API used by /festivals/christmas/2026/ on lisparrowc1.github.io."
         }),
         {
           headers: {

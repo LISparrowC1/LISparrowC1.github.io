@@ -155,6 +155,7 @@
     else if (path.indexOf("/tags") === 0) pageKey = "page.tags";
     else if (path.indexOf("/about") === 0) pageKey = "page.about";
     else if (path.indexOf("/404") !== -1) pageKey = "page.404";
+    else if (path === "/festivals/" || path === "/festivals" || path === "/festivals/index.html") pageKey = "page.festivals";
     if (!pageKey) return;
     var parsedTitle = document.title.split(" · ");
     var siteTitle = parsedTitle.length > 1 ? parsedTitle[parsedTitle.length - 1] : "ALIST";

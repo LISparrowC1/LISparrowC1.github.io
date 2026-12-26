@@ -1,0 +1,542 @@
+/* Festival archive lobby: follows the normal blog theme. */
+.festival-gateway {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 0 54px;
+  color: #f5f1ff;
+}
+
+.fg-intro {
+  max-width: 730px;
+  margin: 0 auto 30px;
+  text-align: center;
+}
+
+.fg-kicker {
+  margin: 0 0 10px;
+  color: #b6a4ff;
+  font-family: "Orbitron", "Segoe UI", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.22em;
+}
+
+.fg-lead {
+  max-width: 650px;
+  margin: 0 auto;
+  color: rgba(237, 231, 255, 0.78);
+  font-size: 15px;
+  line-height: 1.9;
+}
+
+.fg-list {
+  display: grid;
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.fg-item {
+  --fg-accent: #d8c7ff;
+  --fg-wash: rgba(167, 139, 250, 0.16);
+  position: relative;
+  display: grid;
+  grid-template-columns: 64px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 18px;
+  overflow: hidden;
+  padding: 18px 22px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 22px;
+  background:
+    radial-gradient(90% 180% at 0% 50%, var(--fg-wash), transparent 55%),
+    linear-gradient(110deg, rgba(255, 255, 255, 0.075), rgba(15, 15, 29, 0.52) 55%, rgba(15, 15, 29, 0.3));
+  color: inherit;
+  text-decoration: none !important;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.13);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.fg-item:hover,
+.fg-item:focus-visible {
+  border-color: var(--fg-accent);
+  transform: translateY(-3px);
+  box-shadow: 0 18px 38px rgba(0, 0, 0, 0.28), 0 0 26px var(--fg-wash);
+}
+
+.fg-item--spring { --fg-accent: #ff9f86; --fg-wash: rgba(201, 67, 56, 0.24); }
+.fg-item--halloween { --fg-accent: #c7f36f; --fg-wash: rgba(130, 76, 196, 0.28); }
+.fg-item--christmas { --fg-accent: #f0cd87; --fg-wash: rgba(66, 136, 99, 0.24); }
+
+.fg-mark {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 26%, rgba(255, 255, 255, 0.32), transparent 48%),
+    var(--fg-wash);
+  color: var(--fg-accent);
+  font-family: "Ma Shan Zheng", "LXGW WenKai", serif;
+  font-size: 29px;
+  line-height: 1;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08), 0 0 22px var(--fg-wash);
+}
+
+.fg-item--halloween .fg-mark { font-family: "ALIST Pixel", "LXGW WenKai", monospace; }
+.fg-item--christmas .fg-mark { font-family: "Great Vibes", "LXGW WenKai", serif; font-size: 31px; }
+
+.fg-copy {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  gap: 3px;
+}
+
+.fg-en {
+  color: var(--fg-accent);
+  font-family: "Orbitron", "Segoe UI", sans-serif;
+  font-size: 10px;
+  letter-spacing: 0.17em;
+  line-height: 1.5;
+}
+
+.fg-name {
+  color: #fff;
+  font-family: "LXGW WenKai", "Microsoft YaHei", serif;
+  font-size: 27px;
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.fg-tagline {
+  color: rgba(236, 229, 255, 0.72);
+  font-size: 14px;
+  line-height: 1.65;
+}
+
+.fg-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.fg-status {
+  padding: 5px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 999px;
+  color: rgba(238, 232, 255, 0.7);
+  font-family: "ALIST Pixel", "Microsoft YaHei", monospace;
+  font-size: 11px;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+
+.fg-status--ready {
+  border-color: rgba(240, 205, 135, 0.48);
+  background: rgba(240, 205, 135, 0.08);
+  color: #ffe3a9;
+}
+
+.fg-go {
+  color: var(--fg-accent);
+  font-family: "Orbitron", "Segoe UI", sans-serif;
+  font-size: 23px;
+  line-height: 1;
+  transition: transform 0.2s ease;
+}
+
+.fg-item:hover .fg-go { transform: translate(2px, -2px); }
+
+.fg-foot {
+  margin: 24px auto 0;
+  color: rgba(233, 226, 255, 0.58);
+  font-size: 12px;
+  line-height: 1.8;
+  text-align: center;
+}
+
+/* Shared archive chrome for the festival-specific pages. */
+.archive-page .ah-theme-art {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.archive-page .ah-theme-art i { position: absolute; display: block; }
+
+.archive-page .ah-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0 0 14px;
+  padding: 4px 11px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  color: inherit;
+  font-family: var(--ah-pixel);
+  font-size: 11px;
+  line-height: 1.6;
+  text-decoration: none !important;
+  opacity: 0.75;
+  transition: opacity 0.16s ease, background 0.16s ease;
+}
+
+.archive-page .ah-back:hover,
+.archive-page .ah-back:focus-visible { opacity: 1; background: rgba(255, 255, 255, 0.08); }
+
+.archive-page .ah-hero-en {
+  margin: 0;
+  color: inherit;
+  font-family: var(--ah-pixel);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  opacity: 0.72;
+}
+
+/* Spring: paper-cut red and warm lantern gold, brush-script display font. */
+.archive-page[data-festival="spring"] {
+  --ah-panel-ink: #4a2118;
+  background:
+    radial-gradient(circle at 16% 9%, rgba(255, 209, 123, 0.3), transparent 23%),
+    radial-gradient(circle at 86% 15%, rgba(247, 126, 85, 0.22), transparent 26%),
+    repeating-linear-gradient(0deg, rgba(255, 221, 165, 0.035) 0 1px, transparent 1px 5px),
+    linear-gradient(160deg, #571216 0%, #330e11 44%, #190b09 100%);
+  color: #f9e8ce;
+}
+
+.archive-page[data-festival="spring"] .ah-hero h1,
+.archive-page[data-festival="spring"] .ah-festival-name,
+.archive-page[data-festival="spring"] .ah-year-copy h3,
+.archive-page[data-festival="spring"] .ah-empty h3 {
+  font-family: "Ma Shan Zheng", "LXGW WenKai", serif;
+}
+
+.archive-page[data-festival="spring"] .ah-hero h1 {
+  color: #ffe4a6;
+  box-shadow: none;
+  text-shadow: 0 5px 0 #3d090c, 0 0 38px rgba(255, 150, 78, 0.25);
+  letter-spacing: 0.08em;
+}
+
+.archive-page[data-festival="spring"] .ah-kicker { color: #ffc78a; }
+.archive-page[data-festival="spring"] .ah-hero-en { color: #f4bd82; letter-spacing: 0.32em; }
+.archive-page[data-festival="spring"] .ah-lead { color: #f1d8b9; }
+.archive-page[data-festival="spring"] .ah-back { color: #ffe1a6; }
+
+.archive-page[data-festival="spring"] .ah-tabs .ah-tab {
+  border-radius: 999px;
+  border-color: rgba(255, 208, 141, 0.32);
+  background: rgba(68, 18, 17, 0.58);
+  color: #f7dfba;
+}
+
+.archive-page[data-festival="spring"] .ah-tabs .ah-tab:hover {
+  border-color: #ffd18a;
+  background: rgba(113, 31, 25, 0.8);
+}
+
+.archive-page[data-festival="spring"] .ah-tabs .ah-tab.is-active {
+  border-color: #ffd58c;
+  background: linear-gradient(180deg, #b33a30, #7d2223);
+  color: #fff2d0;
+  box-shadow: 0 5px 0 #4b1314, 0 0 24px rgba(255, 139, 86, 0.24);
+}
+
+.archive-page[data-festival="spring"] .ah-panel {
+  border: 2px solid #bc5c44;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 245, 220, 0.97), rgba(247, 228, 191, 0.97)),
+    repeating-linear-gradient(0deg, rgba(125, 68, 35, 0.05) 0 1px, transparent 1px 5px);
+  color: var(--ah-panel-ink);
+  box-shadow: 0 9px 0 #5e231e, 0 24px 48px rgba(0, 0, 0, 0.28);
+}
+
+.archive-page[data-festival="spring"] .ah-tagline { color: #8a5141; }
+.archive-page[data-festival="spring"] .ah-festival-name { color: #7e1d21; }
+.archive-page[data-festival="spring"] .ah-count { color: #9a4c2c; }
+
+.archive-page[data-festival="spring"] .ah-empty {
+  border-color: rgba(160, 75, 55, 0.4);
+  background: rgba(255, 248, 228, 0.45);
+  color: #744433;
+}
+
+.archive-page[data-festival="spring"] .ah-empty h3 { color: #7f1b1f; }
+.archive-page[data-festival="spring"] .ah-empty-symbol { color: #8e201f; border-color: #bb5a41; }
+.archive-page[data-festival="spring"] .ah-credit { color: #c9a48e; }
+
+.archive-page[data-festival="spring"] .ah-theme-art i {
+  top: -24px;
+  width: 76px;
+  height: 116px;
+  border: 7px solid #d9aa58;
+  border-radius: 48% 48% 52% 52%;
+  background:
+    radial-gradient(ellipse at 34% 30%, rgba(255, 229, 143, 0.8), transparent 24%),
+    radial-gradient(ellipse at 66% 42%, rgba(255, 183, 88, 0.24), transparent 40%),
+    linear-gradient(90deg, #71171c, #ce3d30 46%, #99201f 76%, #5b1016);
+  box-shadow: 0 0 52px rgba(255, 142, 70, 0.4), inset 0 0 0 4px rgba(255, 202, 112, 0.22);
+  opacity: 0.88;
+}
+
+.archive-page[data-festival="spring"] .ah-theme-art i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 2px;
+  height: 120px;
+  background: linear-gradient(#e6ba6c, rgba(230, 186, 108, 0.05));
+  transform: translateX(-50%);
+}
+
+.archive-page[data-festival="spring"] .ah-theme-art i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 100%;
+  width: 2px;
+  height: 46px;
+  background: linear-gradient(#edc47b, rgba(237, 196, 123, 0));
+  transform: translateX(-50%);
+}
+
+.archive-page[data-festival="spring"] .ah-theme-art i:nth-child(1) { left: 4%; }
+.archive-page[data-festival="spring"] .ah-theme-art i:nth-child(2) { right: 4%; top: -38px; width: 62px; height: 96px; opacity: 0.72; }
+.archive-page[data-festival="spring"] .ah-theme-art i:nth-child(3) { display: none; }
+
+/* Halloween: midnight violet, lime glow and pixel typography. */
+.archive-page[data-festival="halloween"] {
+  --ah-body: "ALIST Pixel", "Microsoft YaHei", monospace;
+  background:
+    radial-gradient(circle at 85% 12%, rgba(226, 223, 154, 0.15) 0 4%, transparent 12%),
+    radial-gradient(ellipse 55% 50% at 8% 38%, rgba(98, 48, 170, 0.28), transparent 72%),
+    radial-gradient(ellipse 55% 45% at 96% 74%, rgba(82, 136, 66, 0.15), transparent 72%),
+    repeating-linear-gradient(135deg, rgba(182, 255, 92, 0.022) 0 2px, transparent 2px 12px),
+    linear-gradient(155deg, #21102f 0%, #140b21 45%, #070611 100%);
+  color: #e3e7c8;
+}
+
+.archive-page[data-festival="halloween"] .ah-hero h1,
+.archive-page[data-festival="halloween"] .ah-festival-name,
+.archive-page[data-festival="halloween"] .ah-year-copy h3,
+.archive-page[data-festival="halloween"] .ah-empty h3 {
+  font-family: var(--ah-pixel);
+  font-weight: 400;
+  letter-spacing: 0.06em;
+}
+
+.archive-page[data-festival="halloween"] .ah-hero h1 {
+  color: #d7ff96;
+  font-size: clamp(58px, 7.4vw, 98px);
+  text-shadow: 4px 4px 0 #32144e, 0 0 28px rgba(185, 255, 97, 0.28);
+}
+
+.archive-page[data-festival="halloween"] .ah-kicker { color: #e3a05b; }
+.archive-page[data-festival="halloween"] .ah-hero-en { color: #b896e2; letter-spacing: 0.32em; }
+.archive-page[data-festival="halloween"] .ah-lead { color: #c6b9d8; }
+.archive-page[data-festival="halloween"] .ah-back { color: #d1ff92; }
+
+.archive-page[data-festival="halloween"] .ah-tabs .ah-tab {
+  border-color: rgba(175, 255, 105, 0.24);
+  border-radius: 0;
+  background: rgba(19, 11, 33, 0.78);
+  clip-path: polygon(0 0, calc(100% - 10px) 0, 100% 10px, 100% 100%, 10px 100%, 0 calc(100% - 10px));
+  color: #d8d0e4;
+}
+
+.archive-page[data-festival="halloween"] .ah-tabs .ah-tab:hover {
+  border-color: #c6ff81;
+  background: rgba(67, 34, 96, 0.86);
+  transform: translateY(-2px);
+}
+
+.archive-page[data-festival="halloween"] .ah-tabs .ah-tab.is-active {
+  border-color: #c8ff7b;
+  background: linear-gradient(135deg, #642d80, #35305b);
+  color: #efffcf;
+  box-shadow: 0 0 24px rgba(183, 255, 98, 0.26);
+}
+
+.archive-page[data-festival="halloween"] .ah-panel {
+  border: 1px solid rgba(174, 255, 88, 0.42);
+  border-radius: 0;
+  background: linear-gradient(180deg, rgba(17, 10, 29, 0.94), rgba(8, 7, 18, 0.97));
+  clip-path: polygon(0 0, calc(100% - 17px) 0, 100% 17px, 100% 100%, 17px 100%, 0 calc(100% - 17px));
+  box-shadow: 0 0 0 1px rgba(143, 80, 193, 0.32), 0 20px 56px rgba(0, 0, 0, 0.52), 0 0 40px rgba(135, 79, 190, 0.14);
+  color: #dcd6e8;
+}
+
+.archive-page[data-festival="halloween"] .ah-tagline { color: #b8a4cc; }
+.archive-page[data-festival="halloween"] .ah-festival-name { color: #e2ffb2; }
+.archive-page[data-festival="halloween"] .ah-count { color: #f0b469; }
+
+.archive-page[data-festival="halloween"] .ah-empty {
+  border-color: rgba(182, 255, 97, 0.36);
+  background: rgba(18, 10, 30, 0.5);
+  color: #cbbadc;
+}
+
+.archive-page[data-festival="halloween"] .ah-empty h3 { color: #d7ff9c; font-size: 27px; }
+.archive-page[data-festival="halloween"] .ah-empty-symbol { color: #ffc16f; border-color: #9b6a43; font-family: var(--ah-pixel); }
+.archive-page[data-festival="halloween"] .ah-credit { color: #998eaa; }
+
+.archive-page[data-festival="halloween"] .ah-theme-art i:nth-child(1) {
+  top: 90px;
+  right: 7%;
+  width: 154px;
+  height: 154px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 34% 30%, #fff8c9 0 7%, transparent 20%),
+    radial-gradient(circle at 62% 58%, rgba(123, 111, 82, 0.45) 0 7%, transparent 15%),
+    radial-gradient(circle at 48% 45%, #f5e4a1 0, #cfbb7e 48%, #8c7f60 82%, #5d574a 100%);
+  box-shadow: 0 0 64px rgba(245, 228, 161, 0.2);
+  opacity: 0.88;
+}
+
+.archive-page[data-festival="halloween"] .ah-theme-art i:nth-child(2),
+.archive-page[data-festival="halloween"] .ah-theme-art i:nth-child(3) {
+  width: 116px;
+  height: 82px;
+  background: #08050f;
+  clip-path: polygon(50% 42%, 57% 45%, 72% 30%, 74% 47%, 100% 42%, 84% 63%, 68% 61%, 55% 80%, 50% 95%, 45% 80%, 32% 61%, 16% 63%, 0 42%, 26% 47%, 28% 30%, 43% 45%);
+  filter: drop-shadow(0 0 9px rgba(181, 255, 106, 0.24));
+}
+
+.archive-page[data-festival="halloween"] .ah-theme-art i:nth-child(2) { top: 140px; left: 6%; transform: rotate(-9deg); }
+.archive-page[data-festival="halloween"] .ah-theme-art i:nth-child(3) { top: 280px; left: 13%; width: 74px; height: 54px; transform: rotate(8deg); opacity: 0.8; }
+
+/* Christmas: evergreen, burgundy, gold and a handwritten English script. */
+.archive-page[data-festival="christmas"] {
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -3%, rgba(255, 224, 149, 0.22), transparent 68%),
+    radial-gradient(ellipse 42% 48% at 8% 38%, rgba(129, 34, 39, 0.32), transparent 72%),
+    radial-gradient(circle at 17% 19%, rgba(255, 255, 255, 0.7) 0 1.3px, transparent 2px),
+    radial-gradient(circle at 77% 29%, rgba(255, 255, 255, 0.5) 0 1.1px, transparent 2px),
+    radial-gradient(circle at 66% 70%, rgba(255, 255, 255, 0.42) 0 1.2px, transparent 2px),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.015) 0 1px, transparent 1px 4px),
+    linear-gradient(155deg, #3d1219 0%, #1c2e20 52%, #07140e 100%);
+  color: #f8ecd4;
+}
+
+.archive-page[data-festival="christmas"] .ah-hero h1,
+.archive-page[data-festival="christmas"] .ah-festival-name,
+.archive-page[data-festival="christmas"] .ah-year-copy h3,
+.archive-page[data-festival="christmas"] .ah-empty h3 {
+  font-family: "Great Vibes", "LXGW WenKai", "Times New Roman", serif;
+  font-weight: 400;
+}
+
+.archive-page[data-festival="christmas"] .ah-hero h1 {
+  color: #fff4d4;
+  font-size: clamp(66px, 8.6vw, 114px);
+  letter-spacing: 0.01em;
+  line-height: 1.02;
+  text-shadow: 0 4px 0 rgba(30, 10, 9, 0.44), 0 0 40px rgba(255, 215, 131, 0.26);
+}
+
+.archive-page[data-festival="christmas"] .ah-hero-en {
+  margin-top: -3px;
+  color: #e6ca91;
+  font-family: "Great Vibes", "Times New Roman", serif;
+  font-size: clamp(26px, 3vw, 38px);
+  letter-spacing: 0;
+  line-height: 1;
+  text-transform: none;
+  opacity: 0.9;
+}
+
+.archive-page[data-festival="christmas"] .ah-tabs .ah-tab {
+  border-radius: 16px;
+  border-color: rgba(235, 199, 130, 0.3);
+  background: rgba(8, 29, 19, 0.66);
+}
+
+.archive-page[data-festival="christmas"] .ah-tabs .ah-tab.is-active {
+  border-color: #f2d38c;
+  background: linear-gradient(180deg, #9b3237, #6a1f23);
+  box-shadow: 0 4px 0 #2e0b0d, 0 0 26px rgba(247, 188, 103, 0.22);
+}
+
+.archive-page[data-festival="christmas"] .ah-panel {
+  border: 1px solid rgba(237, 205, 133, 0.42);
+  border-radius: 20px;
+  background: linear-gradient(180deg, rgba(8, 32, 21, 0.86), rgba(6, 20, 14, 0.95));
+  box-shadow: 0 10px 0 rgba(3, 10, 7, 0.5), 0 24px 54px rgba(0, 0, 0, 0.27), inset 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+.archive-page[data-festival="christmas"] .ah-empty { border-radius: 12px; }
+
+.archive-page[data-festival="christmas"] .ah-theme-art i {
+  top: -10px;
+  width: 50px;
+  height: 58px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 231, 173, 0.5);
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255, 255, 255, 0.72), transparent 24%),
+    var(--ah-ornament, linear-gradient(135deg, #a12a31, #57151d));
+  box-shadow: 0 0 22px rgba(255, 204, 118, 0.16);
+  opacity: 0.85;
+}
+
+.archive-page[data-festival="christmas"] .ah-theme-art i::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  bottom: 100%;
+  width: 2px;
+  height: 122px;
+  background: linear-gradient(#e7c785, rgba(231, 199, 133, 0.05));
+  transform: translateX(-50%);
+}
+
+.archive-page[data-festival="christmas"] .ah-theme-art i::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -8px;
+  width: 16px;
+  height: 10px;
+  border: 1px solid #d9b56b;
+  border-radius: 2px;
+  background: linear-gradient(#e5c17a, #9c7440);
+  transform: translateX(-50%);
+}
+
+.archive-page[data-festival="christmas"] .ah-theme-art i:nth-child(1) { left: 5%; --ah-ornament: linear-gradient(135deg, #bd3a3c, #60171d); }
+.archive-page[data-festival="christmas"] .ah-theme-art i:nth-child(2) { left: 10%; top: 45px; width: 32px; height: 38px; opacity: 0.6; --ah-ornament: linear-gradient(135deg, #dfc47c, #83652e); }
+.archive-page[data-festival="christmas"] .ah-theme-art i:nth-child(3) { right: 5%; --ah-ornament: linear-gradient(135deg, #2d8865, #14513c); }
+
+@media (max-width: 900px) {
+  .archive-page .ah-theme-art { display: none; }
+}
+
+@media (max-width: 700px) {
+  .festival-gateway { padding: 8px 0 34px; }
+  .fg-item { grid-template-columns: 50px minmax(0, 1fr) auto; gap: 13px; padding: 15px 15px; border-radius: 17px; }
+  .fg-mark { width: 46px; height: 46px; font-size: 23px; }
+  .fg-name { font-size: 22px; }
+  .fg-en { font-size: 9px; letter-spacing: 0.1em; }
+  .fg-tagline { font-size: 13px; }
+  .fg-meta { flex-direction: column; gap: 5px; }
+  .fg-status { padding: 3px 8px; font-size: 10px; white-space: normal; text-align: right; }
+  .fg-go { display: none; }
+  .fg-foot { margin-top: 18px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fg-item, .fg-go { transition: none; }
+  .fg-item:hover { transform: none; }
+}

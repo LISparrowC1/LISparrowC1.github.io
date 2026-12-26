@@ -209,11 +209,23 @@
       listSubOverflow: "共 {n} 条，前 {shown} 条已经变成彩球或礼盒，其余收在这份清单里。",
       listEmpty: "树上还空着。匿名写下的第一条祝福，会先亮起来。",
       listNumber: "第 {n} 条",
-      share: "分享这条祝福",
-      shareCopied: "祝福和链接已经复制。",
-      shareUnsupported: "分享没有完成，试试复制链接。",
-      shareTitle: "来自雪景球的一条圣诞祝福",
-      shareText: "「{text}」—— {author}\n在 ALIST 2026 圣诞雪景球里读到的一条祝福：",
+      share: "复制链接",
+      shareCopied: "祝福链接已复制。",
+      shareUnsupported: "链接没有复制成功，请长按地址栏手动复制。",
+      replyLabel: "博主回复",
+      replyPlaceholder: "回复这条祝福（最多 120 字）",
+      replySave: "发布回复",
+      replySaving: "正在发布…",
+      replySaved: "回复已发布。",
+      replyRemoved: "回复已删除。",
+      replyDelete: "删除回复",
+      replyEmpty: "请先写回复内容。",
+      replyTooLong: "回复最多 120 个字。",
+      replyError: "回复没有保存成功，请重试。",
+      replyLoginRequired: "请先用博主账号登录。",
+      replyForbidden: "只有博主可以回复。",
+      replyListMark: "已回复",
+      replyClearConfirm: "确定删除这条回复吗？",
       delete: "删除这条祝福",
       deleteConfirm: "确定删除这条祝福吗？删除后无法恢复。",
       deleteBusy: "正在删除…",
@@ -347,11 +359,23 @@
       listSubOverflow: "{n} in all. The first {shown} became baubles or gifts; the rest live in this list.",
       listEmpty: "The tree is still bare. The first anonymous wish will be the first light.",
       listNumber: "Wish {n}",
-      share: "Share this wish",
-      shareCopied: "The wish and link are copied.",
-      shareUnsupported: "Sharing did not finish. Try copying the link.",
-      shareTitle: "A Christmas wish from the snow globe",
-      shareText: "\"{text}\" — {author}\nA wish read in the ALIST 2026 Christmas snow globe:",
+      share: "Copy link",
+      shareCopied: "Wish link copied.",
+      shareUnsupported: "Could not copy the link. Copy it from the address bar.",
+      replyLabel: "Reply from the host",
+      replyPlaceholder: "Reply to this wish (up to 120 characters)",
+      replySave: "Post reply",
+      replySaving: "Posting…",
+      replySaved: "Reply posted.",
+      replyRemoved: "Reply removed.",
+      replyDelete: "Delete reply",
+      replyEmpty: "Write a reply first.",
+      replyTooLong: "Replies can be at most 120 characters.",
+      replyError: "The reply could not be saved. Try again.",
+      replyLoginRequired: "Sign in with the host account first.",
+      replyForbidden: "Only the host can reply.",
+      replyListMark: "Replied",
+      replyClearConfirm: "Remove this reply?",
       delete: "Delete this wish",
       deleteConfirm: "Delete this wish? This cannot be undone.",
       deleteBusy: "Deleting…",
@@ -386,6 +410,7 @@
     imageBusy: false,
     activeWishId: "",
     deleteBusy: false,
+    replyBusy: false,
     pendingWish: "",
     authErrorShown: false
   };
@@ -810,6 +835,19 @@
           '</div>' +
           '<p id="cw-dialog-text" class="cw-dialog-text"></p>' +
           '<div id="cw-dialog-image-wrap" class="cw-dialog-image-wrap" hidden><a id="cw-dialog-image-link" target="_blank" rel="noopener noreferrer"><img id="cw-dialog-image" alt=""></a><span data-cw-i18n="dialogOpenImage"></span></div>' +
+          '<div id="cw-reply-view" class="cw-reply" hidden>' +
+            '<div class="cw-reply-head"><span class="cw-reply-label" data-cw-i18n="replyLabel"></span><time id="cw-reply-time" class="cw-reply-time"></time></div>' +
+            '<p id="cw-reply-text" class="cw-reply-text"></p>' +
+          '</div>' +
+          '<form id="cw-reply-form" class="cw-reply-form" hidden>' +
+            '<label for="cw-reply-input" class="cw-reply-label" data-cw-i18n="replyLabel"></label>' +
+            '<textarea id="cw-reply-input" class="cw-reply-input" maxlength="120" rows="2"></textarea>' +
+            '<div class="cw-reply-actions">' +
+              '<span id="cw-reply-error" class="cw-reply-error" role="alert" hidden></span>' +
+              '<button type="submit" id="cw-reply-save" class="cw-btn cw-btn--small cw-btn--paper"></button>' +
+              '<button type="button" id="cw-reply-delete" class="cw-btn cw-btn--small cw-btn--danger" hidden></button>' +
+            '</div>' +
+          '</form>' +
           '<div class="cw-dialog-bottom">' +
             '<div id="cw-dialog-author" class="cw-author"></div>' +
             '<div class="cw-dialog-actions">' +
@@ -870,6 +908,14 @@
     els.dialogImageLink = document.getElementById("cw-dialog-image-link");
     els.dialogImage = document.getElementById("cw-dialog-image");
     els.dialogAuthor = document.getElementById("cw-dialog-author");
+    els.replyView = document.getElementById("cw-reply-view");
+    els.replyText = document.getElementById("cw-reply-text");
+    els.replyTime = document.getElementById("cw-reply-time");
+    els.replyForm = document.getElementById("cw-reply-form");
+    els.replyInput = document.getElementById("cw-reply-input");
+    els.replySave = document.getElementById("cw-reply-save");
+    els.replyDelete = document.getElementById("cw-reply-delete");
+    els.replyError = document.getElementById("cw-reply-error");
     els.share = document.getElementById("cw-share");
     els.delete = document.getElementById("cw-delete");
     els.listTitle = document.getElementById("cw-list-title");
@@ -1123,6 +1169,8 @@
     for (var i = 0; i < nodes.length; i++) nodes[i].textContent = t(nodes[i].getAttribute("data-cw-i18n"));
     els.textarea.placeholder = t("placeholder");
     els.textarea.setAttribute("aria-label", t("fieldLabel"));
+    els.replyInput.placeholder = t("replyPlaceholder");
+    els.replyInput.setAttribute("aria-label", t("replyPlaceholder"));
     els.scene.setAttribute("aria-label", t("sceneAria"));
     els.submit.setAttribute("aria-label", "");
     els.viewAll.textContent = t("viewAll");
@@ -1866,6 +1914,93 @@
     } catch (error) {}
   }
 
+  function renderReplyState(wish) {
+    if (!els.replyView) return;
+    var reply = wish && wish.reply ? wish.reply : null;
+    els.replyView.hidden = !reply;
+    els.replyText.textContent = reply ? reply.text : "";
+    els.replyTime.textContent = reply && reply.createdAt ? formatTime(reply.createdAt) : "";
+    var isOwner = Boolean(state.user && state.user.isOwner);
+    els.replyForm.hidden = !isOwner;
+    if (isOwner) {
+      els.replySave.disabled = state.replyBusy;
+      els.replyDelete.disabled = state.replyBusy;
+      els.replyDelete.hidden = !reply || state.replyBusy;
+      els.replySave.textContent = state.replyBusy ? t("replySaving") : t("replySave");
+      els.replyDelete.textContent = t("replyDelete");
+    }
+  }
+
+  function replaceWish(updated) {
+    if (!updated || !updated.id) return;
+    var index = state.wishes.findIndex(function (item) { return item.id === updated.id; });
+    if (index >= 0) state.wishes[index] = updated;
+  }
+
+  function showReplyError(message) {
+    els.replyError.textContent = message;
+    els.replyError.hidden = false;
+  }
+
+  function handleReplySubmit(event) {
+    event.preventDefault();
+    var wish = state.wishes.find(function (item) { return item.id === state.activeWishId; });
+    if (!wish || state.replyBusy || !state.user || !state.user.isOwner) return;
+    var text = els.replyInput.value.trim();
+    if (!text) return showReplyError(t("replyEmpty"));
+    if (Array.from(text).length > 120) return showReplyError(t("replyTooLong"));
+    state.replyBusy = true;
+    els.replyError.hidden = true;
+    renderReplyState(wish);
+    apiFetch("/api/wishes/" + encodeURIComponent(wish.id) + "/reply", {
+      method: "POST",
+      body: JSON.stringify({ text: text })
+    }).then(function (res) {
+      state.replyBusy = false;
+      if (res.ok && res.data && res.data.wish) {
+        replaceWish(res.data.wish);
+        els.replyInput.value = res.data.wish.reply ? res.data.wish.reply.text : "";
+        renderReplyState(res.data.wish);
+        showToast(t("replySaved"));
+        return;
+      }
+      renderReplyState(wish);
+      if (res.data && res.data.error === "too_long") showReplyError(t("replyTooLong"));
+      else if (res.status === 401) showReplyError(t("replyLoginRequired"));
+      else if (res.status === 403) showReplyError(t("replyForbidden"));
+      else showReplyError(t("replyError"));
+    }).catch(function () {
+      state.replyBusy = false;
+      renderReplyState(wish);
+      showReplyError(t("replyError"));
+    });
+  }
+
+  function handleReplyDelete() {
+    var wish = state.wishes.find(function (item) { return item.id === state.activeWishId; });
+    if (!wish || !wish.reply || state.replyBusy || !state.user || !state.user.isOwner) return;
+    if (!window.confirm(t("replyClearConfirm"))) return;
+    state.replyBusy = true;
+    els.replyError.hidden = true;
+    renderReplyState(wish);
+    apiFetch("/api/wishes/" + encodeURIComponent(wish.id) + "/reply", { method: "DELETE" }).then(function (res) {
+      state.replyBusy = false;
+      if (res.ok && res.data && res.data.wish) {
+        replaceWish(res.data.wish);
+        els.replyInput.value = "";
+        renderReplyState(res.data.wish);
+        showToast(t("replyRemoved"));
+        return;
+      }
+      renderReplyState(wish);
+      showReplyError(t("replyError"));
+    }).catch(function () {
+      state.replyBusy = false;
+      renderReplyState(wish);
+      showReplyError(t("replyError"));
+    });
+  }
+
   function openWishDialog(id, source) {
     var wish = state.wishes.find(function (item) { return item.id === id; });
     if (!wish) return;
@@ -1895,6 +2030,11 @@
     }
     els.share.textContent = t("share");
     els.delete.textContent = t("delete");
+    state.replyBusy = false;
+    els.replyInput.value = wish.reply ? wish.reply.text : "";
+    els.replyError.hidden = true;
+    els.replyError.textContent = "";
+    renderReplyState(wish);
     els.delete.hidden = !canDeleteWish(wish);
     els.delete.disabled = false;
     state.deleteBusy = false;
@@ -1939,6 +2079,7 @@
         item.appendChild(body);
         var side = el("span", "cw-list-side");
         side.appendChild(el("span", "cw-list-kind", t(isGift(wish) ? "gift" : "ornament")));
+        if (wish.reply) side.appendChild(el("span", "cw-list-reply", t("replyListMark")));
         if (wish.hasImage) side.appendChild(el("span", "cw-list-image", t("dialogListImage")));
         item.appendChild(side);
         item.appendChild(el("span", "cw-list-index", "#" + String(index + 1).padStart(3, "0")));
@@ -1982,52 +2123,9 @@
     var wish = state.wishes.find(function (item) { return item.id === state.activeWishId; });
     if (!wish) return;
     var shareUrl = window.location.origin + window.location.pathname + "?wish=" + encodeURIComponent(wish.id);
-    var sharedText = t("shareText", { text: wish.text, author: authorLine(wish) }) + "\n" + shareUrl;
-    var fallback = function () {
-      Promise.resolve(copyText(sharedText)).then(function (ok) {
-        showToast(ok ? t("shareCopied") : t("shareUnsupported"));
-      });
-    };
-    if (!navigator.share) {
-      fallback();
-      return;
-    }
-    var data = { title: t("shareTitle"), text: sharedText, url: shareUrl };
-    function shareWith(payload) {
-      return navigator.share(payload).then(function () {
-        return "done";
-      }, function (error) {
-        if (error && error.name === "AbortError") return "abort";
-        if (payload.files && payload.files.length) {
-          return navigator.share(data).then(function () { return "done"; }, function () { return "fallback"; });
-        }
-        return "fallback";
-      });
-    }
-    var filePromise = Promise.resolve(null);
-    var src = wishImageSrc(wish);
-    if (src) {
-      filePromise = fetch(src).then(function (response) {
-        if (!response.ok) throw new Error("image");
-        return response.blob();
-      }).then(function (blob) {
-        var type = blob.type || "image/jpeg";
-        var ext = type.indexOf("png") !== -1 ? "png" : type.indexOf("webp") !== -1 ? "webp" : "jpg";
-        try {
-          var file = new File([blob], "alist-christmas-wish." + ext, { type: type });
-          if (navigator.canShare && navigator.canShare({ files: [file] })) return file;
-        } catch (error) {}
-        return null;
-      }).catch(function () { return null; });
-    }
-    filePromise.then(function (file) {
-      if (file) {
-        return shareWith({ title: data.title, text: data.text, url: data.url, files: [file] });
-      }
-      return shareWith(data);
-    }).then(function (result) {
-      if (result === "fallback") fallback();
-    }).catch(fallback);
+    Promise.resolve(copyText(shareUrl)).then(function (ok) {
+      showToast(ok ? t("shareCopied") : t("shareUnsupported"));
+    });
   }
 
   function deleteCurrentWish() {
@@ -2100,6 +2198,9 @@
 
   function bindEvents() {
     els.form.addEventListener("submit", handleSubmit);
+    els.replyForm.addEventListener("submit", handleReplySubmit);
+    els.replyDelete.addEventListener("click", handleReplyDelete);
+    els.replyInput.addEventListener("input", function () { els.replyError.hidden = true; });
     els.textarea.addEventListener("input", function () {
       updateCharCount();
       if (!els.error.hidden) setError("");

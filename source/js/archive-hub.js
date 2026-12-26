@@ -22,6 +22,7 @@
       enter: "走进这一年",
       article: "读这次更新的文章",
       archiveLabel: "年度存档",
+      allArchives: "全部节日",
       credit: "关于页只链接到这份节日总览；新的年份和新的节日都会在这里长出来。",
       loadingError: "节日存档没有加载出来，请刷新后再试。"
     },
@@ -41,6 +42,7 @@
       enter: "Enter this year",
       article: "Read the update article",
       archiveLabel: "Yearly archive",
+      allArchives: "All festivals",
       credit: "The About page only links to this overview — new years and new festivals grow from here.",
       loadingError: "The festival archives did not load. Please refresh and try again."
     }
@@ -123,11 +125,14 @@
     root.style.setProperty("--ah-accent", active.accent || "#86282d");
 
     root.innerHTML =
+      '<div class="ah-theme-art" aria-hidden="true"><i></i><i></i><i></i></div>' +
       '<div class="ah-glow" aria-hidden="true"></div>' +
       '<div class="ah-shell">' +
         '<header class="ah-hero">' +
+          '<a class="ah-back" href="/festivals/"><span aria-hidden="true">←</span> ' + t("allArchives") + '</a>' +
           '<p class="ah-kicker"><span aria-hidden="true">✦</span> <span>' + t("kicker") + '</span> <span aria-hidden="true">✦</span></p>' +
-          '<h1>' + t("pageTitle") + '</h1>' +
+          '<h1>' + pick(active.names) + '</h1>' +
+          (state.lang === "zh" ? '<p class="ah-hero-en" lang="en">' + (active.names.en || "") + '</p>' : "") +
           '<p class="ah-lead">' + t("lead") + '</p>' +
         '</header>' +
         '<nav class="ah-tabs" aria-label="' + t("tabsAria") + '"></nav>' +

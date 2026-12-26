@@ -145,7 +145,7 @@ async function login(env) {
   const start = await call(
     env,
     "/api/auth/github?return=" +
-      encodeURIComponent("http://localhost:4000/christmas/2026/?festival=christmas")
+      encodeURIComponent("http://localhost:4000/festivals/christmas/2026/?festival=christmas")
   );
   assert.equal(start.status, 302);
   const authorize = new URL(start.headers.get("Location"));
@@ -158,7 +158,7 @@ async function login(env) {
   );
   assert.equal(callback.status, 302);
   const returned = new URL(callback.headers.get("Location"));
-  assert.equal(returned.pathname, "/christmas/2026/");
+  assert.equal(returned.pathname, "/festivals/christmas/2026/");
   assert.equal(returned.searchParams.get("festival"), "christmas");
   const authCode = returned.searchParams.get("wish_auth");
   assert.ok(authCode);
@@ -240,9 +240,10 @@ test("OAuth flow uses the new archive path and one-time code", async () => {
 test("OAuth rejects forged state, legacy path and off-site returns", async () => {
   const env = makeEnv();
   for (const bad of [
-    "https://evil.example/christmas/2026/",
+    "https://evil.example/festivals/christmas/2026/",
     "https://lisparrowc1.github.io/christmas-2026/",
-    "https://lisparrowc1.github.io/christmas/2025/"
+    "https://lisparrowc1.github.io/christmas/2026/",
+    "https://lisparrowc1.github.io/festivals/christmas/2025/"
   ]) {
     const response = await call(env, "/api/auth/github?return=" + encodeURIComponent(bad));
     assert.equal(response.status, 400);
@@ -427,4 +428,59 @@ test("logout invalidates a session and missing image returns 404", async () => {
   assert.equal((await me.json()).user, null);
   const missing = await call(env, "/api/wishes/does-not-exist/image");
   assert.equal(missing.status, 404);
+});
+
+test("only the owner can reply to a wish, edit it, and remove it", async () => {
+  const env = makeEnv();
+  const { token } = await login(env);
+  const guest = await call(
+    env,
+    "/api/wishes",
+    jsonInit("POST", { text: "给我一条回复", anonymous: true })
+  );
+  const guestData = await guest.json();
+  const id = guestData.wish.id;
+  const replyPath = `/api/wishes/${id}/reply`;
+
+  const anonymousReply = await call(env, replyPath, jsonInit("POST", { text: "游客回复" }));
+  assert.equal(anonymousReply.status, 401);
+  const forbiddenReply = await call(
+    { ...env, OWNER_LOGIN: "someone-else" },
+    replyPath,
+    jsonInit("POST", { text: "非博主回复" }, token)
+  );
+  assert.equal(forbiddenReply.status, 403);
+
+  const saved = await call(env, replyPath, jsonInit("POST", { text: "  祝你也快乐  " }, token));
+  assert.equal(saved.status, 200);
+  const savedWish = (await saved.json()).wish;
+  assert.equal(savedWish.reply.text, "祝你也快乐");
+  assert.ok(savedWish.reply.createdAt);
+  assert.equal(savedWish.canDelete, true);
+  const listed = await (await call(env, "/api/wishes")).json();
+  assert.equal(listed.wishes.find((wish) => wish.id === id).reply.text, "祝你也快乐");
+
+  const edited = await call(env, replyPath, jsonInit("POST", { text: "改成这一句" }, token));
+  assert.equal(edited.status, 200);
+  assert.equal((await edited.json()).wish.reply.text, "改成这一句");
+
+  const tooLong = await call(env, replyPath, jsonInit("POST", { text: "长".repeat(121) }, token));
+  assert.equal(tooLong.status, 400);
+  assert.deepEqual(await tooLong.json(), { error: "too_long" });
+
+  const missing = await call(
+    env,
+    "/api/wishes/does-not-exist/reply",
+    jsonInit("POST", { text: "还在吗" }, token)
+  );
+  assert.equal(missing.status, 404);
+
+  const cleared = await call(env, replyPath, {
+    method: "DELETE",
+    headers: { Authorization: "Bearer " + token }
+  });
+  assert.equal(cleared.status, 200);
+  assert.equal((await cleared.json()).wish.reply, null);
+  const after = await (await call(env, "/api/wishes")).json();
+  assert.equal(after.wishes.find((wish) => wish.id === id).reply, null);
 });

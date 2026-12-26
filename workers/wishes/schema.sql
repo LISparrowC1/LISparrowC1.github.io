@@ -15,7 +15,9 @@ CREATE TABLE IF NOT EXISTS wishes (
   image_data BLOB,
   image_width INTEGER,
   image_height INTEGER,
-  delete_token_hash TEXT
+  delete_token_hash TEXT,
+  reply_text TEXT,
+  reply_at INTEGER
 );
 
 CREATE INDEX IF NOT EXISTS idx_wishes_created ON wishes(created_at, id);

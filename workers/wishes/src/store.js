@@ -4,11 +4,21 @@ export async function listWishes(db) {
   const result = await db
     .prepare(
       "SELECT id, text, provider, provider_id, login, display_name, avatar_url, anonymous, created_at, kind, color, " +
-        "image_mime, (image_data IS NOT NULL) AS has_image " +
+        "image_mime, (image_data IS NOT NULL) AS has_image, reply_text, reply_at " +
         "FROM wishes ORDER BY created_at ASC, id ASC LIMIT 500"
     )
     .all();
   return result.results || [];
+}
+
+export async function getWish(db, id) {
+  return db
+    .prepare(
+      "SELECT id, text, provider, provider_id, login, display_name, avatar_url, anonymous, created_at, kind, color, " +
+        "image_mime, (image_data IS NOT NULL) AS has_image, reply_text, reply_at FROM wishes WHERE id = ?"
+    )
+    .bind(id)
+    .first();
 }
 
 export async function countWishes(db) {
@@ -167,6 +177,13 @@ export async function getWishImage(db, id) {
 
 export async function deleteWish(db, id) {
   await db.prepare("DELETE FROM wishes WHERE id = ?").bind(id).run();
+}
+
+export async function setWishReply(db, id, text, replyAt) {
+  await db
+    .prepare("UPDATE wishes SET reply_text = ?, reply_at = ? WHERE id = ?")
+    .bind(text, replyAt, id)
+    .run();
 }
 
 export async function cleanupExpired(db, now) {
