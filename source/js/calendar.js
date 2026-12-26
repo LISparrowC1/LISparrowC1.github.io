@@ -219,7 +219,7 @@
         '<div class="cal-grid" id="cal-grid" role="group" aria-label="日期"></div>' +
       "</section>" +
       '<section class="cal-detail" id="cal-detail" aria-live="polite" hidden></section>' +
-      '<p class="cal-foot"><span class="cal-legend"><b class="cal-legend-mark cal-level-1">重要节日</b><b class="cal-legend-mark cal-level-2">常见节日</b><b class="cal-legend-mark cal-level-3">纪念日</b><b class="cal-legend-mark cal-term">节气</b></span><br>农历换算支持 1900–2100 年；休 为国务院办公厅 2025–2027 年放假安排的休息日。点击月份可跳转年月日。</p>';
+      '<p class="cal-foot"><span class="cal-legend"><b class="cal-legend-mark cal-level-1">重要节日</b><b class="cal-legend-mark cal-level-2">常见节日 / 纪念日</b><b class="cal-legend-mark cal-term">节气</b></span><br>农历换算支持 1900–2100 年；休 为国务院办公厅 2025–2027 年放假安排的休息日。点击月份可跳转年月日。</p>';
 
     els.monthLabel = document.getElementById("cal-month-label");
     els.lunarLabel = document.getElementById("cal-lunar-label");
@@ -406,6 +406,7 @@
       button.appendChild(top);
       button.appendChild(el("span", "cal-lunar" + (lunar.lDay === 1 ? " is-first" : ""), lunar.monthCn + lunar.dayCn));
 
+      if (info.term) button.appendChild(el("span", "cal-day-term cal-term", "节气·" + info.term));
       if (info.events.length) {
         var events = el("span", "cal-events");
         for (var e = 0; e < info.events.length; e++) appendEvent(events, info.events[e], "cal-event");

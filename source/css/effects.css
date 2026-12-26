@@ -832,9 +832,9 @@ html.alist-home #subtitle.is-lyrics::after {
 
 .festival-mid-autumn-moon {
   position: absolute;
-  top: clamp(72px, 11vh, 128px);
-  right: clamp(14px, 6vw, 104px);
-  width: clamp(78px, 11vw, 166px);
+  top: clamp(66px, 8.5vh, 96px);
+  left: clamp(26px, 4.5vw, 64px);
+  width: clamp(58px, 6.6vw, 88px);
   aspect-ratio: 1;
   border-radius: 50%;
   background:
@@ -842,7 +842,7 @@ html.alist-home #subtitle.is-lyrics::after {
     radial-gradient(circle at 64% 38%, rgba(182, 147, 92, 0.35) 0 5%, transparent 10%),
     radial-gradient(circle at 48% 68%, rgba(157, 118, 63, 0.28) 0 6%, transparent 11%),
     radial-gradient(circle at 46% 44%, #fff5cf 0, #f1d692 42%, #d5ab64 78%, #aa7c43 100%);
-  box-shadow: 0 0 55px rgba(255, 226, 147, 0.38), 0 0 120px rgba(244, 197, 106, 0.15), inset -12px -9px 24px rgba(118, 79, 33, 0.23);
+  box-shadow: 0 0 28px rgba(255, 226, 147, 0.34), 0 0 60px rgba(244, 197, 106, 0.14), inset -7px -6px 14px rgba(118, 79, 33, 0.22);
   opacity: 0.93;
   pointer-events: none;
 }
@@ -850,10 +850,21 @@ html.alist-home #subtitle.is-lyrics::after {
 .festival-mid-autumn-moon::before {
   content: "";
   position: absolute;
-  inset: -30px;
+  inset: -16px;
   border: 1px solid rgba(250, 225, 165, 0.2);
   border-radius: 50%;
-  box-shadow: 0 0 0 22px rgba(248, 215, 147, 0.045);
+  box-shadow: 0 0 0 11px rgba(248, 215, 147, 0.045);
+}
+
+.festival-mid-autumn-clouds {
+  position: absolute;
+  top: clamp(102px, 14vh, 138px);
+  left: clamp(2px, 0.8vw, 16px);
+  width: clamp(134px, 14vw, 178px);
+  height: clamp(58px, 6.1vw, 77px);
+  background: url("/img/mid-autumn-clouds.svg") center / contain no-repeat;
+  opacity: 0.64;
+  pointer-events: none;
 }
 
 .alist-about-en[hidden],

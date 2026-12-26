@@ -121,14 +121,14 @@ NProgress、Fancybox、GitHub Markdown CSS、hint.css、Anchor.js、tocbot、cli
 
 圣诞效果自动生效的日期是每年 12 月 20 日至 12 月 31 日，到年底结束；`?festival=christmas` 仍可随时预览。
 
-中秋效果按农历八月十五用 solarlunar 实时推算日期（不写死年份），在节前 3 天到节后 2 天生效；春节同样按农历正月初一实时推算（节前 7 天到节后 15 天）。`?festival=mid-autumn`（也接受 `midautumn`）可随时预览。春节、中秋、万圣、圣诞各有一组问候语，分别在 `source/data/phrases.json` 的 `cnyGreetings`、`midAutumnGreetings`、`halloweenGreetings`、`christmasGreetings` 里维护。`?festival=cny`、`?festival=mid-autumn`、`?festival=halloween`、`?festival=christmas` 都可以直接打开；节日效果生效时，顶部导航会给出对应的节日入口。
+中秋效果按农历八月十五用 solarlunar 实时推算日期（不写死年份），在节前 3 天到节后 2 天生效，节日主题的满月和祥云固定在左上角，节日存档的满月仍在右上角；春节同样按农历正月初一实时推算（节前 7 天到节后 15 天）。`?festival=mid-autumn`（也接受 `midautumn`）可随时预览。春节、中秋、万圣、圣诞各有一组问候语，分别在 `source/data/phrases.json` 的 `cnyGreetings`、`midAutumnGreetings`、`halloweenGreetings`、`christmasGreetings` 里维护。`?festival=cny`、`?festival=mid-autumn`、`?festival=halloween`、`?festival=christmas` 都可以直接打开；节日效果生效时，顶部导航会给出对应的节日入口。
 
 ## 日历
 
 - 页面：`/calendar/`，桌面和移动端导航里都有「日历」入口；使用博客平时的星夜/玻璃主题。`source/js/calendar.js` 读取 `window.solarLunar` 和日历页的 `source/js/calendar-data.js`；`solarlunar 3.1.0`（ISC，许可在 `source/vendor/solarlunar/3.1.0/LICENSE`）由 `_config.fluid.yml` 的 `custom_js` 在所有页面加载，供中秋/春节节日窗口和日历共用，`calendar-data.js` 只在日历页加载。
 - 不再限制到“昨天到三年后”：月份导航、年份输入和日期跳转可在农历数据支持的 **1900–2100 年**范围内任意切换；所有日期都可点击，过去和未来都显示农历。默认不选中任何日期，点击日期后才出现液态玻璃遮罩和下方详情；月份居中，两侧是 ‹ / 今日（「今」）/ ›，点击月份打开年、月、日跳转表单。周末和法定休息日、普通节日各有颜色。
 - 月历展示公历、农历（含闰月）、节气与当天收录的节日；星期从星期日开始。农历详情的格式例如 `冬月廿四 丙午年 【马】 庚子月 庚辰日`，月标题下方显示 `丙午年 【马】 庚子月`。今天只把数字变成流动金色并发光，不再画金色圆环；鼠标悬停/日期选中时才出现液态玻璃效果，日期和节日标签在静止状态都没有边框。页面同时覆盖 `data-user-color-scheme` 的亮/暗两套配色。
-- 节日数据在 `source/js/calendar-data.js`，按“过的人多、历史久”筛选：保留公历/农历主要传统节日与常见国际节日、按周的母亲节/父亲节/感恩节、清明、除夕、二十四节气（节气只出现在详情里）以及五个重要纪念日（七七事变、九一八事变、抗战胜利、烈士纪念日、南京大屠杀死难者国家公祭日）。不再收录湿地日、程序员节、各种情人节等小纪念日。节日按类型分色：重要节日为紫、常见节日为青、纪念日为粉、节气为绿，图例在日历页脚。休息日 `休` 按国务院办公厅 2025–2027 年放假安排标注，不包含调休上班日；2027 年之后及法定调休安排需要等官方通知发布后再补数据。
+- 节日数据在 `source/js/calendar-data.js`，按“过的人多、历史久”筛选：保留公历/农历主要传统节日与常见国际节日、按周的母亲节/父亲节/感恩节、清明、除夕、二十四节气（节气直接标在日期格，也在详情里）以及五个重要纪念日（七七事变、九一八事变、抗战胜利、烈士纪念日、南京大屠杀死难者国家公祭日）。不再收录湿地日、程序员节、各种情人节等小纪念日。节日按类型分色：重要节日为红，常见节日和纪念日都为青，节气为绿，图例在日历页脚；重要性不按国内/国外区分，情人节、妇女节、母亲节、儿童节、父亲节、教师节、万圣节、感恩节、圣诞节等也属于重要节日。休息日 `休` 按国务院办公厅 2025–2027 年放假安排标注，不包含调休上班日；2027 年之后及法定调休安排需要等官方通知发布后再补数据。
 - 页面壳在 `source/calendar/index.md`，样式在 `source/css/calendar.css`；`source/js/calendar-data.js` 的节日名与按周规则参考 `lunar-javascript 1.7.9`（MIT），休息日范围来自国务院办公厅 2025–2027 年通知。
 
 ## 2026 圣诞许愿存档

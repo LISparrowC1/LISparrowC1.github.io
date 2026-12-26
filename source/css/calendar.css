@@ -3,9 +3,8 @@
   --cal-muted: rgba(232, 225, 255, 0.58);
   --cal-weekend: #f1b3d1;
   --cal-rest: #ff8b9b;
-  --cal-level-1: #d8b4fe;
+  --cal-level-1: #ff9ba8;
   --cal-level-2: #7dd3fc;
-  --cal-level-3: #ffb0c4;
   --cal-term: #8fe3c0;
   --cal-today-a: #e5ad4d;
   --cal-today-b: #fff4bc;
@@ -31,9 +30,8 @@ html[data-user-color-scheme="light"] .calendar-page {
   --cal-muted: rgba(213, 236, 236, 0.65);
   --cal-weekend: #a9ded4;
   --cal-rest: #ff9b9b;
-  --cal-level-1: #d7c5ff;
+  --cal-level-1: #ffb0b6;
   --cal-level-2: #93ddf5;
-  --cal-level-3: #ffbcc7;
   --cal-term: #9ee8ca;
   --cal-today-a: #d8aa57;
   --cal-today-b: #fff5c2;
@@ -391,6 +389,15 @@ html[data-user-color-scheme="light"] .calendar-page {
   overflow-wrap: anywhere;
 }
 
+.cal-day-term {
+  display: block;
+  margin-top: 3px;
+  color: var(--cal-term);
+  font-size: 9px;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
 .cal-events {
   display: flex;
   flex-direction: column;
@@ -411,7 +418,6 @@ html[data-user-color-scheme="light"] .calendar-page {
 
 .cal-level-1 { color: var(--cal-level-1); }
 .cal-level-2 { color: var(--cal-level-2); }
-.cal-level-3 { color: var(--cal-level-3); }
 .cal-term { color: var(--cal-term); }
 
 .cal-detail {
@@ -524,6 +530,7 @@ html[data-user-color-scheme="light"] .calendar-page {
   .cal-lunar { font-size: 9px; line-height: 1.35; }
   .cal-events { gap: 1px; margin-top: 3px; }
   .cal-event { font-size: 8px; line-height: 1.3; }
+  .cal-day-term { margin-top: 2px; font-size: 8px; }
   .cal-rest { font-size: 8px; }
   .cal-jump { gap: 6px; padding: 8px 9px; border-radius: 14px; }
   .cal-jump-field { gap: 3px; font-size: 11px; }

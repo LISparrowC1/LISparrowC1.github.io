@@ -329,6 +329,11 @@
   }
 
   function createMidAutumn() {
+    var clouds = document.createElement("span");
+    clouds.className = "festival-mid-autumn-clouds";
+    clouds.setAttribute("aria-hidden", "true");
+    layer.appendChild(clouds);
+
     var moon = document.createElement("span");
     moon.className = "festival-mid-autumn-moon";
     moon.setAttribute("aria-hidden", "true");
