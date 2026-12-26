@@ -125,7 +125,7 @@
     root.style.setProperty("--ah-accent", active.accent || "#86282d");
 
     root.innerHTML =
-      '<div class="ah-theme-art" aria-hidden="true"><i></i><i></i><i></i></div>' +
+      '<div class="ah-theme-art" aria-hidden="true"><i></i><i></i><i></i><i></i></div>' +
       '<div class="ah-glow" aria-hidden="true"></div>' +
       '<div class="ah-shell">' +
         '<header class="ah-hero">' +

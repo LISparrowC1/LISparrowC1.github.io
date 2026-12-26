@@ -19,10 +19,10 @@
   var WEEK_FESTIVALS = data.week || {};
   var LUNAR_FESTIVALS = data.lunar || {};
   var LUNAR_OTHER_FESTIVALS = data.lunarOther || {};
+  var FESTIVAL_LEVELS = data.levels || {};
 
   var WEEKDAYS = ["日", "一", "二", "三", "四", "五", "六"];
   var WEEKDAY_NAMES = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六"];
-  var EVENT_HUES = [265, 200, 330, 168, 238, 300, 352, 22, 102, 184, 282, 315];
   var MIN_DATE = { y: 1900, m: 1, d: 31 };
   var MAX_DATE = { y: 2100, m: 12, d: 31 };
   var cache = Object.create(null);
@@ -143,7 +143,6 @@
     var nextLunar = lib.solar2lunar(next.y, next.m, next.d);
     if (nextLunar && nextLunar !== -1) {
       if (!lunar.isLeap && !nextLunar.isLeap && nextLunar.lMonth === 1 && nextLunar.lDay === 1) add("除夕");
-      if (nextLunar.isTerm && nextLunar.term === "清明") add("寒食节");
     }
 
     var info = {
@@ -167,12 +166,6 @@
     return partsOf(start);
   }
 
-  function eventHue(name) {
-    var hash = 0;
-    for (var i = 0; i < name.length; i++) hash = (hash * 31 + name.charCodeAt(i)) % 9973;
-    return EVENT_HUES[hash % EVENT_HUES.length];
-  }
-
   function el(tag, className, text) {
     var node = document.createElement(tag);
     if (className) node.className = className;
@@ -189,8 +182,8 @@
   }
 
   function appendEvent(parent, name, className) {
-    var event = el("span", className, name);
-    event.style.setProperty("--hue", String(eventHue(name)));
+    var level = FESTIVAL_LEVELS[name] || 2;
+    var event = el("span", className + " cal-level-" + level, name);
     parent.appendChild(event);
     return event;
   }
@@ -226,7 +219,7 @@
         '<div class="cal-grid" id="cal-grid" role="group" aria-label="日期"></div>' +
       "</section>" +
       '<section class="cal-detail" id="cal-detail" aria-live="polite" hidden></section>' +
-      '<p class="cal-foot">农历换算支持 1900–2100 年；休 为国务院办公厅 2025–2027 年放假安排的休息日。点击月份可跳转年月日。</p>';
+      '<p class="cal-foot"><span class="cal-legend"><b class="cal-legend-mark cal-level-1">重要节日</b><b class="cal-legend-mark cal-level-2">常见节日</b><b class="cal-legend-mark cal-level-3">纪念日</b><b class="cal-legend-mark cal-term">节气</b></span><br>农历换算支持 1900–2100 年；休 为国务院办公厅 2025–2027 年放假安排的休息日。点击月份可跳转年月日。</p>';
 
     els.monthLabel = document.getElementById("cal-month-label");
     els.lunarLabel = document.getElementById("cal-lunar-label");

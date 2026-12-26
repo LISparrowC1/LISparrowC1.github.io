@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 130" role="img" aria-label="祥云">
+  <g fill="none" stroke="#c4dbe2" stroke-linecap="round" stroke-linejoin="round" opacity="0.62">
+    <path d="M24 92 C9 91 4 78 18 71 C21 53 42 45 58 57 C66 35 93 27 110 45 C123 21 160 22 169 49 C186 35 214 43 218 65 C235 53 259 62 261 79 C277 82 281 97 267 103 L30 103 C16 103 12 94 24 92 Z" stroke-width="4"/>
+    <path d="M54 83 C64 68 84 71 88 83 C94 75 108 77 111 86" stroke-width="3.5"/>
+    <path d="M118 64 C128 49 148 51 152 65 C160 55 176 58 180 69" stroke-width="3.5"/>
+    <path d="M205 76 C214 69 226 72 229 82" stroke-width="3"/>
+    <path d="M74 93 C67 82 75 71 86 73 C94 75 97 82 92 89" stroke-width="3"/>
+    <path d="M171 92 C166 82 174 74 183 76 C190 78 192 85 187 91" stroke-width="3"/>
+  </g>
+</svg>

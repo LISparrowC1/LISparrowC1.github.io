@@ -1,44 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 360" role="img" aria-label="望月的玉兔">
-  <defs>
-    <linearGradient id="fur" x1="0" y1="0" x2="0.7" y2="1">
-      <stop offset="0" stop-color="#fbf7df"/>
-      <stop offset="0.52" stop-color="#edf1d8"/>
-      <stop offset="1" stop-color="#b8cfb7"/>
-    </linearGradient>
-    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#ffe8aa" stop-opacity="0.22"/>
-      <stop offset="0.68" stop-color="#ffe8aa" stop-opacity="0.05"/>
-      <stop offset="1" stop-color="#ffe8aa" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-
-  <circle cx="178" cy="188" r="154" fill="url(#halo)"/>
-  <ellipse cx="162" cy="337" rx="96" ry="15" fill="#03101a" opacity="0.3"/>
-
-  <circle cx="72" cy="264" r="27" fill="url(#fur)" stroke="#29404c" stroke-width="4"/>
-  <path d="M74 260 q11 -11 22 0 q4 13 -9 20" fill="none" stroke="#b7cdb5" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
-
-  <path d="M88 302 C78 243 112 193 163 189 C221 184 260 232 247 294 C240 322 206 333 165 333 C123 333 95 326 88 302 Z" fill="url(#fur)" stroke="#29404c" stroke-width="4" stroke-linejoin="round"/>
-
-  <ellipse cx="124" cy="318" rx="47" ry="20" fill="#e8efd8" stroke="#29404c" stroke-width="4" transform="rotate(-5 124 318)"/>
-  <path d="M115 322 l0 6 M131 322 l0 6 M147 320 l0 6" stroke="#91a895" stroke-width="2.5" stroke-linecap="round"/>
-
-  <ellipse cx="215" cy="292" rx="20" ry="35" fill="#f1f3dd" stroke="#29404c" stroke-width="4" transform="rotate(18 215 292)"/>
-  <ellipse cx="195" cy="306" rx="23" ry="14" fill="#eef2db" stroke="#29404c" stroke-width="4" transform="rotate(12 195 306)"/>
-
-  <g>
-    <ellipse cx="149" cy="93" rx="20" ry="68" fill="url(#fur)" stroke="#29404c" stroke-width="4" transform="rotate(-17 149 93)"/>
-    <ellipse cx="149" cy="98" rx="8.5" ry="43" fill="#e7b3a4" transform="rotate(-17 149 98)"/>
-    <ellipse cx="202" cy="94" rx="19" ry="63" fill="url(#fur)" stroke="#29404c" stroke-width="4" transform="rotate(12 202 94)"/>
-    <ellipse cx="202" cy="99" rx="7.5" ry="39" fill="#e7b3a4" transform="rotate(12 202 99)"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 280" role="img" aria-label="望月的白兔">
+  <g fill="#f5f4e8">
+    <ellipse cx="110" cy="229" rx="62" ry="41"/>
+    <ellipse cx="155" cy="222" rx="35" ry="39"/>
+    <circle cx="160" cy="157" r="37"/>
+    <ellipse cx="129" cy="94" rx="13" ry="49" transform="rotate(-18 129 94)"/>
+    <ellipse cx="174" cy="94" rx="12" ry="46" transform="rotate(12 174 94)"/>
+    <ellipse cx="72" cy="219" rx="18" ry="17"/>
+    <ellipse cx="102" cy="249" rx="43" ry="14"/>
+    <ellipse cx="176" cy="252" rx="21" ry="11"/>
   </g>
-
-  <circle cx="174" cy="174" r="49" fill="url(#fur)" stroke="#29404c" stroke-width="4"/>
-  <ellipse cx="139" cy="189" rx="10" ry="6" fill="#edb1a3" opacity="0.7"/>
-  <circle cx="194" cy="166" r="6" fill="#1f3039"/>
-  <circle cx="192" cy="164" r="2" fill="#ffffff"/>
-  <path d="M210 180 l10 -4 l0 9 Z" fill="#d58c82" stroke="#29404c" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M208 190 q10 9 21 2" fill="none" stroke="#29404c" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M219 183 L249 175 M219 191 L250 193" fill="none" stroke="#b2c5bf" stroke-width="2" stroke-linecap="round"/>
-  <path d="M146 166 q-11 4 -17 13" fill="none" stroke="#b7cdb5" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
+  <circle cx="176" cy="151" r="4.2" fill="#223746"/>
 </svg>
