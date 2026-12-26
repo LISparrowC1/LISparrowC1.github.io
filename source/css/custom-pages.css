@@ -153,19 +153,6 @@ html.ml-mode #mobile-grid-menu {
    the same horizontal centre line.
    -------------------------------------------------------------------------- */
 
-.alist-festivals-icon {
-  display: inline-block;
-  flex: none;
-  width: 0.86rem;
-  height: 0.86rem;
-  margin: 0;
-  background-color: currentColor;
-  -webkit-mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%274%27%20y%3D%279%27%20width%3D%2716%27%20height%3D%274%27%20rx%3D%271%27%2F%3E%3Cpath%20d%3D%27M5%2013v6.5c0%20.8.7%201.5%201.5%201.5h11c.8%200%201.5-.7%201.5-1.5V13%27%2F%3E%3Cpath%20d%3D%27M12%209v12%27%2F%3E%3Cpath%20d%3D%27M12%209c-1.2-2-3-3.2-4.3-2.5-1.2.6-1.2%202%200%202.5H12Z%27%2F%3E%3Cpath%20d%3D%27M12%209c1.2-2%203-3.2%204.3-2.5%201.2.6%201.2%202%200%202.5H12Z%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  mask: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%2024%2024%27%20fill%3D%27none%27%20stroke%3D%27%23000%27%20stroke-width%3D%271.8%27%20stroke-linecap%3D%27round%27%20stroke-linejoin%3D%27round%27%3E%3Crect%20x%3D%274%27%20y%3D%279%27%20width%3D%2716%27%20height%3D%274%27%20rx%3D%271%27%2F%3E%3Cpath%20d%3D%27M5%2013v6.5c0%20.8.7%201.5%201.5%201.5h11c.8%200%201.5-.7%201.5-1.5V13%27%2F%3E%3Cpath%20d%3D%27M12%209v12%27%2F%3E%3Cpath%20d%3D%27M12%209c-1.2-2-3-3.2-4.3-2.5-1.2.6-1.2%202%200%202.5H12Z%27%2F%3E%3Cpath%20d%3D%27M12%209c1.2-2%203-3.2%204.3-2.5%201.2.6%201.2%202%200%202.5H12Z%27%2F%3E%3C%2Fsvg%3E") center / contain no-repeat;
-  font-style: normal;
-  line-height: 1;
-  vertical-align: -0.12em;
-}
 
 #navbar > .container {
   width: 100%;
@@ -381,6 +368,7 @@ html[data-alist-festival="christmas"] {
 
   #navbar #search-btn > .nav-link,
   #navbar #color-toggle-btn > .nav-link,
+  #navbar .alist-festival-hub-nav > .nav-link,
   #navbar .alist-library-nav > .nav-link,
   #navbar .alist-music-switch-item > .nav-link {
     width: 36px;
@@ -414,6 +402,7 @@ html[data-alist-festival="christmas"] {
     line-height: 1;
   }
 
+  #navbar .navbar-nav .alist-festival-hub-icon,
   #navbar .navbar-nav .alist-library-icon,
   #navbar .navbar-nav .alist-music-switch-icon {
     display: block;
@@ -427,6 +416,8 @@ html[data-alist-festival="christmas"] {
 
   #navbar .navbar-nav > .alist-library-nav.active > .nav-link .alist-library-icon,
   #navbar .navbar-nav > .alist-library-nav > .nav-link[aria-current="page"] .alist-library-icon,
+  #navbar .navbar-nav > .alist-festival-hub-nav.active > .nav-link .alist-festival-hub-icon,
+  #navbar .navbar-nav > .alist-festival-hub-nav > .nav-link[aria-current="page"] .alist-festival-hub-icon,
   #navbar .navbar-nav > .alist-music-switch-item > .nav-link.is-on .alist-music-switch-icon {
     color: #c4b5fd;
     filter: drop-shadow(0 0 5px rgba(167, 139, 250, 0.95)) drop-shadow(0 0 12px rgba(103, 232, 249, 0.45));
@@ -488,6 +479,7 @@ html[data-alist-festival="christmas"] {
 }
 
 .alist-library-mobile,
+.alist-festival-hub-mobile,
 .alist-music-switch-mobile,
 .alist-lang-switch-mobile {
   display: block;
@@ -495,6 +487,7 @@ html[data-alist-festival="christmas"] {
   text-decoration: none;
 }
 
+.alist-festival-hub-mobile .alist-festival-hub-icon,
 .alist-library-mobile .alist-library-icon,
 .alist-music-switch-mobile .alist-music-switch-icon {
   display: block;
@@ -507,11 +500,13 @@ html[data-alist-festival="christmas"] {
 }
 
 .alist-library-mobile .mobile-grid-item,
+.alist-festival-hub-mobile .mobile-grid-item,
 .alist-music-switch-mobile .mobile-grid-item {
   color: inherit;
 }
 
 .alist-library-mobile.is-current .alist-library-icon,
+.alist-festival-hub-mobile.is-current .alist-festival-hub-icon,
 .alist-music-switch-mobile.is-on .alist-music-switch-icon {
   color: #c4b5fd;
   filter: drop-shadow(0 0 5px rgba(167, 139, 250, 0.95)) drop-shadow(0 0 12px rgba(103, 232, 249, 0.45));

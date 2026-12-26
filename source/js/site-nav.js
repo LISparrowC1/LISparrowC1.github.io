@@ -32,9 +32,17 @@
     labels: { zh: "音乐专栏", en: "Music Room" }
   };
 
+  var FESTIVAL_HUB = {
+    href: "/festivals/",
+    labels: { zh: "节日", en: "Festivals" }
+  };
+
   var desktopFestival = null;
   var desktopFestivalLink = null;
   var desktopFestivalLabel = null;
+  var desktopFestivalHub = null;
+  var desktopFestivalHubLink = null;
+  var mobileFestivalHub = null;
   var quickFestival = null;
   var quickFestivalLabel = null;
   var desktopLibrary = null;
@@ -83,6 +91,20 @@
     icon.innerHTML =
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
       '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>';
+    return icon;
+  }
+
+  function festivalHubIcon(className) {
+    var icon = document.createElement("span");
+    icon.className = className;
+    icon.setAttribute("aria-hidden", "true");
+    icon.innerHTML =
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+      '<rect x="4" y="9" width="16" height="4" rx="1"/>' +
+      '<path d="M5 13v6.5c0 .8.7 1.5 1.5 1.5h11c.8 0 1.5-.7 1.5-1.5V13"/>' +
+      '<path d="M12 9v12"/>' +
+      '<path d="M12 9c-1.2-2-3-3.2-4.3-2.5-1.2.6-1.2 2 0 2.5H12Z"/>' +
+      '<path d="M12 9c1.2-2 3-3.2 4.3-2.5 1.2.6 1.2 2 0 2.5H12Z"/></svg>';
     return icon;
   }
 
@@ -181,6 +203,49 @@
     if (languageAnchor) row.appendChild(languageCell);
   }
 
+  function buildFestivalHubDesktop() {
+    var nav = document.querySelector("#navbar .navbar-nav");
+    if (!nav) return;
+    desktopFestivalHub = document.createElement("li");
+    desktopFestivalHub.className = "nav-item alist-festival-hub-nav";
+    desktopFestivalHubLink = document.createElement("a");
+    desktopFestivalHubLink.className = "nav-link alist-festival-hub-link";
+    desktopFestivalHubLink.href = FESTIVAL_HUB.href;
+    desktopFestivalHubLink.setAttribute("data-alist-festival-link", "");
+    desktopFestivalHubLink.appendChild(festivalHubIcon("alist-festival-hub-icon"));
+    desktopFestivalHub.appendChild(desktopFestivalHubLink);
+    var libraryNav = nav.querySelector(".alist-library-nav");
+    if (libraryNav && libraryNav.parentNode === nav) {
+      nav.insertBefore(desktopFestivalHub, libraryNav);
+    } else {
+      var search = nav.querySelector("#search-btn");
+      nav.insertBefore(desktopFestivalHub, search || null);
+    }
+  }
+
+  function buildFestivalHubMobile() {
+    var row = document.querySelector("#mobile-grid-menu .mobile-grid-menu-inner .row");
+    if (!row) return;
+    var cell = document.createElement("div");
+    cell.className = "col-4 mobile-grid-cell";
+    mobileFestivalHub = document.createElement("a");
+    mobileFestivalHub.className = "alist-festival-hub-mobile";
+    mobileFestivalHub.href = FESTIVAL_HUB.href;
+    mobileFestivalHub.setAttribute("data-alist-festival-link", "");
+    var item = document.createElement("div");
+    item.className = "mobile-grid-item";
+    item.appendChild(festivalHubIcon("alist-festival-hub-icon"));
+    mobileFestivalHub.appendChild(item);
+    cell.appendChild(mobileFestivalHub);
+    var library = row.querySelector(".alist-library-mobile");
+    var libraryCell = library && library.closest ? library.closest(".mobile-grid-cell") : null;
+    if (libraryCell && libraryCell.parentNode === row) {
+      row.insertBefore(cell, libraryCell.nextSibling);
+    } else {
+      row.appendChild(cell);
+    }
+  }
+
   function render() {
     var language = lang();
     var entry = FESTIVAL_ENTRIES[festival()];
@@ -219,6 +284,18 @@
       mobileLibrary.classList.toggle("is-current", isActive(LIBRARY.href));
       setCurrent(mobileLibrary, isActive(LIBRARY.href));
     }
+    var hubActive = window.location.pathname === "/festivals" || window.location.pathname.indexOf("/festivals/") === 0;
+    if (desktopFestivalHub) {
+      desktopFestivalHubLink.setAttribute("aria-label", FESTIVAL_HUB.labels[language]);
+      desktopFestivalHubLink.title = FESTIVAL_HUB.labels[language];
+      desktopFestivalHub.classList.toggle("active", hubActive);
+      setCurrent(desktopFestivalHubLink, hubActive);
+    }
+    if (mobileFestivalHub) {
+      mobileFestivalHub.setAttribute("aria-label", FESTIVAL_HUB.labels[language]);
+      mobileFestivalHub.classList.toggle("is-current", hubActive);
+      setCurrent(mobileFestivalHub, hubActive);
+    }
   }
 
   function prefetchEntry() {
@@ -239,6 +316,8 @@
     buildFestivalQuick();
     buildLibraryDesktop();
     buildLibraryMobile();
+    buildFestivalHubDesktop();
+    buildFestivalHubMobile();
     render();
     prefetchEntry();
     window.addEventListener("alist:festival", function () {
