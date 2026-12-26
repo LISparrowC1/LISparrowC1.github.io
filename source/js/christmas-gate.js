@@ -144,7 +144,7 @@
     return;
   }
   access.forFestival("christmas", 2026, 8000).then(function (data) {
-    if (data && data.state === "open" && data.implemented) allowPage();
+    if (data && data.implemented && (data.state === "open" || data.state === "sealed")) allowPage();
     else showBlocked(data || {});
   }).catch(function () {
     showBlocked({ state: "unknown" });

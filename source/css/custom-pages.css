@@ -170,6 +170,115 @@ html.ml-mode #mobile-grid-menu {
   align-items: center;
 }
 
+:root {
+  --alist-festival-border: rgba(255, 180, 172, 0.34);
+  --alist-festival-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 185, 178, 0.22), transparent 56%),
+    linear-gradient(135deg, rgba(192, 55, 64, 0.52), rgba(106, 26, 41, 0.34) 58%, rgba(139, 92, 246, 0.08)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025));
+  --alist-festival-color: #fff0ec;
+  --alist-festival-icon: #ffd5cb;
+  --alist-festival-shadow:
+    inset 0 1px 0 rgba(255, 240, 237, 0.27),
+    0 5px 18px rgba(103, 25, 42, 0.2);
+  --alist-festival-hover-border: rgba(255, 206, 195, 0.58);
+  --alist-festival-hover-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 202, 195, 0.28), transparent 56%),
+    linear-gradient(135deg, rgba(210, 69, 74, 0.62), rgba(122, 31, 48, 0.45) 58%, rgba(139, 92, 246, 0.1)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04));
+  --alist-festival-hover-color: #fffaf7;
+  --alist-festival-hover-shadow:
+    inset 0 1px 0 rgba(255, 245, 240, 0.34),
+    0 0 24px rgba(192, 55, 64, 0.24);
+}
+
+html[data-alist-festival="cny"] {
+  --alist-festival-border: rgba(255, 186, 171, 0.36);
+  --alist-festival-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 190, 165, 0.22), transparent 56%),
+    linear-gradient(135deg, rgba(161, 55, 46, 0.58), rgba(88, 24, 22, 0.4) 58%, rgba(139, 92, 246, 0.07)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025));
+  --alist-festival-icon: #ffd0c0;
+  --alist-festival-shadow:
+    inset 0 1px 0 rgba(255, 240, 237, 0.27),
+    0 5px 18px rgba(103, 25, 20, 0.2);
+  --alist-festival-hover-border: rgba(255, 210, 195, 0.58);
+  --alist-festival-hover-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 204, 185, 0.28), transparent 56%),
+    linear-gradient(135deg, rgba(183, 67, 49, 0.64), rgba(104, 30, 25, 0.45) 58%, rgba(139, 92, 246, 0.09)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04));
+  --alist-festival-hover-shadow:
+    inset 0 1px 0 rgba(255, 245, 240, 0.34),
+    0 0 24px rgba(161, 55, 46, 0.24);
+}
+
+html[data-alist-festival="mid-autumn"] {
+  --alist-festival-border: rgba(247, 223, 169, 0.38);
+  --alist-festival-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 233, 180, 0.24), transparent 56%),
+    linear-gradient(135deg, rgba(196, 154, 85, 0.52), rgba(122, 88, 35, 0.36) 58%, rgba(139, 92, 246, 0.06)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025));
+  --alist-festival-color: #fff8e8;
+  --alist-festival-icon: #ffe5a8;
+  --alist-festival-shadow:
+    inset 0 1px 0 rgba(255, 246, 224, 0.27),
+    0 5px 18px rgba(117, 84, 30, 0.22);
+  --alist-festival-hover-border: rgba(255, 233, 179, 0.62);
+  --alist-festival-hover-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 241, 197, 0.3), transparent 56%),
+    linear-gradient(135deg, rgba(212, 171, 98, 0.6), rgba(139, 101, 42, 0.44) 58%, rgba(139, 92, 246, 0.08)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.04));
+  --alist-festival-hover-color: #fffaf0;
+  --alist-festival-hover-shadow:
+    inset 0 1px 0 rgba(255, 248, 230, 0.34),
+    0 0 24px rgba(196, 154, 85, 0.22);
+}
+
+html[data-alist-festival="halloween"] {
+  --alist-festival-border: rgba(214, 184, 255, 0.36);
+  --alist-festival-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(216, 189, 255, 0.22), transparent 56%),
+    linear-gradient(135deg, rgba(109, 57, 127, 0.62), rgba(56, 25, 78, 0.42) 58%, rgba(139, 92, 246, 0.09)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025));
+  --alist-festival-color: #f6ecff;
+  --alist-festival-icon: #e9d4ff;
+  --alist-festival-shadow:
+    inset 0 1px 0 rgba(245, 235, 255, 0.26),
+    0 5px 18px rgba(63, 27, 89, 0.24);
+  --alist-festival-hover-border: rgba(226, 200, 255, 0.6);
+  --alist-festival-hover-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(232, 208, 255, 0.29), transparent 56%),
+    linear-gradient(135deg, rgba(127, 68, 151, 0.65), rgba(71, 33, 98, 0.47) 58%, rgba(139, 92, 246, 0.12)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04));
+  --alist-festival-hover-color: #faf5ff;
+  --alist-festival-hover-shadow:
+    inset 0 1px 0 rgba(250, 244, 255, 0.32),
+    0 0 24px rgba(109, 57, 127, 0.3);
+}
+
+
+html[data-alist-festival="christmas"] {
+  --alist-festival-border: rgba(255, 180, 172, 0.34);
+  --alist-festival-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 185, 178, 0.22), transparent 56%),
+    linear-gradient(135deg, rgba(134, 40, 45, 0.58), rgba(74, 20, 28, 0.4) 58%, rgba(139, 92, 246, 0.08)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025));
+  --alist-festival-color: #fff0ec;
+  --alist-festival-icon: #ffd5cb;
+  --alist-festival-shadow:
+    inset 0 1px 0 rgba(255, 240, 237, 0.27),
+    0 5px 18px rgba(86, 22, 31, 0.22);
+  --alist-festival-hover-border: rgba(255, 206, 195, 0.58);
+  --alist-festival-hover-bg:
+    radial-gradient(ellipse at 25% 18%, rgba(255, 202, 195, 0.28), transparent 56%),
+    linear-gradient(135deg, rgba(154, 49, 55, 0.64), rgba(86, 25, 33, 0.45) 58%, rgba(139, 92, 246, 0.1)),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04));
+  --alist-festival-hover-color: #fffaf7;
+  --alist-festival-hover-shadow:
+    inset 0 1px 0 rgba(255, 245, 240, 0.34),
+    0 0 24px rgba(134, 40, 45, 0.26);
+}
+
 @media (min-width: 992px) {
   #navbar .navbar-collapse {
     align-items: center;
@@ -267,15 +376,10 @@ html.ml-mode #mobile-grid-menu {
 
   #navbar .navbar-nav > .alist-festival-nav > .nav-link {
     padding: 0 14px !important;
-    border-color: rgba(255, 180, 172, 0.34);
-    background:
-      radial-gradient(ellipse at 25% 18%, rgba(255, 185, 178, 0.22), transparent 56%),
-      linear-gradient(135deg, rgba(192, 55, 64, 0.52), rgba(106, 26, 41, 0.34) 58%, rgba(139, 92, 246, 0.08)),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025));
-    color: #fff0ec !important;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 240, 237, 0.27),
-      0 5px 18px rgba(103, 25, 42, 0.2);
+    border-color: var(--alist-festival-border);
+    background: var(--alist-festival-bg);
+    color: var(--alist-festival-color) !important;
+    box-shadow: var(--alist-festival-shadow);
     -webkit-backdrop-filter: blur(18px) saturate(145%);
     backdrop-filter: blur(18px) saturate(145%);
   }
@@ -284,19 +388,14 @@ html.ml-mode #mobile-grid-menu {
   #navbar .navbar-nav > .alist-festival-nav > .nav-link:focus-visible,
   #navbar .navbar-nav > .alist-festival-nav.active > .nav-link,
   #navbar .navbar-nav > .alist-festival-nav > .nav-link[aria-current="page"] {
-    border-color: rgba(255, 206, 195, 0.58);
-    background:
-      radial-gradient(ellipse at 25% 18%, rgba(255, 202, 195, 0.28), transparent 56%),
-      linear-gradient(135deg, rgba(210, 69, 74, 0.62), rgba(122, 31, 48, 0.45) 58%, rgba(139, 92, 246, 0.1)),
-      linear-gradient(135deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04));
-    color: #fffaf7 !important;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 245, 240, 0.34),
-      0 0 24px rgba(192, 55, 64, 0.24);
+    border-color: var(--alist-festival-hover-border);
+    background: var(--alist-festival-hover-bg);
+    color: var(--alist-festival-hover-color) !important;
+    box-shadow: var(--alist-festival-hover-shadow);
   }
 
   #navbar .navbar-nav .alist-festival-icon {
-    color: #ffd5cb;
+    color: var(--alist-festival-icon);
     font-size: 0.8rem;
     line-height: 1;
   }
@@ -337,22 +436,17 @@ html.ml-mode #mobile-grid-menu {
   margin-left: auto;
   margin-right: 10px;
   padding: 0 13px;
-  border: 1px solid rgba(255, 180, 172, 0.34);
+  border: 1px solid var(--alist-festival-border);
   border-radius: 999px;
-  background:
-    radial-gradient(ellipse at 25% 18%, rgba(255, 185, 178, 0.22), transparent 56%),
-    linear-gradient(135deg, rgba(192, 55, 64, 0.52), rgba(106, 26, 41, 0.34) 58%, rgba(139, 92, 246, 0.08)),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.025));
-  color: #fff0ec !important;
+  background: var(--alist-festival-bg);
+  color: var(--alist-festival-color) !important;
   font-family: "LXGW WenKai", "Noto Serif SC", "Songti SC", serif;
   font-size: 0.82rem;
   line-height: 1;
   letter-spacing: 0.04em;
   text-decoration: none !important;
   white-space: nowrap;
-  box-shadow:
-    inset 0 1px 0 rgba(255, 240, 237, 0.27),
-    0 5px 18px rgba(103, 25, 42, 0.2);
+  box-shadow: var(--alist-festival-shadow);
   -webkit-backdrop-filter: blur(18px) saturate(145%);
   backdrop-filter: blur(18px) saturate(145%);
 }
@@ -366,19 +460,17 @@ html.ml-mode #mobile-grid-menu {
 }
 
 .alist-festival-quick .alist-festival-icon {
-  color: #ffd5cb;
+  color: var(--alist-festival-icon);
   font-size: 0.8rem;
   line-height: 1;
 }
 
 .alist-festival-quick:hover,
 .alist-festival-quick:focus-visible {
-  border-color: rgba(255, 206, 195, 0.58);
-  background:
-    radial-gradient(ellipse at 25% 18%, rgba(255, 202, 195, 0.28), transparent 56%),
-    linear-gradient(135deg, rgba(210, 69, 74, 0.62), rgba(122, 31, 48, 0.45) 58%, rgba(139, 92, 246, 0.1)),
-    linear-gradient(135deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.04));
-  color: #fffaf7 !important;
+  border-color: var(--alist-festival-hover-border);
+  background: var(--alist-festival-hover-bg);
+  color: var(--alist-festival-hover-color) !important;
+  box-shadow: var(--alist-festival-hover-shadow);
 }
 
 .alist-library-mobile,
