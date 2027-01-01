@@ -281,7 +281,8 @@ function clientIp(request) {
 
 async function actorForRequest(request, env, auth) {
   if (auth) return "github:" + auth.session.providerId;
-  const salt = env.IP_HASH_SALT || "alist-wishes-2026";
+  const salt = env.IP_HASH_SALT;
+  if (typeof salt !== "string" || !salt.trim()) return null;
   return "ip:" + (await sha256Hex(clientIp(request) + "|" + salt)).slice(0, 24);
 }
 
@@ -325,6 +326,7 @@ async function handleCreateWish(request, env, now) {
   }
 
   const actorKey = await actorForRequest(request, env, auth);
+  if (!actorKey) return json({ error: "service_unavailable" }, 503);
   const stats = await recentWishStats(env.DB, actorKey, now - DAILY_WINDOW_MS);
   if (stats.lastAt && now - stats.lastAt < RATE_WINDOW_MS) {
     const retryAfter = Math.max(1, Math.ceil((RATE_WINDOW_MS - (now - stats.lastAt)) / 1000));
@@ -677,8 +679,9 @@ export default {
       }
       const response = await route(request, env);
       return withCors(response, request, env);
-    } catch (error) {
-      console.error("wishes worker error", error && error.stack ? error.stack : error);
+    } catch {
+      // Upstream errors can include private request data in their message or stack.
+      console.error("wishes worker error");
       return withCors(json({ error: "internal_error" }, 500), request, env);
     }
   }
