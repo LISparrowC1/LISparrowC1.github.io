@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { after, before, test } from "node:test";
+import { after, before, beforeEach, test } from "node:test";
 import http from "node:http";
 import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
@@ -104,6 +104,10 @@ before(async () => {
   githubBase = "http://127.0.0.1:" + githubServer.address().port;
 });
 
+beforeEach((t) => {
+  t.mock.timers.enable({ apis: ["Date"], now: Date.parse("2026-12-20T00:00:00+08:00") });
+});
+
 after(async () => {
   await new Promise((resolve) => githubServer.close(resolve));
 });
@@ -121,8 +125,6 @@ function makeEnv(overrides = {}) {
     GITHUB_API_BASE: githubBase,
     OWNER_LOGIN: "octocat",
     IP_HASH_SALT: "test-salt",
-    WISH_OPEN_FROM: "2020-01-01T00:00:00Z",
-    WISH_OPEN_UNTIL: "2030-01-01T00:00:00Z",
     ...overrides
   };
 }
@@ -198,6 +200,13 @@ test("public list is empty, open, CORS aware and reports archive path", async ()
   assert.equal(data.ownerLogin, "octocat");
   const evil = await call(env, "/api/wishes", { headers: { Origin: "https://evil.example" } });
   assert.equal(evil.headers.get("Access-Control-Allow-Origin"), null);
+});
+
+test("anonymous wishes require a configured private salt", async () => {
+  const env = makeEnv({ IP_HASH_SALT: "  " });
+  const response = await call(env, "/api/wishes", jsonInit("POST", { text: "hello", anonymous: true }));
+  assert.equal(response.status, 503);
+  assert.equal((await (await call(env, "/api/wishes")).json()).total, 0);
 });
 
 test("guest may post only when anonymous; named guest must log in", async () => {
@@ -403,7 +412,11 @@ test("delete permissions: guest token, own logged-in wish, owner override", asyn
 test("closed archive is read-only and expired sessions cannot post", async () => {
   const env = makeEnv();
   const { token } = await login(env);
-  const closed = { ...env, WISH_OPEN_UNTIL: "2020-01-02T00:00:00Z" };
+  const closed = {
+    ...env,
+    WISH_OPEN_FROM: "2026-12-01T00:00:00+08:00",
+    WISH_OPEN_UNTIL: "2026-12-19T23:59:59+08:00"
+  };
   const list = await (await call(closed, "/api/wishes")).json();
   assert.equal(list.accepting, false);
   const denied = await call(closed, "/api/wishes", jsonInit("POST", { text: "迟到" }, token));
@@ -485,35 +498,43 @@ test("only the owner can reply to a wish, edit it, and remove it", async () => {
   assert.equal(after.wishes.find((wish) => wish.id === id).reply, null);
 });
 
-test("festival access uses the server window and exposes only the built Christmas year", async () => {
-  const env = makeEnv({
-    WISH_OPEN_FROM: "2020-01-01T00:00:00Z",
-    WISH_OPEN_UNTIL: "2099-01-01T00:00:00Z"
-  });
-  const open = await (await call(env, "/api/festival-access?festival=christmas&year=2026")).json();
+test("festival access follows the Shanghai server window across New Year", async (t) => {
+  const env = makeEnv();
+  const christmas = "/api/festival-access?festival=christmas&year=2026";
+  const spring = "/api/festival-access?festival=spring&year=2027";
+  async function access(route, config = env) {
+    const response = await call(config, route);
+    assert.equal(response.status, 200);
+    return response.json();
+  }
+
+  const open = await access(christmas);
   assert.equal(open.state, "open");
   assert.equal(open.implemented, true);
   assert.equal(open.interfacePath, "/festivals/christmas/2026/");
   assert.equal(open.quickPath, "/festivals/go/");
-  const current = await (await call(env, "/api/festival-access")).json();
+  const current = await access("/api/festival-access");
   assert.equal(current.current.festival, "christmas");
   assert.equal(current.current.year, 2026);
 
-  const future = makeEnv({ WISH_OPEN_FROM: "2099-01-01T00:00:00Z" });
-  const upcoming = await (await call(future, "/api/festival-access?festival=christmas&year=2026")).json();
+  const future = makeEnv({ WISH_OPEN_FROM: "2026-12-21T00:00:00+08:00" });
+  const upcoming = await access(christmas, future);
   assert.equal(upcoming.state, "upcoming");
-  const past = makeEnv({ WISH_OPEN_UNTIL: "2021-01-01T00:00:00Z" });
-  const sealed = await (await call(past, "/api/festival-access?festival=christmas&year=2026")).json();
-  assert.equal(sealed.state, "sealed");
-  const noCurrent = await (await call(future, "/api/festival-access")).json();
+  const noCurrent = await access("/api/festival-access", future);
   assert.equal(noCurrent.current, null);
 
-  const other = await (await call(env, "/api/festival-access?festival=spring&year=2027")).json();
+  t.mock.timers.setTime(Date.parse("2026-12-31T23:59:59+08:00"));
+  assert.equal((await access(christmas)).state, "open");
+  const other = await access(spring);
   assert.equal(other.implemented, false);
   assert.equal(other.state, "upcoming");
   assert.equal(other.interfacePath, null);
-  assert.equal((await call(env, "/api/festival-access?festival=spring&year=2025")).status, 200);
-  assert.equal((await call(env, "/api/festival-access?festival=spring&year=2026")).status, 200);
+
+  t.mock.timers.tick(1000);
+  assert.equal((await access(christmas)).state, "sealed");
+  assert.equal((await access("/api/festival-access")).current, null);
+  assert.equal((await access(spring)).state, "unavailable");
+  assert.equal((await access("/api/festival-access?festival=spring&year=2026")).state, "sealed");
   assert.equal((await call(env, "/api/festival-access?festival=nope&year=2026")).status, 404);
   assert.equal((await call(env, "/api/festival-access?festival=christmas&year=abc")).status, 400);
 });
